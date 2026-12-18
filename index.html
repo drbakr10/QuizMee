@@ -81,17 +81,102 @@
     .tool-select option { color: #362214; background: #fffdf9; }
     .tool-btn:hover, .tool-select:hover { background: rgba(125,211,252,0.25); }
 
-    .theme-switch { position: relative; width: 68px; height: 34px; border-radius: 999px; border: 2px solid rgba(125,211,252,0.75); background: linear-gradient(135deg, #38bdf8, #bae6fd); cursor: pointer; padding: 0; transition: all 0.35s ease; box-shadow: inset 0 2px 6px rgba(0,0,0,0.18); display: flex; align-items: center; }
-    body.dark-mode .theme-switch { background: linear-gradient(135deg, #1e1b4b, #312e81); border-color: #93c5fd; }
-    .switch-knob { position: absolute; top: 2px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fffbeb; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
-    .switch-knob::before { content: "☀️"; }
-    body.dark-mode .switch-knob { transform: translateX(33px); background: #fef08a; }
-    body.dark-mode .switch-knob::before { content: "🌙"; }
-    .switch-stars { position: absolute; left: 8px; font-size: 0.65rem; color: #fde68a; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-    body.dark-mode .switch-stars { opacity: 1; }
-    .switch-clouds { position: absolute; right: 8px; font-size: 0.72rem; color: #ffffff; opacity: 0.92; transition: opacity 0.3s; pointer-events: none; }
-    body.dark-mode .switch-clouds { opacity: 0; }
+  .theme-switch {
+      position: relative;
+      width: 74px;
+      height: 36px;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      border-radius: 999px;
+      border: 2px solid #e0f2fe;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      transition: all 0.45s ease;
+      box-shadow: inset 0 2px 6px rgba(2, 132, 199, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
 
+    body.dark-mode .theme-switch {
+      background: linear-gradient(135deg, #2b1a10 0%, #4a2e1b 100%);
+      border-color: #7dd3fc;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    .switch-stars {
+      position: absolute;
+      top: 7px;
+      left: 11px;
+      font-size: 11px;
+      color: #bae6fd;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.5);
+      transition: all 0.45s ease;
+      pointer-events: none;
+      letter-spacing: 2px;
+    }
+
+    body.dark-mode .switch-stars {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .switch-clouds {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 12px;
+      color: #ffffff;
+      opacity: 0.95;
+      transition: all 0.45s ease;
+      pointer-events: none;
+    }
+
+    body.dark-mode .switch-clouds {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 10px #fef08a, 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease;
+    }
+
+    .switch-knob::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #331f13;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    body.dark-mode .switch-knob {
+      transform: translateX(36px) rotate(-25deg);
+      background: #e0f2fe;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.85);
+    }
+
+    body.dark-mode .switch-knob::after {
+      transform: scale(1);
+      opacity: 1;
+    }
+```[cite: 3]
+
+ملاحظة صغيرة على الـ HTML:
+* خليه بنفس البنية: `<span class="switch-stars">✦ ✧</span><span class="switch-clouds">☁</span><span class="switch-knob"></span>`[cite: 3]
+* لو في `index.html` الحالي عندك `html[dir="ltr"]` أو أي قاعدة بتعكس `left/right` على الزرار، راقب الهلال عند التبديل؛ لأن لون القناع في `.switch-knob::after` مضبوط على `#331f13`[cite: 3] (لو حبيت يطابق خلفية الهيدر الداكنة في ملفك الحالي بدقة، غيّر `#331f13` إلى `#1c120c`).
     .header-main { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .brand-title { font-size: 1.95rem; font-weight: 700; color: var(--baby-blue); letter-spacing: 0.4px; line-height: 1.15; text-shadow: 0 2px 8px rgba(0,0,0,0.22); }
     .header-sub { font-size: 0.92rem; color: #f3eadc; opacity: 0.92; margin-top: 2px; }
