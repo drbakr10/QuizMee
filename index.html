@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5c3a21" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QuizMe" id="appleTitleMeta" />
+  <title>QuizMe — Offline AI</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --brown-dark: #4a2e1b;
+      --brown-main: #6b4226;
+      --brown-light: #8d5b3c;
+      --baby-blue: #7dd3fc;
+      --baby-blue-deep: #0284c7;
+      --baby-blue-soft: #e0f2fe;
+      --cream-bg: #faf6ef;
+      --cream-card: #fffdf9;
+      --cream-alt: #f3eadc;
+      --border: #e3d5c1;
+      --text: #362214;
+      --text-muted: #7a5c46;
+      --header-grad: linear-gradient(135deg, #4a2e1b 0%, #6b4226 65%, #7c4d2d 100%);
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --input-bg: #fffdf9;
+      --app-font: 'Reem Kufi', 'Traditional Arabic', 'Amiri', serif;
+    }
+    body.dark-mode {
+      --brown-dark: #1c120c;
+      --brown-main: #c89d7c;
+      --brown-light: #e0b896;
+      --baby-blue: #7dd3fc;
+      --baby-blue-deep: #38bdf8;
+      --baby-blue-soft: rgba(125, 211, 252, 0.16);
+      --cream-bg: #17100b;
+      --cream-card: #231811;
+      --cream-alt: #2e2017;
+      --border: #473224;
+      --text: #faf3e8;
+      --text-muted: #cbb6a4;
+      --header-grad: linear-gradient(135deg, #1b110b 0%, #331f13 65%, #4a2e1b 100%);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --success-border: rgba(74, 222, 128, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --input-bg: #1c130d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: var(--app-font); }
+    body { background-color: var(--cream-bg); color: var(--text); line-height: 1.65; padding-bottom: 64px; transition: background-color 0.35s ease, color 0.35s ease; }
+    #splashScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #3a2314 0%, #6b4226 65%, #54331d 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease; }
+    #splashScreen.hide { opacity: 0; visibility: hidden; transform: scale(1.05); pointer-events: none; }
+    .splash-emblem { width: 96px; height: 96px; border-radius: 28px; background: #faf6ef; border: 4px solid #7dd3fc; display: flex; align-items: center; justify-content: center; font-size: 2.7rem; box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 0 8px rgba(125,211,252,0.2); animation: splashPop 0.85s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .splash-title { color: #bae6fd; font-size: 2.5rem; font-weight: 700; margin-top: 16px; text-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+    .splash-sub { color: #faf6ef; font-size: 1rem; opacity: 0.92; margin-top: 6px; }
+    .splash-loader { width: 145px; height: 5px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; margin-top: 22px; }
+    .splash-loader-fill { width: 0%; height: 100%; background: linear-gradient(90deg,#7dd3fc,#e0f2fe); border-radius: 999px; animation: splashBar 1.15s ease-out forwards; }
+    @keyframes splashPop { 0%{transform:scale(0.4) rotate(-10deg);opacity:0} 70%{transform:scale(1.07) rotate(3deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
+    @keyframes splashBar { 0%{width:0%} 100%{width:100%} }
+    #celebrationCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; }
+    .celebration-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-120px) scale(0.85); background: linear-gradient(135deg,#4a2e1b 0%,#6b4226 100%); color: #bae6fd; border: 2px solid #7dd3fc; padding: 13px 24px; border-radius: 999px; font-size: 1.05rem; font-weight: 700; box-shadow: 0 14px 35px rgba(74,46,27,0.45), 0 0 0 6px rgba(125,211,252,0.22); z-index: 9999; opacity: 0; pointer-events: none; transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .celebration-toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    .header { background: var(--header-grad); color: #faf6ef; padding: 18px 16px 32px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; border-bottom: 3.5px solid var(--baby-blue); box-shadow: 0 8px 24px rgba(74,46,27,0.25); }
+    .header-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 860px; margin: 0 auto 14px; flex-wrap: wrap; }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tool-btn, .tool-select { background: rgba(250,246,239,0.14); border: 1px solid rgba(125,211,252,0.55); color: #faf6ef; padding: 4px 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; height: 36px; }
+    .tool-select { padding: 0 10px; outline: none; }
+    .tool-select option { background: #4a2e1b; color: #faf6ef; }
+    .tool-btn:hover, .tool-select:hover { background: rgba(250,246,239,0.25); }
+    .theme-switch { position: relative; width: 74px; height: 36px; background: linear-gradient(135deg,#bae6fd 0%,#38bdf8 100%); border-radius: 999px; border: 2px solid #e0f2fe; cursor: pointer; padding: 0; overflow: hidden; transition: all 0.45s ease; box-shadow: inset 0 2px 6px rgba(2,132,199,0.25), 0 2px 8px rgba(0,0,0,0.2); flex-shrink: 0; }
+    body.dark-mode .theme-switch { background: linear-gradient(135deg,#2b1a10 0%,#4a2e1b 100%); border-color: #7dd3fc; box-shadow: inset 0 2px 8px rgba(0,0,0,0.55), 0 0 12px rgba(125,211,252,0.35); }
+    .switch-stars { position: absolute; top: 7px; left: 11px; font-size: 11px; color: #bae6fd; opacity: 0; transform: translateY(-8px) scale(0.5); transition: all 0.45s ease; pointer-events: none; letter-spacing: 2px; }
+    body.dark-mode .switch-stars { opacity: 1; transform: translateY(0) scale(1); }
+    .switch-clouds { position: absolute; top: 8px; right: 10px; font-size: 12px; color: #fff; opacity: 0.95; transition: all 0.45s ease; pointer-events: none; }
+    body.dark-mode .switch-clouds { opacity: 0; transform: translateY(8px); }
+    .switch-knob { position: absolute; top: 3px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 10px #fef08a, 0 2px 5px rgba(0,0,0,0.25); transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.45s ease; }
+    .switch-knob::after { content: ''; position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: #331f13; transform: scale(0); opacity: 0; transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease; }
+    body.dark-mode .switch-knob { transform: translateX(36px) rotate(-25deg); background: #e0f2fe; box-shadow: 0 0 12px rgba(125,211,252,0.85); }
+    body.dark-mode .switch-knob::after { transform: scale(1); opacity: 1; }
+    .header-main { display: flex; justify-content: space-between; align-items: center; gap: 14px; max-width: 860px; margin: 0 auto; flex-wrap: wrap; }
+    .brand-title { font-size: 1.95rem; font-weight: 700; line-height: 1.25; color: #bae6fd; text-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+    .header-sub { font-size: 0.94rem; opacity: 0.94; margin-top: 4px; color: #faf6ef; }
+    .ai-dual-switcher { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ai-mode-pill-btn { background: #4a2e1b; color: #faf6ef; border: 2px solid rgba(125,211,252,0.65); padding: 10px 18px; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.22s ease; display: inline-flex; align-items: center; gap: 8px; }
+    .ai-mode-pill-btn:hover { transform: translateY(-1px); }
+    .ai-mode-pill-btn.active { background: #7dd3fc; color: #23140a; border-color: #e0f2fe; box-shadow: 0 4px 16px rgba(125,211,252,0.4); }
+    .container { max-width: 860px; margin: -18px auto 0; padding: 0 14px; }
+    .widgets-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .widgets-grid { grid-template-columns: 1fr; } }
+    .widget-card { background: var(--cream-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid var(--border); box-shadow: 0 4px 14px rgba(74,46,27,0.06); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stat-box-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .stat-box-val { font-size: 1.2rem; font-weight: 700; color: var(--brown-main); }
+    .stat-box-sub { font-size: 0.82rem; color: var(--text-muted); }
+    .baby-badge { background: var(--baby-blue-soft); color: var(--baby-blue-deep); font-weight: 700; font-size: 1.15rem; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--baby-blue); text-align: center; min-width: 74px; }
+    .pomo-box { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; }
+    .pomo-mode-tabs { display: flex; gap: 5px; margin-bottom: 4px; align-items: center; }
+    .pomo-tab { font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text-muted); cursor: pointer; }
+    .pomo-tab.active { background: var(--brown-main); color: #faf6ef; border-color: var(--brown-main); }
+    body.dark-mode .pomo-tab.active { background: var(--baby-blue); color: #231811; border-color: var(--baby-blue); }
+    .pomo-time { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .pomo-controls { display: flex; gap: 6px; }
+    .pomo-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .pomo-btn.start { background: var(--brown-main); color: #faf6ef; border-color: var(--brown-main); }
+    body.dark-mode .pomo-btn.start { background: var(--baby-blue); color: #231811; border-color: var(--baby-blue); }
+    .pomo-settings-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 2px 7px; font-size: 0.78rem; cursor: pointer; }
+    .pomo-custom-panel { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pomo-custom-panel.open { display: flex; }
+    .pomo-custom-panel input { width: 58px; padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); text-align: center; }
+    .utility-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .util-btn { background: var(--cream-card); border: 1.5px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; }
+    .util-btn:hover { border-color: var(--baby-blue-deep); background: var(--baby-blue-soft); color: var(--baby-blue-deep); }
+    .card-panel { background: var(--cream-card); border-radius: 22px; padding: 20px; border: 1.5px solid var(--border); box-shadow: 0 5px 18px rgba(74,46,27,0.06); margin-bottom: 16px; }
+    .section-heading { font-size: 1.22rem; font-weight: 700; color: var(--brown-main); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .upload-dropzone { border: 2px dashed var(--baby-blue-deep); background: var(--baby-blue-soft); border-radius: 16px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 14px; }
+    .upload-dropzone:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(2,132,199,0.14); }
+    .upload-dropzone-icon { font-size: 2.1rem; margin-bottom: 4px; }
+    .upload-dropzone-title { font-weight: 700; font-size: 1rem; color: var(--baby-blue-deep); }
+    .upload-dropzone-sub { font-size: 0.84rem; color: var(--text-muted); }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .form-grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .form-grid-4 { grid-template-columns: 1fr; } }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.94rem; background: var(--input-bg); color: var(--text); }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.65; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--baby-blue-deep); }
+    .ai-mode-wrapper { margin-bottom: 14px; border: 1.5px solid var(--baby-blue-deep); border-radius: 16px; background: var(--cream-alt); padding: 14px 15px; box-shadow: 0 4px 14px rgba(2,132,199,0.1); }
+    .ai-hint-text { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+    .ai-hint-text a { color: var(--baby-blue-deep); font-weight: 700; text-decoration: underline; }
+    .engine-status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); margin-top: 4px; }
+    .btn-generate { width: 100%; background: linear-gradient(135deg,#4a2e1b 0%,#6b4226 100%); color: #bae6fd; border: 2px solid #7dd3fc; padding: 13px 20px; border-radius: 14px; font-size: 1.08rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgba(74,46,27,0.22); }
+    .btn-generate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(74,46,27,0.3); }
+    .btn-generate:disabled { opacity: 0.7; cursor: wait; }
+    .quiz-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); }
+    .quiz-progress-wrap { margin-bottom: 16px; }
+    .quiz-progress-meta { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-bar-bg { width: 100%; height: 12px; background: var(--cream-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg,#6b4226,#38bdf8); border-radius: 999px; transition: width 0.35s ease; width: 0%; }
+    .q-type-pill { display: inline-block; background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); padding: 3px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; }
+    .question-text { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 16px; line-height: 1.7; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn { width: 100%; text-align: inherit; background: var(--cream-alt); border: 1.5px solid var(--border); color: var(--text); padding: 12px 15px; border-radius: 14px; font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+    .option-btn:hover:not(:disabled) { border-color: var(--baby-blue-deep); background: var(--baby-blue-soft); }
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .option-letter { width: 28px; height: 28px; border-radius: 8px; background: var(--cream-card); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.86rem; flex-shrink: 0; }
+    .fill-blank-box { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fill-blank-box input { flex: 1; min-width: 200px; font-size: 1rem; font-weight: 700; }
+    .feedback-box { margin-top: 14px; padding: 12px 15px; border-radius: 14px; font-size: 0.92rem; display: none; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success); }
+    .feedback-box.err { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+    .quiz-nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); gap: 10px; }
+    .btn-nav { padding: 9px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--cream-alt); color: var(--text); font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .btn-nav.primary { background: var(--brown-main); color: #faf6ef; border-color: var(--baby-blue); }
+    body.dark-mode .btn-nav.primary { background: var(--baby-blue); color: #231811; }
+    .btn-nav:disabled { opacity: 0.45; cursor: not-allowed; }
+    .result-hero { text-align: center; padding: 16px 10px 20px; }
+    .score-circle { width: 118px; height: 118px; border-radius: 50%; margin: 0 auto 14px; background: var(--baby-blue-soft); border: 4px solid var(--baby-blue-deep); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; color: var(--brown-main); }
+    .score-circle .pct { font-size: 1.7rem; line-height: 1.1; }
+    .score-circle .frac { font-size: 0.88rem; color: var(--text-muted); }
+    .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; margin-bottom: 10px; }
+    .review-item.is-correct { border-right: 4px solid var(--success); }
+    .review-item.is-wrong { border-right: 4px solid var(--danger); }
+    .footer-note { text-align: center; font-size: 0.86rem; color: var(--text-muted); margin-top: 24px; }
+
+    .online-chat-panel { margin-top: 18px; padding-top: 16px; border-top: 1.5px dashed var(--border); }
+    .online-chat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .online-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .online-quick-btn { background: var(--cream-alt); border: 1.5px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 11px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .online-quick-btn:hover { border-color: var(--baby-blue-deep); background: var(--baby-blue-soft); color: var(--baby-blue-deep); }
+    .online-chat-box { background: var(--cream-alt); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .online-chat-msg { padding: 10px 14px; border-radius: 14px; font-size: 0.94rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .online-chat-msg.user { background: var(--baby-blue-soft); border: 1px solid var(--baby-blue); color: var(--text); align-self: flex-start; max-width: 88%; }
+    .online-chat-msg.assistant { background: var(--cream-card); border: 1px solid var(--border); color: var(--text); align-self: stretch; }
+    .online-chat-msg.error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); align-self: stretch; }
+    .online-chat-input-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+    .online-chat-input-row input { flex: 1; min-width: 210px; }
+
+    .local-ai-chat-box { background: var(--cream-alt); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .local-ai-msg { padding: 10px 14px; border-radius: 14px; font-size: 0.94rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .local-ai-msg.user { background: var(--baby-blue-soft); border: 1px solid var(--baby-blue); color: var(--text); align-self: flex-start; max-width: 88%; }
+    .local-ai-msg.assistant { background: var(--cream-card); border: 1px solid var(--border); color: var(--text); align-self: stretch; }
+    .local-ai-msg.system-err { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); align-self: stretch; }
+    .local-ai-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; background: var(--cream-alt); border: 1px solid var(--border); }
+    .local-ai-input-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+    .local-ai-input-row input { flex: 1; min-width: 210px; }
+    #viewLocalAi .ai-action-btn { background: #5c3a21; color: #faf6ef; border: 1.5px solid #8d5b3c; font-weight: 700; transition: all 0.2s ease; }
+    #viewLocalAi .ai-action-btn.is-active-ai-btn { background: #7dd3fc !important; color: #23140a !important; border-color: #0284c7 !important; box-shadow: 0 3px 10px rgba(125,211,252,0.35); }
+    .guide-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(23,16,11,0.65); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
+    .guide-modal-backdrop.open { display: flex; }
+    .guide-modal-card { width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto; background: var(--cream-card); color: var(--text); border: 2px solid var(--baby-blue-deep); border-radius: 22px; padding: 20px 22px; box-shadow: 0 20px 48px rgba(0,0,0,0.4); }
+    .guide-modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); }
+    .guide-section-box { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+    .guide-section-box h4 { color: var(--brown-main); margin-bottom: 6px; font-size: 1rem; }
+    .guide-section-box ul { padding-right: 18px; font-size: 0.9rem; line-height: 1.7; }
+    html[dir="ltr"] .guide-section-box ul { padding-right: 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+
+  <div id="splashScreen">
+    <div class="splash-emblem">🧠</div>
+    <div class="splash-title" id="splashTitle" data-i18n="appName">QuizMe</div>
+    <div class="splash-sub" id="splashSub" data-i18n="appSub">ذكاء اصطناعي أونلاين وأوفلاين مباشرة</div>
+    <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+  </div>
+
+  <canvas id="celebrationCanvas"></canvas>
+  <div id="celebrationToast" class="celebration-toast">🎉 <span id="celebrationToastText"></span></div>
+
+  <div class="header">
+    <div class="header-toolbar">
+      <div class="toolbar-group">
+        <select class="tool-select" id="langSelect" onchange="changeLanguage(this.value)" title="Language">
+          <option value="ar">🌐 العربية</option>
+          <option value="en">🌐 English</option>
+          <option value="fr">🌐 Français</option>
+        </select>
+        <button type="button" class="tool-btn" id="guideModalBtn" onclick="openGuideModal()">📘 <span data-i18n="guide">الدليل</span></button>
+        <button class="tool-btn" id="installPwaBtn" onclick="triggerInstallPWA()" style="display:none;">📲 <span data-i18n="installApp">تثبيت التطبيق</span></button>
+      </div>
+      <div class="toolbar-group">
+        <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
+          <span class="switch-stars">✦ ✧</span>
+          <span class="switch-clouds">☁</span>
+          <span class="switch-knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-main">
+      <div>
+        <h1 class="brand-title" data-i18n="appName">QuizMe</h1>
+        <p class="header-sub" data-i18n="appSub">اختر وضع الذكاء الاصطناعي وابدأ مباشرة: أونلاين أو أوفلاين</p>
+      </div>
+      <div class="ai-dual-switcher" role="group" aria-label="AI Mode">
+        <button type="button" class="ai-mode-pill-btn active" id="onlineAiBtn" onclick="selectAiMode('online')" data-i18n="onlineAI">🌐 Online AI</button>
+        <button type="button" class="ai-mode-pill-btn" id="offlineAiBtn" onclick="selectAiMode('offline')" data-i18n="offlineAI">⚡ Offline AI</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="widgets-grid" id="widgetsSection">
+      <div class="widget-card">
+        <div>
+          <div class="stat-box-title" data-i18n="statsTitle">🏆 ملخص مستواك</div>
+          <div class="stat-box-val" id="avgScoreDisplay">0%</div>
+          <div class="stat-box-sub" id="totalQuizzesDisplay" data-i18n="quizzesCompleted">0 اختبارات مكتملة</div>
+        </div>
+        <div class="baby-badge" id="bestStreakBadge">0% 🏆</div>
+      </div>
+      <div class="widget-card" style="flex-direction: column; align-items: stretch;">
+        <div class="pomo-box">
+          <div>
+            <div class="pomo-mode-tabs">
+              <button class="pomo-tab active" id="pomoFocusTab" onclick="setPomoMode('focus')">تركيز 25د</button>
+              <button class="pomo-tab" id="pomoBreakTab" onclick="setPomoMode('break')">راحة 5د</button>
+              <button class="pomo-settings-btn" onclick="togglePomoSettings()" data-i18n="edit">⚙️ تعديل</button>
+            </div>
+            <div class="pomo-time" id="pomoDisplay">25:00</div>
+          </div>
+          <div class="pomo-controls">
+            <button class="pomo-btn start" id="pomoStartBtn" onclick="togglePomo()" data-i18n="start">ابدأ</button>
+            <button class="pomo-btn" onclick="resetPomo()" data-i18n="reset">إعادة</button>
+          </div>
+        </div>
+        <div class="pomo-custom-panel" id="pomoCustomPanel">
+          <label data-i18n="studyMin">مذاكرة (د): <input type="number" id="customFocusInput" min="1" max="180" value="25" /></label>
+          <label data-i18n="breakMin">راحة (د): <input type="number" id="customBreakInput" min="1" max="60" value="5" /></label>
+          <button class="pomo-btn start" onclick="savePomoDurations()" data-i18n="save">حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="utility-bar" id="utilityBarSection">
+      <button class="util-btn" onclick="exportBackupJSON()" data-i18n="backup">💾 نسخة احتياطية</button>
+      <button class="util-btn" onclick="document.getElementById('importFileInput').click()" data-i18n="restore">📂 استعادة نسخة</button>
+      <button class="util-btn" id="exportResultPngBtn" onclick="exportQuizResultPNG()" style="display:none;" data-i18n="saveImage">🖼️ حفظ النتيجة كصورة</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+    </div>
+
+    <div id="viewGenerator" class="card-panel">
+      <div class="section-heading" data-i18n="genTitle">📄 إدراج المحاضرة وإعداد الكويز</div>
+
+      <div class="upload-dropzone" id="uploadDropzone" onclick="document.getElementById('lectureFileInput').click()">
+        <div class="upload-dropzone-icon">📎</div>
+        <div class="upload-dropzone-title" data-i18n="uploadTitle">اضغط لرفع ملف المحاضرة (PDF أو TXT أو MD)</div>
+        <div class="upload-dropzone-sub" id="uploadStatusText" data-i18n="uploadSub">أو الصق نص المحاضرة مباشرة في المربع بالأسفل</div>
+        <input type="file" id="lectureFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handleLectureFileUpload(event)" />
+      </div>
+
+      <div class="field-group" style="margin-bottom: 12px;">
+        <label data-i18n="quizTitle">عنوان الاختبار / اسم المحاضرة</label>
+        <input type="text" id="quizTitleInput" placeholder="Clinical Pharmacy - Lecture 1" />
+      </div>
+
+      <div class="field-group" style="margin-bottom: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label data-i18n="lectureText">نص المحاضرة (عربي أو إنجليزي)</label>
+          <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()" data-i18n="trySample">✨ تجربة بنص جاهز</button>
+        </div>
+        <textarea id="lectureTextInput" placeholder="الصق هنا نص المحاضرة أو ارفع ملف PDF ليتم استخراج النص تلقائياً..."></textarea>
+      </div>
+
+      <div class="form-grid-4">
+        <div class="field-group">
+          <label data-i18n="qType">نوعية الأسئلة</label>
+          <select id="qTypeSelect">
+            <option value="mixed" data-i18n="qTypeMixed">كوكتيل شامل (الكل)</option>
+            <option value="mcq" data-i18n="qTypeMcq">اختيار من متعدد (MCQ)</option>
+            <option value="tf" data-i18n="qTypeTf">صح أم خطأ (True/False)</option>
+            <option value="fill" data-i18n="qTypeFill">أكمل الفراغ (Fill in Blank)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label data-i18n="qCount">عدد الأسئلة</label>
+          <select id="qCountSelect">
+            <option value="5" data-i18n="qCount5">5 أسئلة</option>
+            <option value="10" selected data-i18n="qCount10">10 أسئلة</option>
+            <option value="15" data-i18n="qCount15">15 سؤال</option>
+            <option value="20" data-i18n="qCount20">20 سؤال</option>
+            <option value="30" data-i18n="qCount30">30 سؤال</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label data-i18n="difficulty">مستوى الصعوبة</label>
+          <select id="aiDifficultySelect" onchange="saveGeminiDiffPref(this.value)">
+            <option value="easy" data-i18n="diffEasy">سهل (مفاهيم وأساسيات)</option>
+            <option value="college" selected data-i18n="diffCollege">متوسط / مستوى كلية</option>
+            <option value="traps" data-i18n="diffTraps">صعب / تريكات وحالات</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label data-i18n="examTimer">مؤقت الامتحان</label>
+          <select id="examTimerSelect">
+            <option value="0" data-i18n="timerOff">بدون مؤقت</option>
+            <option value="5" data-i18n="timer5">5 دقائق</option>
+            <option value="10" data-i18n="timer10">10 دقائق</option>
+            <option value="15" data-i18n="timer15">15 دقيقة</option>
+            <option value="30" data-i18n="timer30">30 دقيقة</option>
+          </select>
+        </div>
+      </div>
+
+
+      <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()" data-i18n="generateBtn">🚀 توليد الاختبار والبدء الآن</button>
+
+      <div class="online-chat-panel" id="onlineAiChatPanel">
+        <div class="online-chat-header">
+          <div class="section-heading" style="margin-bottom:0;">💬 شات Online AI مع المحاضرة</div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="engine-status-pill" id="onlineChatStatusPill">🌐 متصل بـ OpenRouter Proxy</span>
+            <button type="button" class="pomo-btn" onclick="clearOnlineAiChat()">🧹 مسح الشات</button>
+          </div>
+        </div>
+        <div class="online-quick-actions">
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('summarize')">📝 لخّص المحاضرة</button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('explain')">💡 اشرح النقاط الصعبة</button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('keypoints')">📌 أهم المصطلحات والأدوية</button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('traps')">⚠️ تريكات الامتحان</button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('flashcards')">🃏 مراجعة سريعة (Q&amp;A)</button>
+        </div>
+        <div class="online-chat-box" id="onlineAiChatBox">
+          <div class="online-chat-msg assistant">أهلاً بك! ارفع أو الصق نص المحاضرة بالأعلى، ثم استخدم أزرار العمليات السريعة أو اكتب أي سؤال هنا للنقاش مع AI أونلاين.</div>
+        </div>
+        <div class="online-chat-input-row">
+          <input type="text" id="onlineAiChatInput" placeholder="اسأل AI عن المحاضرة..." onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
+          <button type="button" class="btn-nav primary" id="sendOnlineChatBtn" onclick="sendOnlineChatMessage()">إرسال 💬</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewQuiz" class="card-panel" style="display:none;">
+      <div class="quiz-top-bar">
+        <div>
+          <strong id="activeQuizTitle" style="font-size:1.1rem; color:var(--brown-main); display:block;"></strong>
+          <span class="engine-status-pill" id="activeEnginePill">🌐 Online AI</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="baby-badge" id="examTimerBadge" style="display:none; font-size:0.95rem; padding:4px 12px;">⏱️ 10:00</span>
+          <button class="pomo-btn" onclick="selectAiMode('online')" data-i18n="exitQuiz">إنهاء / خروج</button>
+        </div>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-meta">
+          <span id="qCounterText">سؤال 1 من 10</span>
+          <span id="liveScoreText">النقاط: 0</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="quizProgressFill"></div></div>
+      </div>
+      <div id="questionCardBody">
+        <span class="q-type-pill" id="qTypeBadge">MCQ</span>
+        <div class="question-text" id="questionPromptText"></div>
+        <div id="answerInteractionArea"></div>
+        <div class="feedback-box" id="instantFeedbackBox"></div>
+      </div>
+      <div class="quiz-nav-footer">
+        <button class="btn-nav" id="prevQBtn" onclick="prevQuestion()" data-i18n="prev">السابق</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-nav primary" id="checkFillBtn" onclick="submitFillAnswer()" style="display:none;" data-i18n="confirmAnswer">تأكيد الإجابة</button>
+          <button class="btn-nav primary" id="nextQBtn" onclick="nextQuestion()" data-i18n="next">التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewResults" class="card-panel" style="display:none;">
+      <div class="result-hero">
+        <div class="score-circle">
+          <span class="pct" id="finalPctText">0%</span>
+          <span class="frac" id="finalFracText">0 / 0</span>
+        </div>
+        <h2 id="resultHeadline" style="color:var(--brown-main); margin-bottom:6px;"></h2>
+        <p id="resultSubline" style="color:var(--text-muted); margin-bottom:16px;"></p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-nav primary" onclick="retrySameQuiz()" data-i18n="retrySame">🔄 إعادة نفس الاختبار</button>
+          <button class="btn-nav" onclick="retryWrongOnly()" id="retryWrongBtn" style="display:none;" data-i18n="retryWrong">🎯 تدرب على أخطائك فقط</button>
+          <button class="btn-nav" onclick="selectAiMode('online')" data-i18n="newQuiz">➕ اختبار جديد</button>
+        </div>
+      </div>
+      <div class="section-heading" style="margin-top:10px;" data-i18n="reviewTitle">📋 مراجعة الإجابات التفصيلية</div>
+      <div id="detailedReviewList"></div>
+    </div>
+
+    <div id="viewLocalAi" class="card-panel" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="section-heading" style="margin-bottom:0;" data-i18n="offlineTitle">⚡ Offline AI — المساعد الذكي المحلي</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="localAiActionButtons">
+          <button type="button" class="pomo-btn ai-action-btn is-active-ai-btn" id="loadLocalModelBtn" onclick="setActiveLocalAiBtn(this); handleLoadLocalModel()" data-i18n="loadModel">⬇️ تحميل / تفعيل النموذج</button>
+          <button type="button" class="pomo-btn ai-action-btn" id="clearLocalChatBtn" onclick="setActiveLocalAiBtn(this); handleClearLocalChat()" data-i18n="clearChat">🧹 مسح المحادثة</button>
+          <button type="button" class="pomo-btn ai-action-btn" id="purgeLocalCacheBtn" onclick="setActiveLocalAiBtn(this); handlePurgeLocalCache()" data-i18n="purgeCache">🗑️ حذف النموذج ومسح الكاش</button>
+        </div>
+      </div>
+
+      <div class="local-ai-toolbar">
+        <div>
+          <span class="engine-status-pill" id="localModelStatusPill">⏳ جاري تجهيز الوضع الأوفلاين...</span>
+          <div id="localMemoryWarning" style="font-size:0.82rem; color:var(--danger); margin-top:4px; display:none;"></div>
+        </div>
+        <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted);" id="localCacheSizeText">مساحة الكاش: جاري الحساب...</div>
+      </div>
+
+      <div class="progress-bar-bg" id="localModelProgressWrap" style="display:none; margin-bottom:12px;">
+        <div class="progress-bar-fill" id="localModelProgressFill" style="width:0%;"></div>
+      </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="pomo-btn" onclick="runLectureQuickAction('summarize')">📝 لخّص المحاضرة</button>
+        <button type="button" class="pomo-btn" onclick="runLectureQuickAction('explain')">💡 اشرح النقاط الصعبة</button>
+        <button type="button" class="pomo-btn" onclick="runLectureQuickAction('keypoints')">📌 أهم المصطلحات</button>
+        <button type="button" class="pomo-btn start" onclick="startOfflineQuizFromLecture()">🚀 حوّلها لكويز</button>
+      </div>
+      <div class="local-ai-chat-box" id="localAiChatBox">
+        <div class="local-ai-msg assistant" data-i18n="localWelcome">أهلاً بك! أنت الآن في وضع Offline AI. بمجرد اكتمال تحميل النموذج المحلي (q4) يعمل بالكامل داخل متصفحك بدون إنترنت.</div>
+      </div>
+
+      <div class="local-ai-input-row">
+        <input type="text" id="localAiPromptInput" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter') handleSendLocalPrompt()" />
+        <button type="button" class="btn-nav primary" id="sendLocalPromptBtn" onclick="handleSendLocalPrompt()" data-i18n="send">إرسال 🚀</button>
+      </div>
+    </div>
+
+    <div id="guideModalBackdrop" class="guide-modal-backdrop" onclick="if(event.target===this) closeGuideModal()">
+      <div class="guide-modal-card" role="dialog" aria-modal="true">
+        <div class="guide-modal-header">
+          <strong id="guideModalTitle" style="font-size:1.18rem; color:var(--brown-main);" data-i18n="guideTitle">📘 دليل الأزرار</strong>
+          <button type="button" class="pomo-btn" onclick="closeGuideModal()" data-i18n="close">✕ إغلاق</button>
+        </div>
+        <div class="guide-section-box" data-i18n="guideBody">
+          <h4>1. أزرار الشريط العلوي</h4>
+          <ul>
+            <li><strong>قائمة اللغة:</strong> تغيّر لغة الصفحة واتجاهها.</li>
+            <li><strong>الدليل:</strong> يفتح هذه النافذة.</li>
+            <li><strong>تثبيت التطبيق:</strong> يثبت الموقع كتطبيق مستقل.</li>
+            <li><strong>الوضع الليلي/النهاري:</strong> يبدّل الثيم.</li>
+            <li><strong>Online AI:</strong> توليد الاختبارات عبر API.</li>
+            <li><strong>Offline AI:</strong> المساعد الذكي المحلي داخل المتصفح.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <div data-i18n="footer">QuizMe — وضعان: Online AI و Offline AI</div>
+      <div style="margin-top: 6px; font-weight: 700; color: var(--brown-main); letter-spacing: 0.4px;" dir="ltr">Created by Abu Bakr ElShaar</div>
+    </div>
+  </div>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function hideSplash() {
+      var splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.add('hide');
+    }
+    setTimeout(hideSplash, 900);
+    window.addEventListener('load', function () { setTimeout(hideSplash, 500); });
+
+    var I18N = {
+      ar: {
+        appName: 'QuizMe',
+        appSub: 'اختر وضع الذكاء الاصطناعي وابدأ مباشرة: أونلاين أو أوفلاين',
+        onlineAI: '🌐 Online AI',
+        offlineAI: '⚡ Offline AI',
+        guide: 'الدليل',
+        installApp: 'تثبيت التطبيق',
+        statsTitle: '🏆 ملخص مستواك',
+        quizzesCompleted: '0 اختبارات مكتملة',
+        edit: '⚙️ تعديل',
+        start: 'ابدأ',
+        stop: 'إيقاف',
+        reset: 'إعادة',
+        save: 'حفظ',
+        studyMin: 'مذاكرة (د)',
+        breakMin: 'راحة (د)',
+        backup: '💾 نسخة احتياطية',
+        restore: '📂 استعادة نسخة',
+        saveImage: '🖼️ حفظ النتيجة كصورة',
+        genTitle: '📄 إدراج المحاضرة وإعداد الكويز',
+        uploadTitle: 'اضغط لرفع ملف المحاضرة (PDF أو TXT أو MD)',
+        uploadSub: 'أو الصق نص المحاضرة مباشرة في المربع بالأسفل',
+        quizTitle: 'عنوان الاختبار / اسم المحاضرة',
+        lectureText: 'نص المحاضرة (عربي أو إنجليزي)',
+        trySample: '✨ تجربة بنص جاهز',
+        qType: 'نوعية الأسئلة',
+        qTypeMixed: 'كوكتيل شامل (الكل)',
+        qTypeMcq: 'اختيار من متعدد (MCQ)',
+        qTypeTf: 'صح أم خطأ (True/False)',
+        qTypeFill: 'أكمل الفراغ (Fill in Blank)',
+        qCount: 'عدد الأسئلة',
+        qCount5: '5 أسئلة',
+        qCount10: '10 أسئلة',
+        qCount15: '15 سؤال',
+        qCount20: '20 سؤال',
+        qCount30: '30 سؤال',
+        difficulty: 'مستوى الصعوبة',
+        diffEasy: 'سهل (مفاهيم وأساسيات)',
+        diffCollege: 'متوسط / مستوى كلية',
+        diffTraps: 'صعب / تريكات وحالات',
+        examTimer: 'مؤقت الامتحان',
+        timerOff: 'بدون مؤقت',
+        timer5: '5 دقائق',
+        timer10: '10 دقائق',
+        timer15: '15 دقيقة',
+        timer30: '30 دقيقة',
+        onlineAiSettings: '🌐 إعدادات Online AI',
+        autoFallback: 'تحويل تلقائي للمحرك المحلي عند عدم توفر مفتاح أو نت',
+        apiKey: 'مفتاح API',
+        baseUrl: 'Base URL (اختياري)',
+        providerHint: 'يدعم Groq و OpenRouter و Gemini وأي API متوافق مع OpenAI. يتم اكتشاف المزود تلقائياً من شكل المفتاح أو الـ Base URL.',
+        generateBtn: '🚀 توليد الاختبار والبدء الآن',
+        exitQuiz: 'إنهاء / خروج',
+        prev: 'السابق',
+        next: 'التالي',
+        confirmAnswer: 'تأكيد الإجابة',
+        finishQuiz: 'إنهاء وعرض النتيجة 🏆',
+        retrySame: '🔄 إعادة نفس الاختبار',
+        retryWrong: '🎯 تدرب على أخطائك فقط',
+        newQuiz: '➕ اختبار جديد',
+        reviewTitle: '📋 مراجعة الإجابات التفصيلية',
+        offlineTitle: '⚡ Offline AI — المساعد الذكي المحلي',
+        loadModel: '⬇️ تحميل / تفعيل النموذج',
+        clearChat: '🧹 مسح المحادثة',
+        purgeCache: '🗑️ حذف النموذج ومسح الكاش',
+        localWelcome: 'أهلاً بك! أنت الآن في وضع Offline AI. بمجرد اكتمال تحميل النموذج المحلي يعمل بالكامل داخل متصفحك بدون إنترنت.',
+        send: 'إرسال 🚀',
+        guideTitle: '📘 دليل الأزرار',
+        close: '✕ إغلاق',
+        footer: 'QuizMe — وضعان: Online AI و Offline AI',
+        splashSub: 'ذكاء اصطناعي أونلاين وأوفلاين مباشرة',
+        focusTab: 'تركيز 25د',
+        breakTab: 'راحة 5د',
+        qCounter: 'سؤال {n} من {t}',
+        liveScore: 'النقاط: {s}',
+        cacheSize: 'مساحة الكاش: {v}',
+        cacheCalculating: 'مساحة الكاش: جاري الحساب...',
+        readyToDownload: 'جاهز للتحميل ({backend}) — يعمل أوفلاين بعد التحميل',
+        loadingModel: '⏳ جاري تحميل النموذج{pct}{file}',
+        modelReady: '✅ النموذج جاهز أوفلاين ({backend})',
+        modelError: '⚠️ تعذر تشغيل النموذج المحلي',
+        modelPurging: '🗑️ تم حذف النموذج ومسح الكاش بالكامل',
+        activatingModel: '⏳ جاري فحص وتفعيل النموذج المحلي...',
+        downloadingAlready: '⏳ التحميل قيد التنفيذ بالفعل...',
+        chatCleared: 'تم مسح المحادثة. يمكنك بدء سؤال جديد الآن.',
+        cachePurged: 'تم حذف ملفات النموذج ومسح الكاش المرتبط بالموقع بنجاح.',
+        memWarning: '⚠️ جهازك بإمكانيات محدودة. النموذج المحلي قد يكون بطيئًا في أول تشغيل.'
+      },
+      en: {
+        appName: 'QuizMe',
+        appSub: 'Choose AI mode and start: Online or Offline',
+        onlineAI: '🌐 Online AI',
+        offlineAI: '⚡ Offline AI',
+        guide: 'Guide',
+        installApp: 'Install App',
+        statsTitle: '🏆 Your Stats',
+        quizzesCompleted: '0 quizzes completed',
+        edit: '⚙️ Edit',
+        start: 'Start',
+        stop: 'Stop',
+        reset: 'Reset',
+        save: 'Save',
+        studyMin: 'Study (min)',
+        breakMin: 'Break (min)',
+        backup: '💾 Backup',
+        restore: '📂 Restore',
+        saveImage: '🖼️ Save Result as Image',
+        genTitle: '📄 Upload Lecture & Setup Quiz',
+        uploadTitle: 'Click to upload lecture file (PDF, TXT, or MD)',
+        uploadSub: 'Or paste the lecture text directly below',
+        quizTitle: 'Quiz Title / Lecture Name',
+        lectureText: 'Lecture Text (Arabic or English)',
+        trySample: '✨ Try with Sample',
+        qType: 'Question Type',
+        qTypeMixed: 'Mixed (All)',
+        qTypeMcq: 'Multiple Choice (MCQ)',
+        qTypeTf: 'True / False',
+        qTypeFill: 'Fill in the Blank',
+        qCount: 'Number of Questions',
+        qCount5: '5 questions',
+        qCount10: '10 questions',
+        qCount15: '15 questions',
+        qCount20: '20 questions',
+        qCount30: '30 questions',
+        difficulty: 'Difficulty',
+        diffEasy: 'Easy (Basics & Concepts)',
+        diffCollege: 'Medium / College Level',
+        diffTraps: 'Hard / Traps & Cases',
+        examTimer: 'Exam Timer',
+        timerOff: 'No timer',
+        timer5: '5 minutes',
+        timer10: '10 minutes',
+        timer15: '15 minutes',
+        timer30: '30 minutes',
+        onlineAiSettings: '🌐 Online AI Settings',
+        autoFallback: 'Auto-fallback to local engine when no key or network',
+        apiKey: 'API Key',
+        baseUrl: 'Base URL (optional)',
+        providerHint: 'Supports Groq, OpenRouter, Gemini and any OpenAI-compatible API. Provider is auto-detected from the key format or Base URL.',
+        generateBtn: '🚀 Generate Quiz & Start',
+        exitQuiz: 'Finish / Exit',
+        prev: 'Previous',
+        next: 'Next',
+        confirmAnswer: 'Confirm Answer',
+        finishQuiz: 'Finish & Show Result 🏆',
+        retrySame: '🔄 Retry Same Quiz',
+        retryWrong: '🎯 Practice Wrong Only',
+        newQuiz: '➕ New Quiz',
+        reviewTitle: '📋 Detailed Review',
+        offlineTitle: '⚡ Offline AI — Local Smart Assistant',
+        loadModel: '⬇️ Load / Activate Model',
+        clearChat: '🧹 Clear Chat',
+        purgeCache: '🗑️ Delete Model & Clear Cache',
+        localWelcome: 'Welcome! You are in Offline AI mode. Once the local model is downloaded, it runs fully in your browser without internet.',
+        send: 'Send 🚀',
+        guideTitle: '📘 Buttons Guide',
+        close: '✕ Close',
+        footer: 'QuizMe — Two modes: Online AI & Offline AI',
+        splashSub: 'AI online and offline, directly in your browser',
+        focusTab: 'Focus 25m',
+        breakTab: 'Break 5m',
+        qCounter: 'Question {n} of {t}',
+        liveScore: 'Score: {s}',
+        cacheSize: 'Cache size: {v}',
+        cacheCalculating: 'Cache size: calculating...',
+        readyToDownload: 'Ready to download ({backend}) — works offline after load',
+        loadingModel: '⏳ Downloading model{pct}{file}',
+        modelReady: '✅ Model ready offline ({backend})',
+        modelError: '⚠️ Failed to run local model',
+        modelPurging: '🗑️ Model deleted & cache cleared',
+        activatingModel: '⏳ Checking and activating local model...',
+        downloadingAlready: '⏳ Download already in progress...',
+        chatCleared: 'Chat cleared. You can start a new question.',
+        cachePurged: 'Model files and related cache were deleted successfully.',
+        memWarning: '⚠️ Your device has limited resources. The local model may be slow on first run.'
+      },
+      fr: {
+        appName: 'QuizMe',
+        appSub: 'Choisissez le mode IA et commencez : En ligne ou Hors ligne',
+        onlineAI: '🌐 Online AI',
+        offlineAI: '⚡ Offline AI',
+        guide: 'Guide',
+        installApp: 'Installer',
+        statsTitle: '🏆 Vos statistiques',
+        quizzesCompleted: '0 quiz terminés',
+        edit: '⚙️ Modifier',
+        start: 'Démarrer',
+        stop: 'Arrêter',
+        reset: 'Réinitialiser',
+        save: 'Enregistrer',
+        studyMin: 'Étude (min)',
+        breakMin: 'Pause (min)',
+        backup: '💾 Sauvegarde',
+        restore: '📂 Restaurer',
+        saveImage: '🖼️ Enregistrer le résultat',
+        genTitle: '📄 Importer un cours & configurer le quiz',
+        uploadTitle: 'Cliquez pour importer un fichier (PDF, TXT ou MD)',
+        uploadSub: 'Ou collez le texte du cours ci-dessous',
+        quizTitle: 'Titre du quiz / Nom du cours',
+        lectureText: 'Texte du cours (arabe ou anglais)',
+        trySample: '✨ Essayer un exemple',
+        qType: 'Type de questions',
+        qTypeMixed: 'Mixte (Tout)',
+        qTypeMcq: 'Choix multiples (MCQ)',
+        qTypeTf: 'Vrai / Faux',
+        qTypeFill: 'Remplir le blanc',
+        qCount: 'Nombre de questions',
+        qCount5: '5 questions',
+        qCount10: '10 questions',
+        qCount15: '15 questions',
+        qCount20: '20 questions',
+        qCount30: '30 questions',
+        difficulty: 'Difficulté',
+        diffEasy: 'Facile (Bases et concepts)',
+        diffCollege: 'Moyen / Niveau universitaire',
+        diffTraps: 'Difficile / Pièges et cas',
+        examTimer: 'Minuteur',
+        timerOff: 'Sans minuteur',
+        timer5: '5 minutes',
+        timer10: '10 minutes',
+        timer15: '15 minutes',
+        timer30: '30 minutes',
+        onlineAiSettings: '🌐 Paramètres Online AI',
+        autoFallback: 'Bascule automatique vers le moteur local sans clé ou réseau',
+        apiKey: 'Clé API',
+        baseUrl: 'Base URL (optionnel)',
+        providerHint: 'Prend en charge Groq, OpenRouter, Gemini et toute API compatible OpenAI.',
+        generateBtn: '🚀 Générer le quiz & démarrer',
+        exitQuiz: 'Terminer / Quitter',
+        prev: 'Précédent',
+        next: 'Suivant',
+        confirmAnswer: 'Confirmer',
+        finishQuiz: 'Terminer & afficher le résultat 🏆',
+        retrySame: '🔄 Réessayer le même quiz',
+        retryWrong: '🎯 S\'entraîner sur les erreurs',
+        newQuiz: '➕ Nouveau quiz',
+        reviewTitle: '📋 Révision détaillée',
+        offlineTitle: '⚡ Offline AI — Assistant local intelligent',
+        loadModel: '⬇️ Charger / Activer le modèle',
+        clearChat: '🧹 Effacer la conversation',
+        purgeCache: '🗑️ Supprimer le modèle & vider le cache',
+        localWelcome: 'Bienvenue ! Vous êtes en mode Offline AI. Une fois le modèle local téléchargé, il fonctionne entièrement dans votre navigateur sans internet.',
+        send: 'Envoyer 🚀',
+        guideTitle: '📘 Guide des boutons',
+        close: '✕ Fermer',
+        footer: 'QuizMe — Deux modes : Online AI et Offline AI',
+        splashSub: 'IA en ligne et hors ligne, directement dans votre navigateur',
+        focusTab: 'Focus 25m',
+        breakTab: 'Pause 5m',
+        qCounter: 'Question {n} sur {t}',
+        liveScore: 'Score : {s}',
+        cacheSize: 'Taille du cache : {v}',
+        cacheCalculating: 'Taille du cache : calcul...',
+        readyToDownload: 'Prêt à télécharger ({backend}) — fonctionne hors ligne après',
+        loadingModel: '⏳ Téléchargement du modèle{pct}{file}',
+        modelReady: '✅ Modèle prêt hors ligne ({backend})',
+        modelError: '⚠️ Échec du lancement du modèle local',
+        modelPurging: '🗑️ Modèle supprimé & cache vidé',
+        activatingModel: '⏳ Vérification et activation du modèle local...',
+        downloadingAlready: '⏳ Téléchargement déjà en cours...',
+        chatCleared: 'Conversation effacée. Vous pouvez poser une nouvelle question.',
+        cachePurged: 'Les fichiers du modèle et le cache associé ont été supprimés.',
+        memWarning: '⚠️ Votre appareil a des ressources limitées. Le modèle local peut être lent au premier lancement.'
+      }
+    };
+
+    function t(key, vars) {
+      var lang = (typeof prefs !== 'undefined' && prefs.lang) || 'ar';
+      var dict = I18N[lang] || I18N.ar;
+      var str = dict[key] !== undefined ? dict[key] : (I18N.ar[key] || key);
+      if (vars) {
+        Object.keys(vars).forEach(function (k) {
+          str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+        });
+      }
+      return str;
+    }
+
+    function applyI18n() {
+      var lang = (typeof prefs !== 'undefined' && prefs.lang) || 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      var els = document.querySelectorAll('[data-i18n]');
+      els.forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        var txt = t(key);
+        var tag = el.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          el.placeholder = txt;
+        } else if (tag === 'OPTION') {
+          el.textContent = txt;
+        } else {
+          var childNodes = el.childNodes;
+          var replaced = false;
+          for (var i = 0; i < childNodes.length; i++) {
+            if (childNodes[i].nodeType === 3 && childNodes[i].nodeValue.trim() !== '') {
+              childNodes[i].nodeValue = txt;
+              replaced = true;
+              break;
+            }
+          }
+          if (!replaced) {
+            var textNode = document.createTextNode(txt);
+            el.insertBefore(textNode, el.firstChild);
+          }
+        }
+      });
+      var splashSub = document.getElementById('splashSub');
+      if (splashSub) splashSub.textContent = t('splashSub');
+      var langSel = document.getElementById('langSelect');
+      if (langSel) langSel.value = lang;
+      document.title = 'QuizMe';
+      var appleTitle = document.getElementById('appleTitleMeta');
+      if (appleTitle) appleTitle.setAttribute('content', 'QuizMe');
+    }
+
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      var btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+    function triggerInstallPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+      }
+    }
+
+    var STORAGE_KEY = 'quizme_data_v1';
+    var PREFS_KEY = 'quizme_prefs_v1';
+    var prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"lang":"ar","dark":false,"focusMin":25,"breakMin":5,"geminiKey":"","customEndpoint":"","customBaseUrl":"","aiDifficulty":"college","aiMode":"online"}');
+    if (typeof prefs.customBaseUrl === 'undefined') prefs.customBaseUrl = '';
+    if (typeof prefs.geminiKey === 'undefined') prefs.geminiKey = '';
+    if (typeof prefs.customEndpoint === 'undefined') prefs.customEndpoint = '';
+    var appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"history":[]}');
+
+    function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+
+    function applyPreferences() {
+      document.body.classList.toggle('dark-mode', !!prefs.dark);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', prefs.dark ? '#17100b' : '#5c3a21');
+      var keyInput = document.getElementById('geminiApiKeyInput');
+      if (keyInput && prefs.geminiKey) keyInput.value = prefs.geminiKey;
+      var epInput = document.getElementById('customEndpointInput');
+      if (epInput && prefs.customEndpoint) epInput.value = prefs.customEndpoint;
+      var baseUrlInput = document.getElementById('customBaseUrlInput');
+      if (baseUrlInput && prefs.customBaseUrl) baseUrlInput.value = prefs.customBaseUrl;
+      var diffSelect = document.getElementById('aiDifficultySelect');
+      if (diffSelect && prefs.aiDifficulty) diffSelect.value = prefs.aiDifficulty;
+      var uKeyEl = document.getElementById('universalApiKeyInput');
+      var uKeyVal = prefs.geminiKey || prefs.hfToken || '';
+      if (uKeyEl && uKeyVal) uKeyEl.value = uKeyVal;
+      var uUrlEl = document.getElementById('universalBaseUrlInput');
+      var uUrlVal = prefs.customBaseUrl || prefs.customEndpoint || '';
+      if (uUrlEl && uUrlVal) uUrlEl.value = uUrlVal;
+      var uModelEl = document.getElementById('universalModelInput');
+      var uModelVal = prefs.aiModel || '';
+      if (uModelEl && uModelVal) uModelEl.value = uModelVal;
+      applyI18n();
+      updatePomoUI();
+      updateDashboardStats();
+      selectAiMode(prefs.aiMode === 'offline' ? 'offline' : 'online', { autoInitOffline: false });
+    }
+
+    function selectAiMode(mode, opts) {
+      opts = opts || { autoInitOffline: true };
+      var normalized = mode === 'offline' ? 'offline' : 'online';
+      prefs.aiMode = normalized;
+      savePrefs();
+      clearInterval(currentQuiz.timerInterval);
+      var onlineBtn = document.getElementById('onlineAiBtn');
+      var offlineBtn = document.getElementById('offlineAiBtn');
+      if (onlineBtn) onlineBtn.classList.toggle('active', normalized === 'online');
+      if (offlineBtn) offlineBtn.classList.toggle('active', normalized === 'offline');
+      ['viewGenerator', 'viewLocalAi', 'viewQuiz', 'viewResults'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      var pngBtn = document.getElementById('exportResultPngBtn');
+      if (pngBtn) pngBtn.style.display = 'none';
+      if (normalized === 'online') {
+        document.getElementById('viewGenerator').style.display = 'block';
+      } else {
+        document.getElementById('viewLocalAi').style.display = 'block';
+        if (opts.autoInitOffline && typeof window.handleLoadLocalModel === 'function') {
+          window.handleLoadLocalModel();
+        }
+      }
+    }
+
+    function saveGeminiKeyPref(val) {
+      prefs.geminiKey = val.trim();
+      savePrefs();
+    }
+    function saveCustomEndpointPref(val) {
+      prefs.customEndpoint = val.trim();
+      savePrefs();
+    }
+    function saveCustomBaseUrlPref(val) {
+      prefs.customBaseUrl = val.trim();
+      savePrefs();
+    }
+    function saveGeminiDiffPref(val) {
+      prefs.aiDifficulty = val;
+      savePrefs();
+    }
+    function saveHfTokenPref(val) {
+      prefs.hfToken = (val || '').trim();
+      savePrefs();
+    }
+    function saveHfModelPref(val) {
+      prefs.hfModel = (val || '').trim() || 'Qwen/Qwen2.5-7B-Instruct';
+      savePrefs();
+    }
+    function saveUniversalApiPref() {
+      var k = document.getElementById('universalApiKeyInput');
+      var u = document.getElementById('universalBaseUrlInput');
+      var m = document.getElementById('universalModelInput');
+      var keyVal = k ? k.value.trim() : '';
+      var urlVal = u ? u.value.trim() : '';
+      var modelVal = m ? m.value.trim() : '';
+      prefs.geminiKey = keyVal;
+      prefs.hfToken = keyVal;
+      prefs.customBaseUrl = urlVal;
+      prefs.customEndpoint = urlVal;
+      prefs.aiModel = modelVal;
+      prefs.hfModel = modelVal || prefs.hfModel || 'Qwen/Qwen2.5-7B-Instruct';
+      savePrefs();
+    }
+
+    async function generateQuestionsUniversal(rawText, mode, count, difficulty) {
+      var keyEl = document.getElementById('universalApiKeyInput');
+      var urlEl = document.getElementById('universalBaseUrlInput');
+      var modelEl = document.getElementById('universalModelInput');
+
+      var apiKey = ((keyEl && keyEl.value) || prefs.geminiKey || prefs.hfToken || '').trim();
+      var baseUrl = ((urlEl && urlEl.value) || prefs.customBaseUrl || prefs.customEndpoint || '').trim();
+      var customModel = ((modelEl && modelEl.value) || prefs.aiModel || '').trim();
+
+      if (!apiKey && !baseUrl) {
+        throw new Error('No API key or Base URL provided');
+      }
+
+      var diffRules = {
+        easy: 'Easy level: direct recall of core definitions and basic facts.',
+        college: 'Medium / College Exam level: focus on conceptual understanding, mechanisms, and comparisons.',
+        traps: 'Hard / Exam Traps level: include clinical nuances, exceptions, and plausible distractors.'
+      };
+      var typeInstruction = mode === 'mixed'
+        ? 'Mix of mcq, tf, and fill questions.'
+        : 'Only "' + mode + '" questions.';
+      var prompt =
+        'Create ' + count + ' university study questions from the lecture text below.\n' +
+        'Rules: ' + typeInstruction + ' ' + (diffRules[difficulty] || diffRules.college) + '\n' +
+        'For tf, options must be ["صح (True)", "خطأ (False)"]. For mcq, 4 options. For fill, options [].\n' +
+        'Return ONLY a JSON array: [{"type":"mcq","prompt":"...","options":["..."],"answer":"...","explanation":"..."}]\n\n' +
+        'Lecture:\n' + rawText.slice(0, 14000);
+
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
+
+      function normalizeQuestions(rawContent) {
+        var jsonStr = extractJsonArrayText(rawContent);
+        if (!jsonStr) throw new Error('Empty model response');
+        var parsed = JSON.parse(jsonStr);
+        if (!Array.isArray(parsed) && parsed && Array.isArray(parsed.questions)) parsed = parsed.questions;
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid questions JSON');
+        return parsed.map(function (item, i) {
+          var qType = (['mcq', 'tf', 'fill'].indexOf(item.type) !== -1) ? item.type : 'mcq';
+          var opts = Array.isArray(item.options) ? item.options.map(String) : [];
+          if (qType === 'tf' && opts.length < 2) opts = ['صح (True)', 'خطأ (False)'];
+          return {
+            id: 'api_q_' + i + '_' + Date.now(),
+            type: qType,
+            prompt: String(item.prompt || item.question || '').trim(),
+            options: opts,
+            answer: String(item.answer || '').trim(),
+            explanation: String(item.explanation || '').trim()
+          };
+        }).filter(function (q) { return q.prompt && getCorrectAnswerText(q); });
+      }
+
+      try {
+        // 1. Gemini key or endpoint
+        if (apiKey.indexOf('AIza') === 0 || baseUrl.indexOf('generativelanguage.googleapis.com') !== -1) {
+          var gModel = customModel || 'gemini-2.5-flash';
+          var gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
+            })
+          });
+          if (!gRes.ok) throw new Error('Gemini HTTP ' + gRes.status);
+          var gData = await gRes.json();
+          var gText = (gData && gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text) || '';
+          return normalizeQuestions(gText);
+        }
+
+        // 2. Determine OpenAI-compatible endpoint & default model
+        var endpoint = '';
+        var defaultModel = 'gpt-4o-mini';
+        var extraHeaders = {};
+
+        if (baseUrl) {
+          endpoint = normalizeChatEndpoint(baseUrl);
+          defaultModel = customModel || 'auto';
+        } else if (apiKey.indexOf('sk-or-') === 0) {
+          endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+          defaultModel = 'openrouter/free';
+          extraHeaders = {
+            'HTTP-Referer': location.origin && location.origin !== 'null' ? location.origin : 'https://quizme.local',
+            'X-Title': 'QuizMe'
+          };
+        } else if (apiKey.indexOf('gsk_') === 0) {
+          endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+          defaultModel = 'llama-3.3-70b-versatile';
+        } else if (apiKey.indexOf('hf_') === 0) {
+          endpoint = 'https://router.huggingface.co/v1/chat/completions';
+          defaultModel = prefs.hfModel || 'Qwen/Qwen2.5-7B-Instruct';
+        } else {
+          endpoint = 'https://api.openai.com/v1/chat/completions';
+          defaultModel = 'gpt-4o-mini';
+        }
+
+        var chosenModel = customModel || defaultModel;
+        var headers = Object.assign({
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        }, extraHeaders);
+
+        var payload = {
+          model: chosenModel,
+          temperature: 0.35,
+          messages: [
+            { role: 'system', content: 'You are a concise exam generator that returns strictly a JSON array.' },
+            { role: 'user', content: prompt }
+          ]
+        };
+
+        var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        var fetchUrl = isLocalHost ? '/api/ai-proxy' : endpoint;
+        var fetchHeaders = isLocalHost ? { 'Content-Type': 'application/json' } : headers;
+        var fetchBody = isLocalHost
+          ? JSON.stringify({
+              endpoint: endpoint,
+              apiKey: apiKey,
+              payload: payload,
+              extraHeaders: Object.keys(extraHeaders).length ? extraHeaders : undefined
+            })
+          : JSON.stringify(payload);
+
+        var res = await fetch(fetchUrl, {
+          method: 'POST',
+          headers: fetchHeaders,
+          signal: controller.signal,
+          body: fetchBody
+        });
+        if (!res.ok) {
+          var errTxt = await res.text().catch(function () { return ''; });
+          throw new Error('API HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 140) : ''));
+        }
+        var data = await res.json();
+        var rawContent = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        return normalizeQuestions(rawContent);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function generateQuestionsHuggingFace(rawText, mode, count, difficulty) {
+      var tokenEl = document.getElementById('hfTokenInput');
+      var modelEl = document.getElementById('hfModelInput');
+      var token = ((tokenEl && tokenEl.value) || prefs.hfToken || '').trim();
+      var model = ((modelEl && modelEl.value) || prefs.hfModel || 'Qwen/Qwen2.5-7B-Instruct').trim();
+      if (!token) {
+        throw new Error('No Hugging Face token provided');
+      }
+      var diffRules = {
+        easy: 'Easy level: direct recall of core definitions and basic facts.',
+        college: 'Medium / College Exam level: focus on conceptual understanding, mechanisms, and comparisons.',
+        traps: 'Hard / Exam Traps level: include clinical nuances, exceptions, and plausible distractors.'
+      };
+      var typeInstruction = mode === 'mixed'
+        ? 'Mix of mcq, tf, and fill questions.'
+        : 'Only "' + mode + '" questions.';
+      var prompt =
+        'Create ' + count + ' university study questions from the lecture text below.\n' +
+        'Rules: ' + typeInstruction + ' ' + (diffRules[difficulty] || diffRules.college) + '\n' +
+        'For tf, options must be ["صح (True)", "خطأ (False)"]. For mcq, 4 options. For fill, options [].\n' +
+        'Return ONLY a JSON array: [{"type":"mcq","prompt":"...","options":["..."],"answer":"...","explanation":"..."}]\n\n' +
+        'Lecture:\n' + rawText.slice(0, 12000);
+
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
+      try {
+        var res = await fetch('https://router.huggingface.co/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: model,
+            temperature: 0.35,
+            messages: [
+              { role: 'system', content: 'You are a concise exam generator that returns strictly a JSON array.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) {
+          var errTxt = await res.text().catch(function () { return ''; });
+          throw new Error('HF HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 120) : ''));
+        }
+        var data = await res.json();
+        var rawContent = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        var jsonStr = extractJsonArrayText(rawContent);
+        var parsed = JSON.parse(jsonStr);
+        if (!Array.isArray(parsed) && parsed && Array.isArray(parsed.questions)) parsed = parsed.questions;
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid HF response');
+        return parsed.map(function (item, i) {
+          var qType = (['mcq', 'tf', 'fill'].indexOf(item.type) !== -1) ? item.type : 'mcq';
+          var opts = Array.isArray(item.options) ? item.options.map(String) : [];
+          if (qType === 'tf' && opts.length < 2) opts = ['صح (True)', 'خطأ (False)'];
+          return {
+            id: 'hf_q_' + i + '_' + Date.now(),
+            type: qType,
+            prompt: String(item.prompt || item.question || '').trim(),
+            options: opts,
+            answer: String(item.answer || '').trim(),
+            explanation: String(item.explanation || '').trim()
+          };
+        }).filter(function (q) { return q.prompt && getCorrectAnswerText(q); });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+
+    function toggleDarkMode() {
+      prefs.dark = !prefs.dark;
+      savePrefs();
+      
+function runLectureQuickAction(kind) {
+  var textEl = document.getElementById('lectureTextInput');
+  var inputEl = document.getElementById('localAiPromptInput');
+  var ctx = (textEl && textEl.value ? textEl.value : '').trim();
+  if (!ctx) {
+    alert('ارفع ملف المحاضرة أو الصق النص أولاً.');
+    return;
+  }
+  var prompts = {
+    summarize: 'لخّص المحاضرة في نقاط مركزة وواضحة مع الحفاظ على المصطلحات العلمية بالإنجليزي.',
+    explain: 'اشرح أهم المفاهيم والآليات في المحاضرة بأسلوب مبسط لطلاب الصيدلة.',
+    keypoints: 'استخرج أهم المصطلحات والأدوية والموانع أو الأعراض الجانبية من المحاضرة في قائمة.'
+  };
+  var viewLocal = document.getElementById('viewLocalAi');
+  ['viewGenerator', 'viewLocalAi', 'viewQuiz', 'viewResults'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = (id === 'viewLocalAi') ? 'block' : 'none';
+  });
+  if (inputEl && viewLocal) {
+    inputEl.value = prompts[kind] || prompts.summarize;
+    if (typeof window.handleSendLocalPrompt === 'function') {
+      window.handleSendLocalPrompt();
+    }
+  }
+}
+
+applyPreferences();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+    }
+
+    function changeLanguage(l) {
+      prefs.lang = l;
+      savePrefs();
+      applyPreferences();
+      if (currentQuiz.questions.length && document.getElementById('viewQuiz').style.display !== 'none') {
+        renderCurrentQuestion();
+      }
+    }
+
+    var pomoMode = 'focus';
+    var pomoSeconds = (prefs.focusMin || 25) * 60;
+    var pomoInterval = null;
+
+    function togglePomoSettings() {
+      var p = document.getElementById('pomoCustomPanel');
+      if (!p) return;
+      p.classList.toggle('open');
+      if (p.classList.contains('open')) {
+        document.getElementById('customFocusInput').value = prefs.focusMin || 25;
+        document.getElementById('customBreakInput').value = prefs.breakMin || 5;
+      }
+    }
+    function savePomoDurations() {
+      prefs.focusMin = Math.min(180, Math.max(1, parseInt(document.getElementById('customFocusInput').value) || 25));
+      prefs.breakMin = Math.min(60, Math.max(1, parseInt(document.getElementById('customBreakInput').value) || 5));
+      savePrefs();
+      document.getElementById('pomoCustomPanel').classList.remove('open');
+      setPomoMode(pomoMode);
+    }
+    function updatePomoUI() {
+      var focusTab = document.getElementById('pomoFocusTab');
+      var breakTab = document.getElementById('pomoBreakTab');
+      if (focusTab) focusTab.textContent = t('focusTab').replace('25', prefs.focusMin || 25);
+      if (breakTab) breakTab.textContent = t('breakTab').replace('5', prefs.breakMin || 5);
+      var m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      var s = String(pomoSeconds % 60).padStart(2, '0');
+      var disp = document.getElementById('pomoDisplay');
+      if (disp) disp.textContent = m + ':' + s;
+      var startBtn = document.getElementById('pomoStartBtn');
+      if (startBtn) startBtn.textContent = pomoInterval ? t('stop') : t('start');
+    }
+    function setPomoMode(mode) {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoMode = mode;
+      pomoSeconds = (mode === 'focus' ? (prefs.focusMin || 25) : (prefs.breakMin || 5)) * 60;
+      document.getElementById('pomoFocusTab').classList.toggle('active', mode === 'focus');
+      document.getElementById('pomoBreakTab').classList.toggle('active', mode === 'break');
+      updatePomoUI();
+    }
+    function togglePomo() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        updatePomoUI();
+        return;
+      }
+      pomoInterval = setInterval(function () {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updatePomoUI();
+        } else {
+          clearInterval(pomoInterval);
+          pomoInterval = null;
+          playFanfare();
+          updatePomoUI();
+          alert('انتهت جلسة المؤقت! أحسنت 👏');
+        }
+      }, 1000);
+      updatePomoUI();
+    }
+    function resetPomo() { setPomoMode(pomoMode); }
+
+    function handleLectureFileUpload(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var statusEl = document.getElementById('uploadStatusText');
+      if (!document.getElementById('quizTitleInput').value.trim()) {
+        document.getElementById('quizTitleInput').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
+        statusEl.textContent = 'جاري استخراج النص...';
+        file.arrayBuffer().then(function (ab) {
+          return pdfjsLib.getDocument({ data: ab }).promise;
+        }).then(function (pdf) {
+          var chain = Promise.resolve();
+          var fullText = '';
+          for (var i = 1; i <= pdf.numPages; i++) {
+            (function (pn) {
+              chain = chain.then(function () {
+                return pdf.getPage(pn).then(function (page) {
+                  return page.getTextContent().then(function (content) {
+                    fullText += content.items.map(function (it) { return it.str; }).join(' ') + '\n\n';
+                  });
+                });
+              });
+            })(i);
+          }
+          return chain.then(function () {
+            document.getElementById('lectureTextInput').value = fullText.trim();
+            statusEl.textContent = 'تم استخراج النص بنجاح (' + pdf.numPages + ' صفحة)';
+          });
+        }).catch(function () {
+          statusEl.textContent = 'تعذر قراءة PDF، جرب نسخ النص.';
+        });
+      } else {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById('lectureTextInput').value = e.target.result;
+          statusEl.textContent = 'تم استخراج النص بنجاح';
+        };
+        reader.readAsText(file);
+      }
+      event.target.value = '';
+    }
+
+    function loadSampleLecture() {
+      document.getElementById('quizTitleInput').value = 'Clinical Pharmacy — Hypertension & Inhalers';
+      document.getElementById('lectureTextInput').value = [
+        'Hypertension is defined as persistent elevation of arterial blood pressure above 130/80 mmHg.',
+        'First-line antihypertensive drug classes include ACE inhibitors (such as Lisinopril and Enalapril), Angiotensin II Receptor Blockers (ARBs such as Losartan), Calcium Channel Blockers (CCBs such as Amlodipine), and Thiazide diuretics.',
+        'ACE inhibitors prevent the conversion of Angiotensin I to Angiotensin II and commonly cause dry cough and hyperkalemia due to bradykinin accumulation.',
+        'Beta-blockers (such as Bisoprolol and Metoprolol) decrease cardiac output by blocking beta-1 adrenergic receptors in the heart and are indicated in patients with heart failure or post-myocardial infarction, while non-selective beta-blockers are contraindicated in severe asthma.',
+        'Metered-Dose Inhalers (MDIs) require slow and deep inhalation coordinated with actuation of the canister to ensure optimal pulmonary drug delivery.',
+        'Dry Powder Inhalers (DPIs) are breath-actuated devices that require a fast and forceful inhalation effort from the patient.',
+        'Spacers are valved holding chambers attached to MDIs to reduce oropharyngeal deposition and improve lung bioavailability of inhaled corticosteroids.'
+      ].join('\n');
+    }
+    var STOP_WORDS = new Set([
+      'the','and','for','are','but','not','you','all','any','can','had','her','was','one','our','out','day','get','has','him','his','how','man','new','now','old','see','two','way','who','boy','did','its','let','put','say','she','too','use','that','with','have','this','will','your','from','they','know','want','been','good','much','some','time','very','when','come','here','just','like','long','make','many','more','only','over','such','take','than','them','well','were','what','which','their','about','would','there','could','other','into','these','after','first','also','because','include','including','used','using','between','during','without','within','through','above','below','defined','known','called','refers','patients','patient','drugs','drug',
+      'من','في','على','إلى','عن','مع','هذا','هذه','ذلك','تلك','التي','الذي','الذين','اللذان','اللتان','كان','كانت','يكون','تكون','أن','إن','أو','ثم','بل','لكن','حتى','منذ','عند','بعد','قبل','بين','فوق','تحت','حول','خلال','ضد','نحو','لدى','عبر','دون','غير','سوى','كل','بعض','جميع','أي','هنا','هناك','حيث','كيف','متى','أين','لماذا','ماذا','هو','هي','هم','هن','نحن','أنا','أنت','أنتم','كما','لأن','إذ','إذا','لو','قد','لقد','سوف','لم','لن','لا','ما','إلا','يتم','تتم','يمكن','يجب','يعتبر','تعتبر','تسمى','يسمى','يعرف','تعرف'
+    ]);
+
+    function shuffleArray(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    function classifyTerm(term) {
+      var lower = term.toLowerCase();
+      if (/^\d+(?:\/\d+)?(?:\s*(?:mg|mcg|g|ml|mmhg|%|min|hr|hours|days))?$/i.test(term.trim())) {
+        if (term.indexOf('/') !== -1) return 'bp_ratio';
+        if (term.indexOf('%') !== -1) return 'percentage';
+        return 'dosage_number';
+      }
+      if (/^[A-Z]{2,6}s?$/.test(term.trim())) return 'acronym';
+      if (/(?:pril|sartan|olol|dipine|statin|prazole|mycin|cillin|floxacin|mab|nib|zole|vir|pine|tidine)$/i.test(lower)) {
+        return 'drug_suffix_' + lower.slice(-4);
+      }
+      if (/^[A-Z][a-z]+/.test(term)) return 'proper_or_drug';
+      if (/[\u0600-\u06FF]/.test(term)) return 'arabic_term';
+      return 'general_term';
+    }
+    function extractKnowledgeBase(rawText) {
+      var cleaned = rawText.replace(/\r/g, '\n').replace(/[•●▪◦]/g, '. ');
+      var rawSentences = cleaned.split(/(?<=[.!?؟\n])\s+/).map(function (s) {
+        return s.replace(/\s+/g, ' ').trim();
+      }).filter(function (s) {
+        return s.length >= 26 && s.length <= 380 && s.split(/\s+/).length >= 5;
+      });
+      var sentences = Array.from(new Set(rawSentences));
+      var buckets = {};
+      var allTerms = [];
+      sentences.forEach(function (sent) {
+        var numMatches = sent.match(/\b\d+(?:\/\d+)?(?:\s*(?:mg|mcg|g|mL|mmHg|%|min|hr|hours|days))?\b/gi) || [];
+        var wordMatches = sent.match(/\b[A-Z]{2,6}s?\b|[A-Za-z][A-Za-z0-9\-]{3,}|[\u0600-\u06FF]{4,}/g) || [];
+        numMatches.concat(wordMatches).forEach(function (rawTerm) {
+          var term = rawTerm.trim();
+          var lower = term.toLowerCase();
+          if (STOP_WORDS.has(lower) || STOP_WORDS.has(term) || term.length < 2) return;
+          if (allTerms.indexOf(term) === -1) allTerms.push(term);
+          var cat = classifyTerm(term);
+          if (!buckets[cat]) buckets[cat] = [];
+          if (buckets[cat].indexOf(term) === -1) buckets[cat].push(term);
+        });
+      });
+      return { sentences: sentences, allTerms: allTerms, buckets: buckets };
+    }
+    function getSmartDistractors(target, kb, count, difficulty) {
+      if (typeof count === 'undefined') count = 3;
+      if (typeof difficulty === 'undefined') difficulty = 'college';
+      var cat = classifyTerm(target);
+      var targetLower = target.toLowerCase();
+      var pool = [];
+      if (kb.buckets[cat]) {
+        pool = pool.concat(kb.buckets[cat].filter(function (x) { return x.toLowerCase() !== targetLower; }));
+      }
+      if (cat.indexOf('drug_suffix_') === 0 && pool.length < count) {
+        var suffix = cat.replace('drug_suffix_', '');
+        var pharmaBank = {
+          pril: ['Lisinopril', 'Enalapril', 'Ramipril', 'Captopril', 'Perindopril'],
+          rtan: ['Losartan', 'Valsartan', 'Irbesartan', 'Candesartan', 'Telmisartan'],
+          olol: ['Metoprolol', 'Bisoprolol', 'Atenolol', 'Propranolol', 'Carvedilol'],
+          pine: ['Amlodipine', 'Nifedipine', 'Felodipine', 'Nicardipine', 'Diltiazem'],
+          atin: ['Atorvastatin', 'Rosuvastatin', 'Simvastatin', 'Pravastatin', 'Fluvastatin'],
+          zole: ['Omeprazole', 'Pantoprazole', 'Esomeprazole', 'Lansoprazole', 'Fluconazole'],
+          ycin: ['Azithromycin', 'Clarithromycin', 'Erythromycin', 'Vancomycin', 'Gentamicin'],
+          llin: ['Amoxicillin', 'Ampicillin', 'Piperacillin', 'Penicillin G', 'Nafcillin'],
+          acin: ['Ciprofloxacin', 'Levofloxacin', 'Moxifloxacin', 'Ofloxacin', 'Norfloxacin']
+        };
+        var peers = pharmaBank[suffix] || [];
+        peers.forEach(function (p) {
+          if (p.toLowerCase() !== targetLower && !pool.some(function (x) { return x.toLowerCase() === p.toLowerCase(); })) {
+            pool.push(p);
+          }
+        });
+      }
+      if ((cat === 'bp_ratio' || cat === 'dosage_number' || cat === 'percentage') && pool.length < count) {
+        var numMatch = target.match(/^(\d+)(?:\/(\d+))?(.*)$/);
+        if (numMatch) {
+          var n1 = parseInt(numMatch[1], 10);
+          var n2 = numMatch[2] ? parseInt(numMatch[2], 10) : null;
+          var unit = numMatch[3] || '';
+          var deltas = difficulty === 'traps' ? [-10, +10, -20, +20, +5] : [-20, +10, +20, -10, +30];
+          for (var di = 0; di < deltas.length; di++) {
+            if (pool.length >= count) break;
+            var d = deltas[di];
+            if (n1 + d <= 0) continue;
+            var fake = n2 !== null ? ((n1 + d) + '/' + Math.max(40, n2 + Math.round(d / 2)) + unit) : ((n1 + d) + unit);
+            if (fake !== target && pool.indexOf(fake) === -1) pool.push(fake);
+          }
+        }
+      }
+      var isTargetAr = /[\u0600-\u06FF]/.test(target);
+      var fallback = shuffleArray(kb.allTerms).filter(function (x) {
+        if (x.toLowerCase() === targetLower) return false;
+        if (pool.some(function (p) { return p.toLowerCase() === x.toLowerCase(); })) return false;
+        var isXAr = /[\u0600-\u06FF]/.test(x);
+        var diffLimit = difficulty === 'easy' ? 18 : 10;
+        return isXAr === isTargetAr && Math.abs(x.length - target.length) <= diffLimit;
+      });
+      pool = shuffleArray(pool).concat(fallback);
+      return pool.slice(0, count);
+    }
+    function analyzeSentenceRelation(sent) {
+      var isAr = /[\u0600-\u06FF]/.test(sent);
+      var m = sent.match(/^([A-Za-z0-9\u0600-\u06FF\s\-()]{3,55}?)\s+(?:commonly cause(?:s)?|may cause|can cause|causes?|is associated with|تسبب|يسبب|يؤدي إلى|تؤدي إلى)\s+(.+)$/i);
+      if (m && m[1].split(/\s+/).length <= 5 && m[2].length >= 10) {
+        var drug = m[1].trim();
+        var effect = m[2].replace(/[.!?؟]+$/, '').trim();
+        return {
+          target: drug,
+          prompt: isAr ? ('أي من الخيارات التالية يرتبط عادةً بحدوث: ' + effect + '؟') : ('Which drug or agent is characteristically associated with: ' + effect + '?')
+        };
+      }
+      m = sent.match(/^([A-Za-z0-9\u0600-\u06FF\s\-()]{3,55}?)\s+(?:is contraindicated in|are contraindicated in|should be avoided in|ممنوع في|يُمنع استخدامه في|يتجنب في)\s+(.+)$/i);
+      if (m && m[1].split(/\s+/).length <= 5 && m[2].length >= 8) {
+        var subject = m[1].trim();
+        var cond = m[2].replace(/[.!?؟]+$/, '').trim();
+        return {
+          target: subject,
+          prompt: isAr ? ('أي مما يلي يُمنع استخدامه (Contraindicated) في حالة: ' + cond + '؟') : ('Which of the following is contraindicated in: ' + cond + '?')
+        };
+      }
+      m = sent.match(/^([A-Za-z0-9\u0600-\u06FF\s\-()]{3,55}?)\s+(?:is defined as|refers to|is a|are|means|يُعرف بأنه|يعرف بأنه|هو|هي|تعتبر|يعتبر)\s+(.+)$/i);
+      if (m && m[1].split(/\s+/).length <= 5 && m[2].length >= 15) {
+        var subj2 = m[1].trim();
+        var predicate = m[2].replace(/[.!?؟]+$/, '').trim();
+        return {
+          target: subj2,
+          prompt: isAr ? ('أي مصطلح علمي ينطبق عليه الوصف التالي: "' + predicate + '"؟') : ('Which term or concept is accurately described as: "' + predicate + '"?')
+        };
+      }
+      m = sent.match(/^([A-Za-z0-9\u0600-\u06FF\s\-()]{3,55}?)\s+(?:work(?:s)? by|act(?:s)? by|inhibit(?:s)?|prevent(?:s)?|block(?:s)?|stimulate(?:s)?|bind(?:s)? to|reduce(?:s)?|increase(?:s)?|require(?:s)?|يعمل عن طريق|يثبط|يمنع|يحفز|يقلل|يزيد)\s+(.+)$/i);
+      if (m && m[1].split(/\s+/).length <= 5 && m[2].length >= 12) {
+        var agent = m[1].trim();
+        var action = sent.slice(m[1].length).replace(/[.!?؟]+$/, '').trim();
+        return {
+          target: agent,
+          prompt: isAr ? ('أي مما يلي ' + action + '؟') : ('Which agent or class characteristically ' + action + '?')
+        };
+      }
+      return null;
+    }
+    function createTrickyFalseStatement(sent, kb, difficulty) {
+      if (typeof difficulty === 'undefined') difficulty = 'college';
+      var antonyms = [
+        [/\bincreases?\b/i, 'decreases'],
+        [/\bdecreases?\b/i, 'increases'],
+        [/\belevation\b/i, 'reduction'],
+        [/\breduction\b/i, 'elevation'],
+        [/\bprevent(?:s)?\b/i, 'stimulates'],
+        [/\binhibit(?:s)?\b/i, 'activates'],
+        [/\bblock(?:s)?\b/i, 'stimulates'],
+        [/\bindicated\b/i, 'contraindicated'],
+        [/\bcontraindicated\b/i, 'indicated'],
+        [/\bslow and deep\b/i, 'fast and shallow'],
+        [/\bfast and forceful\b/i, 'slow and gentle'],
+        [/\babove\b/i, 'below'],
+        [/\bbelow\b/i, 'above'],
+        [/\bيزيد\b/g, 'يقلل'],
+        [/\bيقلل\b/g, 'يزيد'],
+        [/\bيثبط\b/g, 'يحفز'],
+        [/\bيحفز\b/g, 'يثبط']
+      ];
+      for (var ai = 0; ai < antonyms.length; ai++) {
+        var regex = antonyms[ai][0];
+        var replacement = antonyms[ai][1];
+        if (regex.test(sent)) {
+          var mutated = sent.replace(regex, replacement);
+          if (mutated !== sent) return mutated;
+        }
+      }
+      var numMatch = sent.match(/\b(\d+)(?:\/(\d+))?\b/);
+      if (numMatch) {
+        var orig = numMatch[0];
+        var n1 = parseInt(numMatch[1], 10);
+        var step = difficulty === 'traps' ? 10 : 25;
+        var fake = numMatch[2]
+          ? ((n1 + step) + '/' + (parseInt(numMatch[2], 10) + 15))
+          : (n1 === 1 ? '3' : (n1 + 15));
+        return sent.replace(orig, fake);
+      }
+      var words = sent.match(/\b[A-Z]{2,6}s?\b|[A-Za-z][A-Za-z0-9\-]{3,}|[\u0600-\u06FF]{4,}/g) || [];
+      var target = words.find(function (w) { return !STOP_WORDS.has(w.toLowerCase()) && !STOP_WORDS.has(w); });
+      if (target) {
+        var distractors = getSmartDistractors(target, kb, 1, difficulty);
+        if (distractors.length) {
+          return sent.replace(new RegExp(escapeRegExp(target), 'i'), distractors[0]);
+        }
+      }
+      return null;
+    }
+    function generateSmartQuestions(rawText, mode, count, difficulty) {
+      if (typeof difficulty === 'undefined') difficulty = 'college';
+      var kb = extractKnowledgeBase(rawText);
+      var sentences = kb.sentences;
+      if (sentences.length < 2) return [];
+      var pool = shuffleArray(sentences);
+      var questions = [];
+      var typesCycle = mode === 'mixed' ? ['mcq', 'tf', 'fill'] : [mode];
+      var idx = 0;
+      var safety = 0;
+      while (questions.length < count && safety < pool.length * 4) {
+        var sent = pool[idx % pool.length];
+        var qType = typesCycle[questions.length % typesCycle.length];
+        idx++;
+        safety++;
+        var analyzed = analyzeSentenceRelation(sent);
+        if (qType === 'mcq') {
+          if (analyzed && difficulty !== 'easy') {
+            var distractors = getSmartDistractors(analyzed.target, kb, 3, difficulty);
+            if (distractors.length >= 3) {
+              questions.push({
+                id: 'q_' + questions.length + '_' + Date.now() + '_' + idx,
+                type: 'mcq',
+                prompt: analyzed.prompt,
+                options: shuffleArray([analyzed.target].concat(distractors)),
+                answer: analyzed.target,
+                explanation: sent
+              });
+              continue;
+            }
+          }
+          var termsInSent = (sent.match(/\b\d+(?:\/\d+)?(?:\s*(?:mg|mcg|g|mL|mmHg|%))?\b|\b[A-Z]{2,6}s?\b|[A-Za-z][A-Za-z0-9\-]{3,}|[\u0600-\u06FF]{4,}/g) || [])
+            .filter(function (w) { return !STOP_WORDS.has(w.toLowerCase()) && !STOP_WORDS.has(w); });
+          if (!termsInSent.length) continue;
+          termsInSent.sort(function (a, b) {
+            var sa = (/[A-Z0-9]/.test(a) ? 4 : 0) + a.length;
+            var sb = (/[A-Z0-9]/.test(b) ? 4 : 0) + b.length;
+            return sb - sa;
+          });
+          var target = termsInSent[0];
+          var distractors2 = getSmartDistractors(target, kb, 3, difficulty);
+          if (distractors2.length < 3) continue;
+          var blanked = sent.replace(new RegExp(escapeRegExp(target), 'i'), '________');
+          if (blanked === sent) continue;
+          var isAr = /[\u0600-\u06FF]/.test(sent);
+          questions.push({
+            id: 'q_' + questions.length + '_' + Date.now() + '_' + idx,
+            type: 'mcq',
+            prompt: isAr ? ('أكمل العبارة العلمية التالية بدقة: "' + blanked + '"') : ('Select the most accurate term to complete: "' + blanked + '"'),
+            options: shuffleArray([target].concat(distractors2)),
+            answer: target,
+            explanation: sent
+          });
+        } else if (qType === 'fill') {
+          var target2 = analyzed ? analyzed.target : (function () {
+            var words = (sent.match(/\b\d+(?:\/\d+)?(?:\s*(?:mg|mcg|g|mL|mmHg|%))?\b|\b[A-Z]{2,6}s?\b|[A-Za-z][A-Za-z0-9\-]{3,}|[\u0600-\u06FF]{4,}/g) || [])
+              .filter(function (w) { return !STOP_WORDS.has(w.toLowerCase()) && !STOP_WORDS.has(w); });
+            words.sort(function (a, b) { return b.length - a.length; });
+            return words[0];
+          })();
+          if (!target2) continue;
+          var blanked2 = sent.replace(new RegExp(escapeRegExp(target2), 'i'), '________');
+          if (blanked2 === sent) continue;
+          questions.push({
+            id: 'q_' + questions.length + '_' + Date.now() + '_' + idx,
+            type: 'fill',
+            prompt: blanked2,
+            answer: target2,
+            explanation: sent
+          });
+        } else if (qType === 'tf') {
+          var makeTrue = difficulty === 'easy' ? Math.random() > 0.35 : Math.random() > 0.5;
+          if (makeTrue) {
+            questions.push({
+              id: 'q_' + questions.length + '_' + Date.now() + '_' + idx,
+              type: 'tf',
+              prompt: sent,
+              options: ['صح (True)', 'خطأ (False)'],
+              answer: 'صح (True)',
+              explanation: sent
+            });
+          } else {
+            var mutated = createTrickyFalseStatement(sent, kb, difficulty);
+            if (!mutated || mutated === sent) continue;
+            questions.push({
+              id: 'q_' + questions.length + '_' + Date.now() + '_' + idx,
+              type: 'tf',
+              prompt: mutated,
+              options: ['صح (True)', 'خطأ (False)'],
+              answer: 'خطأ (False)',
+              explanation: sent
+            });
+          }
+        }
+      }
+      return questions;
+    }
+    function extractJsonArrayText(rawContent) {
+      if (!rawContent) return '';
+      var cleaned = String(rawContent).trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      var firstBracket = cleaned.indexOf('[');
+      var lastBracket = cleaned.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+        cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+      }
+      return cleaned;
+    }
+
+    function normalizeChatEndpoint(rawUrl) {
+      var u = (rawUrl || '').trim().replace(/\/+$/, '');
+      if (!u) return '';
+      if (/\/chat\/completions$/i.test(u)) return u;
+      if (/\/v1$/i.test(u)) return u + '/chat/completions';
+      return u + '/v1/chat/completions';
+    }
+
+    function buildAutoTargets(apiKey, customEndpoint) {
+      var key = (apiKey || '').trim();
+      var ep = normalizeChatEndpoint(customEndpoint);
+      if (ep) {
+        if (ep.indexOf('generativelanguage.googleapis.com') !== -1) {
+          return [{ kind: 'gemini', models: ['gemini-2.5-flash', 'gemini-2.0-flash'] }];
+        }
+        return [{
+          kind: 'openai',
+          endpoint: ep,
+          models: ['auto', 'gpt-4o-mini', 'llama-3.3-70b-versatile', 'openrouter/free']
+        }];
+      }
+      if (key.indexOf('AIza') === 0) {
+        return [{ kind: 'gemini', models: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'] }];
+      }
+      if (key.indexOf('sk-or-') === 0) {
+        return [{
+          kind: 'openai',
+          endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+          models: ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free'],
+          extraHeaders: { 'HTTP-Referer': location.origin && location.origin !== 'null' ? location.origin : 'https://quizme.local', 'X-Title': 'QuizMe' }
+        }];
+      }
+      if (key.indexOf('gsk_') === 0) {
+        return [{
+          kind: 'openai',
+          endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+          models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'],
+          jsonObject: true
+        }];
+      }
+      if (key.indexOf('fm_') === 0) {
+        return [{
+          kind: 'openai',
+          endpoint: 'https://freemodel.in/v1/chat/completions',
+          models: ['auto', 'gpt-4o-mini']
+        }];
+      }
+      return [];
+    }
+
+    function detectProviderFromKeyAndUrl(apiKey, baseUrl) {
+      var key = (apiKey || '').trim();
+      var url = (baseUrl || '').trim().toLowerCase();
+      var targets = buildAutoTargets(key, url);
+      if (targets.length > 0) {
+        var t0 = targets[0];
+        if (t0.kind === 'gemini') {
+          return { provider: 'gemini', endpoint: '', model: (t0.models && t0.models[0]) || 'gemini-2.5-flash' };
+        }
+        return {
+          provider: url ? 'custom' : (key.indexOf('gsk_') === 0 ? 'groq' : (key.indexOf('sk-or-') === 0 ? 'openrouter' : 'custom')),
+          endpoint: t0.endpoint,
+          model: (t0.models && t0.models[0]) || 'auto'
+        };
+      }
+      return { provider: 'none', endpoint: '', model: '' };
+    }
+
+    async function generateQuestionsOnline(rawText, mode, count, apiKey, difficulty) {
+      var diffRules = {
+        easy: 'Easy level: direct recall of core definitions, basic facts, and clear distinctions without trick distractors.',
+        college: 'Medium / College Exam level: focus on conceptual understanding, mechanisms of action, and application.',
+        traps: 'Hard / Clinical & Exam Traps level: include clinical vignettes, EXCEPT questions, subtle distinctions, contraindications, and tricky distractors.'
+      };
+      var typeInstruction = mode === 'mixed'
+        ? 'Mix of Multiple Choice (mcq), True/False (tf), and Fill-in-the-blank (fill).'
+        : 'Strictly generate only "' + mode + '" questions (mcq, tf, or fill).';
+      var prompt = 'You are an expert university professor creating a high-yield interactive exam from the provided lecture text.\n' +
+        'Rules:\n' +
+        '1. Generate exactly ' + count + ' questions.\n' +
+        '2. Question format: ' + typeInstruction + '\n' +
+        '3. Difficulty & Style: ' + (diffRules[difficulty] || diffRules.college) + '\n' +
+        '4. Language: Match the primary language of the lecture text (preserve English scientific/medical terminology).\n' +
+        '5. For "mcq": provide 4 plausible, closely related options.\n' +
+        '6. For "tf": options MUST be ["صح (True)", "خطأ (False)"] and answer MUST be exact match to one of them.\n' +
+        '7. For "fill": options MUST be [] and answer MUST be a single key term or short phrase missing from the prompt (indicated by ________).\n' +
+        '8. Return ONLY a valid JSON array matching this exact schema (no markdown fences, no extra text):\n' +
+        '[\n  {\n    "type": "mcq" | "tf" | "fill",\n    "prompt": "Question text",\n    "options": ["Option 1", "Option 2", "Option 3", "Option 4"],\n    "answer": "Exact correct answer",\n    "explanation": "Concise rationale"\n  }\n]\n\n' +
+        'Lecture Text:\n' + rawText.slice(0, 16000);
+
+      var keyInput = document.getElementById('geminiApiKeyInput');
+      var epInput = document.getElementById('customEndpointInput');
+      var baseInput = document.getElementById('customBaseUrlInput');
+      var apiKeyFinal = (apiKey || (keyInput && keyInput.value) || prefs.geminiKey || '').trim();
+      var baseUrlFinal = (((epInput && epInput.value) || prefs.customEndpoint || prefs.customBaseUrl || (baseInput && baseInput.value) || '').trim());
+      var detected = detectProviderFromKeyAndUrl(apiKeyFinal, baseUrlFinal);
+      if (detected.provider === 'none') {
+        throw new Error('No matching provider or custom endpoint');
+      }
+      var selectedProvider = detected.provider;
+      var chosenModel = detected.model;
+      var endpoint = detected.endpoint;
+
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
+
+      try {
+        var rawJson = '';
+        if (selectedProvider === 'gemini') {
+          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(chosenModel) + ':generateContent?key=' + encodeURIComponent(apiKeyFinal), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+            })
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) {
+            var errTxt = await res.text().catch(function () { return ''; });
+            throw new Error('Gemini HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 120) : ''));
+          }
+          var data = await res.json();
+          rawJson = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+        } else {
+          if (!endpoint) {
+            var base = baseUrlFinal.replace(/\/+$/, '');
+            endpoint = base.endsWith('/chat/completions') ? base : (base + '/chat/completions');
+          }
+          var headers = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKeyFinal
+          };
+          if (selectedProvider === 'openrouter') {
+            headers['HTTP-Referer'] = location.origin && location.origin !== 'null' ? location.origin : 'https://quizme.local';
+            headers['X-Title'] = 'QuizMe';
+          }
+          var bodyPayload = {
+            model: chosenModel,
+            temperature: 0.4,
+            messages: [
+              { role: 'system', content: 'You are a university exam generator that outputs strictly valid JSON arrays.' },
+              { role: 'user', content: prompt }
+            ]
+          };
+          if (selectedProvider === 'groq') {
+            bodyPayload.response_format = { type: 'json_object' };
+          }
+          var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+          var fetchUrl = isLocalHost ? '/api/ai-proxy' : endpoint;
+          var proxyHeaders = { 'Content-Type': 'application/json' };
+          if (!isLocalHost) {
+            Object.assign(proxyHeaders, headers);
+          }
+          var fetchBody = isLocalHost
+            ? JSON.stringify({
+                endpoint: endpoint,
+                apiKey: apiKeyFinal,
+                payload: bodyPayload,
+                extraHeaders: selectedProvider === 'openrouter'
+                  ? {
+                      'HTTP-Referer': location.origin && location.origin !== 'null' ? location.origin : 'https://quizme.local',
+                      'X-Title': 'QuizMe'
+                    }
+                  : undefined
+              })
+            : JSON.stringify(bodyPayload);
+
+          var res2 = await fetch(fetchUrl, {
+            method: 'POST',
+            headers: proxyHeaders,
+            signal: controller.signal,
+            body: fetchBody
+          });
+          clearTimeout(timeoutId);
+          if (!res2.ok) {
+            var errTxt2 = await res2.text().catch(function () { return ''; });
+            throw new Error(selectedProvider.toUpperCase() + ' HTTP ' + res2.status + (errTxt2 ? ': ' + errTxt2.slice(0, 140) : ''));
+          }
+          var data2 = await res2.json();
+          rawJson = (data2 && data2.choices && data2.choices[0] && data2.choices[0].message && data2.choices[0].message.content) || '';
+        }
+        var jsonStr = extractJsonArrayText(rawJson);
+        if (!jsonStr) throw new Error('Empty online model response');
+        var parsed = JSON.parse(jsonStr);
+        if (!Array.isArray(parsed) && parsed && Array.isArray(parsed.questions)) {
+          parsed = parsed.questions;
+        }
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Invalid JSON array');
+        return parsed.map(function (item, i) {
+          return {
+            id: 'ai_q_' + i + '_' + Date.now(),
+            type: (['mcq', 'tf', 'fill'].indexOf(item.type) !== -1) ? item.type : 'mcq',
+            prompt: String(item.prompt || '').trim(),
+            options: Array.isArray(item.options) ? item.options.map(String) : [],
+            answer: String(item.answer || '').trim(),
+            explanation: String(item.explanation || '').trim()
+          };
+        }).filter(function (q) { return q.prompt && getCorrectAnswerText(q); });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    var currentQuiz = {
+      title: '',
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},
+      score: 0,
+      timerSeconds: 0,
+      timerInterval: null,
+      engineUsed: 'local'
+    };
+
+    function setActiveLocalAiBtn(clickedBtn) {
+      document.querySelectorAll('#localAiActionButtons .ai-action-btn').forEach(function (btn) {
+        btn.classList.remove('is-active-ai-btn');
+      });
+      if (clickedBtn) clickedBtn.classList.add('is-active-ai-btn');
+    }
+
+    // ضع هنا رابط Cloudflare Worker الخاص بك في الخطوة التالية (بدلاً من كشف مفتاح الـ API للمستخدم)
+    var ONLINE_AI_PROXY_URL = 'https://icy-wood-6e59.bakrelshaar.workers.dev';
+
+    async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
+      if (!ONLINE_AI_PROXY_URL || ONLINE_AI_PROXY_URL.indexOf('REPLACE_WITH_YOUR_WORKER') !== -1) {
+        throw new Error('Proxy URL not configured yet');
+      }
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
+      try {
+        var res = await fetch(ONLINE_AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            text: rawText.slice(0, 14000),
+            mode: mode,
+            count: count,
+            difficulty: difficulty
+          })
+        });
+        if (!res.ok) {
+          throw new Error('Proxy HTTP ' + res.status);
+        }
+        var data = await res.json();
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.questions) ? data.questions : []);
+        if (!list.length) throw new Error('Empty proxy response');
+        return list.map(function (item, i) {
+          var qType = (['mcq', 'tf', 'fill'].indexOf(item.type) !== -1) ? item.type : 'mcq';
+          var opts = Array.isArray(item.options) ? item.options.map(String) : [];
+          if (qType === 'tf' && opts.length < 2) opts = ['صح (True)', 'خطأ (False)'];
+          return {
+            id: 'online_q_' + i + '_' + Date.now(),
+            type: qType,
+            prompt: String(item.prompt || item.question || '').trim(),
+            options: opts,
+            answer: String(item.answer || '').trim(),
+            explanation: String(item.explanation || '').trim()
+          };
+        }).filter(function (q) { return q.prompt && getCorrectAnswerText(q); });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function startGeneratedQuiz() {
+      var text = document.getElementById('lectureTextInput').value.trim();
+      var title = document.getElementById('quizTitleInput').value.trim() || 'اختبار محاضرة';
+      var mode = document.getElementById('qTypeSelect').value;
+      var count = parseInt(document.getElementById('qCountSelect').value, 10) || 10;
+      var timerMins = parseInt(document.getElementById('examTimerSelect').value, 10) || 0;
+      var apiKey = '';
+      var difficulty = document.getElementById('aiDifficultySelect') ? document.getElementById('aiDifficultySelect').value : 'college';
+
+      if (text.length < 30) {
+        alert('من فضلك ارفع ملف محاضرة أو الصق نصاً أطول.');
+        return;
+      }
+
+      var startBtn = document.getElementById('generateStartBtn');
+      var originalBtnHtml = startBtn.innerHTML;
+      var generated = [];
+      var engineUsed = 'local';
+
+      startBtn.disabled = true;
+      startBtn.innerHTML = '⏳ جاري تجهيز الاختبار...';
+      try {
+        if (prefs.aiMode === 'online') {
+          startBtn.innerHTML = '🌐 جاري التوليد عبر Online AI...';
+          generated = await generateQuestionsViaProxy(text, mode, count, difficulty);
+          engineUsed = 'online';
+        } else {
+          generated = generateSmartQuestions(text, mode, count, difficulty);
+          engineUsed = 'local';
+        }
+      } catch (hfErr) {
+        console.warn('HF fallback to local engine:', hfErr);
+        generated = generateSmartQuestions(text, mode, count, difficulty);
+        engineUsed = 'local';
+      } finally {
+        startBtn.disabled = false;
+        startBtn.innerHTML = originalBtnHtml;
+      }
+
+      if (!generated || generated.length === 0) {
+        generated = generateSmartQuestions(text, mode, count, difficulty);
+        engineUsed = 'local';
+      }
+
+      if (generated.length < 1) {
+        alert('من فضلك ارفع ملف محاضرة أو الصق نصاً أطول.');
+        return;
+      }
+
+      launchQuizSession(title, generated, timerMins, engineUsed);
+    }
+
+    function launchQuizSession(title, questions, timerMins, engineUsed) {
+      if (typeof timerMins === 'undefined') timerMins = 0;
+      if (typeof engineUsed === 'undefined') engineUsed = 'local';
+      clearInterval(currentQuiz.timerInterval);
+      currentQuiz = {
+        title: title,
+        questions: questions,
+        currentIndex: 0,
+        userAnswers: {},
+        score: 0,
+        timerSeconds: timerMins * 60,
+        timerInterval: null,
+        engineUsed: engineUsed
+      };
+
+      document.getElementById('activeQuizTitle').textContent = title;
+      var enginePill = document.getElementById('activeEnginePill');
+      if (enginePill) {
+        enginePill.textContent = engineUsed === 'online' ? '🌐 Online AI' : (engineUsed === 'local' ? '⚡ Local Engine' : '✨ Quiz');
+      }
+
+      var timerBadge = document.getElementById('examTimerBadge');
+      if (timerMins > 0) {
+        timerBadge.style.display = 'inline-block';
+        updateExamTimerDisplay();
+        currentQuiz.timerInterval = setInterval(function () {
+          if (currentQuiz.timerSeconds > 0) {
+            currentQuiz.timerSeconds--;
+            updateExamTimerDisplay();
+          } else {
+            clearInterval(currentQuiz.timerInterval);
+            finishQuizAndShowResults();
+          }
+        }, 1000);
+      } else {
+        timerBadge.style.display = 'none';
+      }
+
+      ['viewGenerator', 'viewLocalAi', 'viewResults'].forEach(function (id) {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById('viewQuiz').style.display = 'block';
+      renderCurrentQuestion();
+    }
+
+    function updateExamTimerDisplay() {
+      var m = String(Math.floor(currentQuiz.timerSeconds / 60)).padStart(2, '0');
+      var s = String(currentQuiz.timerSeconds % 60).padStart(2, '0');
+      document.getElementById('examTimerBadge').textContent = '⏱️ ' + m + ':' + s;
+    }
+
+    function renderCurrentQuestion() {
+      var q = currentQuiz.questions[currentQuiz.currentIndex];
+      var total = currentQuiz.questions.length;
+      var idx = currentQuiz.currentIndex;
+
+      document.getElementById('qCounterText').textContent = t('qCounter', { n: idx + 1, t: total });
+      document.getElementById('liveScoreText').textContent = t('liveScore', { s: currentQuiz.score });
+      document.getElementById('quizProgressFill').style.width = Math.round(((idx + 1) / total) * 100) + '%';
+
+      var typeNames = { mcq: 'MCQ', tf: 'True / False', fill: 'Fill in the Blank' };
+      document.getElementById('qTypeBadge').textContent = typeNames[q.type] || q.type;
+      document.getElementById('questionPromptText').textContent = q.prompt || q.question || '';
+
+      var area = document.getElementById('answerInteractionArea');
+      var fbBox = document.getElementById('instantFeedbackBox');
+      var checkFillBtn = document.getElementById('checkFillBtn');
+      var prevAnswers = currentQuiz.userAnswers[q.id];
+
+      fbBox.className = 'feedback-box';
+      fbBox.innerHTML = '';
+      checkFillBtn.style.display = 'none';
+
+      if (q.type === 'mcq' || q.type === 'tf') {
+        var letters = ['A', 'B', 'C', 'D'];
+        area.innerHTML = '<div class="options-list">' + q.options.map(function (opt, i) {
+          var cls = 'option-btn';
+          if (prevAnswers !== undefined) {
+            if (opt === getCorrectAnswerText(q)) cls += ' correct';
+            else if (opt === prevAnswers) cls += ' wrong';
+          }
+          return '<button class="' + cls + '" ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onclick="selectOptionAnswer(\'' + escapeHtmlAttr(opt) + '\')">' +
+            '<span class="option-letter">' + (q.type === 'tf' ? (i === 0 ? '✓' : '✕') : letters[i]) + '</span>' +
+            '<span>' + opt + '</span></button>';
+        }).join('') + '</div>';
+      } else if (q.type === 'fill') {
+        var val = prevAnswers !== undefined ? prevAnswers : '';
+        area.innerHTML = '<div class="fill-blank-box"><input type="text" id="fillBlankInput" value="' + escapeHtmlAttr(val) + '" placeholder="اكتب الكلمة الناقصة..." ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\') submitFillAnswer()" /></div>';
+        if (prevAnswers === undefined) {
+          checkFillBtn.style.display = 'inline-block';
+        }
+      }
+
+      if (prevAnswers !== undefined) {
+        showQuestionFeedback(q, prevAnswers);
+      }
+
+      document.getElementById('prevQBtn').disabled = (idx === 0);
+      var nextBtn = document.getElementById('nextQBtn');
+      nextBtn.textContent = (idx === total - 1) ? t('finishQuiz') : t('next');
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getCorrectAnswerText(q) {
+      if (!q) return '';
+      if (typeof q.answer === 'number' && Array.isArray(q.options)) {
+        return String(q.options[q.answer] || '');
+      }
+      return String(q.answer || '');
+    }
+    function selectOptionAnswer(chosen) {
+      var q = currentQuiz.questions[currentQuiz.currentIndex];
+      if (currentQuiz.userAnswers[q.id] !== undefined) return;
+      currentQuiz.userAnswers[q.id] = chosen;
+      var correctVal = getCorrectAnswerText(q);
+      if (chosen.trim().toLowerCase() === correctVal.trim().toLowerCase()) currentQuiz.score++;
+      renderCurrentQuestion();
+    }
+
+    function submitFillAnswer() {
+      var q = currentQuiz.questions[currentQuiz.currentIndex];
+      if (currentQuiz.userAnswers[q.id] !== undefined) return;
+      var input = document.getElementById('fillBlankInput');
+      var val = (input ? input.value : '').trim();
+      if (!val) return;
+      currentQuiz.userAnswers[q.id] = val;
+      if (val.toLowerCase() === getCorrectAnswerText(q).trim().toLowerCase()) {
+        currentQuiz.score++;
+      }
+      renderCurrentQuestion();
+    }
+
+    function showQuestionFeedback(q, userAns) {
+      var fbBox = document.getElementById('instantFeedbackBox');
+      var isCorrect = userAns.trim().toLowerCase() === getCorrectAnswerText(q).trim().toLowerCase();
+      fbBox.className = 'feedback-box show ' + (isCorrect ? 'ok' : 'err');
+      fbBox.innerHTML = '<div><strong>' + (isCorrect ? '✅ إجابة صحيحة! أحسنت.' : ('❌ إجابة غير صحيحة. الإجابة الصحيحة: ' + getCorrectAnswerText(q))) + '</strong></div>' +
+        '<div style="margin-top:4px; opacity:0.9; font-size:0.86rem;">📖 ' + q.explanation + '</div>';
+    }
+
+    function prevQuestion() {
+      if (currentQuiz.currentIndex > 0) {
+        currentQuiz.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+    function nextQuestion() {
+      if (currentQuiz.currentIndex < currentQuiz.questions.length - 1) {
+        currentQuiz.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishQuizAndShowResults();
+      }
+    }
+
+    function finishQuizAndShowResults() {
+      clearInterval(currentQuiz.timerInterval);
+      var total = currentQuiz.questions.length;
+      var score = currentQuiz.score;
+      var pct = total ? Math.round((score / total) * 100) : 0;
+
+      appData.history.unshift({
+        id: 'res_' + Date.now(),
+        title: currentQuiz.title,
+        score: score,
+        total: total,
+        pct: pct,
+        date: new Date().toLocaleDateString()
+      });
+      if (appData.history.length > 50) appData.history.pop();
+      saveData();
+      updateDashboardStats();
+
+      ['viewGenerator', 'viewLocalAi', 'viewQuiz'].forEach(function (id) {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById('viewResults').style.display = 'block';
+      document.getElementById('exportResultPngBtn').style.display = 'inline-flex';
+
+      document.getElementById('finalPctText').textContent = pct + '%';
+      document.getElementById('finalFracText').textContent = score + ' / ' + total;
+      document.getElementById('resultHeadline').textContent = pct >= 80 ? 'ممتاز يا بطل! مستوى رائع 🎉' : (pct >= 50 ? 'أداء جيد جداً! راجع أخطاءك 💪' : 'بداية جيدة! راجع المحاضرة وجرب تاني 📚');
+      document.getElementById('resultSubline').textContent = currentQuiz.title;
+
+      var wrongQs = currentQuiz.questions.filter(function (q) {
+        var ua = currentQuiz.userAnswers[q.id] || '';
+        return ua.trim().toLowerCase() !== getCorrectAnswerText(q).trim().toLowerCase();
+      });
+      document.getElementById('retryWrongBtn').style.display = wrongQs.length > 0 ? 'inline-block' : 'none';
+
+      if (pct >= 75) {
+        playFanfare();
+        launchConfetti();
+        showToast('ممتاز يا بطل! مستوى رائع 🎉');
+      }
+
+      var reviewList = document.getElementById('detailedReviewList');
+      reviewList.innerHTML = currentQuiz.questions.map(function (q, i) {
+        var ua = currentQuiz.userAnswers[q.id] || '—';
+        var isOk = ua.trim().toLowerCase() === getCorrectAnswerText(q).trim().toLowerCase();
+        return '<div class="review-item ' + (isOk ? 'is-correct' : 'is-wrong') + '">' +
+          '<div style="font-weight:700; margin-bottom:4px;">' + (i + 1) + '. ' + (q.prompt || q.question || '') + '</div>' +
+          '<div style="font-size:0.88rem; color:' + (isOk ? 'var(--success)' : 'var(--danger)') + '; font-weight:700;">' + (isOk ? '✅' : '❌') + ' إجابتك: ' + ua + '</div>' +
+          (!isOk ? '<div style="font-size:0.88rem; color:var(--success); font-weight:700;">✔️ الصحيح: ' + getCorrectAnswerText(q) + '</div>' : '') +
+          '</div>';
+      }).join('');
+    }
+
+    function retrySameQuiz() {
+      launchQuizSession(currentQuiz.title, currentQuiz.questions, 0, currentQuiz.engineUsed);
+    }
+    function retryWrongOnly() {
+      var wrongQs = currentQuiz.questions.filter(function (q) {
+        var ua = currentQuiz.userAnswers[q.id] || '';
+        return ua.trim().toLowerCase() !== getCorrectAnswerText(q).trim().toLowerCase();
+      });
+      if (wrongQs.length) {
+        launchQuizSession(currentQuiz.title + ' (مراجعة الأخطاء)', wrongQs, 0, currentQuiz.engineUsed);
+      }
+    }
+
+    function updateDashboardStats() {
+      var hist = appData.history || [];
+      var count = hist.length;
+      var avg = count ? Math.round(hist.reduce(function (acc, item) { return acc + item.pct; }, 0) / count) : 0;
+      var best = count ? Math.max.apply(null, hist.map(function (h) { return h.pct; })) : 0;
+      document.getElementById('avgScoreDisplay').textContent = avg + '%';
+      var tq = document.getElementById('totalQuizzesDisplay');
+      if (tq) tq.textContent = t('quizzesCompleted').replace('0', String(count));
+      document.getElementById('bestStreakBadge').textContent = best + '% 🏆';
+    }
+
+    function exportBackupJSON() {
+      var blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'quizme-backup-' + new Date().toISOString().split('T')[0] + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importBackupJSON(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.history)) {
+            appData = parsed;
+            saveData();
+            updateDashboardStats();
+            alert('تم استعادة النسخة الاحتياطية بنجاح!');
+          }
+        } catch (err) {
+          alert('ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportQuizResultPNG() {
+      var total = currentQuiz.questions.length;
+      var score = currentQuiz.score;
+      var pct = total ? Math.round((score / total) * 100) : 0;
+      var canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 460;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = prefs.dark ? '#17100b' : '#faf6ef';
+      ctx.fillRect(0, 0, 900, 460);
+      ctx.fillStyle = '#6b4226';
+      ctx.fillRect(0, 0, 900, 115);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillRect(0, 111, 900, 5);
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 34px "Reem Kufi", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('QuizMe — Result Card', 450, 68);
+      ctx.fillStyle = prefs.dark ? '#faf3e8' : '#362214';
+      ctx.font = 'bold 26px "Reem Kufi", serif';
+      ctx.fillText(currentQuiz.title, 450, 185);
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 64px "Reem Kufi", serif';
+      ctx.fillText(pct + '% (' + score + '/' + total + ')', 450, 285);
+      ctx.fillStyle = '#7a5c46';
+      ctx.font = '20px "Reem Kufi", serif';
+      ctx.fillText(new Date().toLocaleDateString(), 450, 355);
+      canvas.toBlob(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'quizme-result-' + Date.now() + '.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    function playFanfare() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.52);
+        });
+      } catch (e) {}
+    }
+    function launchConfetti() {
+      var canvas = document.getElementById('celebrationCanvas');
+      var ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      var colors = ['#7dd3fc', '#6b4226', '#bae6fd', '#facc15', '#4ade80'];
+      var pieces = Array.from({ length: 110 }, function () {
+        return {
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.55,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -(Math.random() * 12 + 7),
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14
+        };
+      });
+      var frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.42; p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (frame < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function openGuideModal() {
+      var modal = document.getElementById('guideModalBackdrop');
+      if (modal) modal.classList.add('open');
+    }
+    function closeGuideModal() {
+      var modal = document.getElementById('guideModalBackdrop');
+      if (modal) modal.classList.remove('open');
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeGuideModal();
+    });
+    function showToast(msg) {
+      var toast = document.getElementById('celebrationToast');
+      document.getElementById('celebrationToastText').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 3300);
+    }
+
+    applyPreferences();
+  </script>
+  <script type="module">
+    import {
+      detectRuntimeBackend,
+      checkDeviceMemoryWarning,
+      getLocalCacheUsageBytes,
+      formatBytes,
+      initLocalModel,
+      streamLocalReply,
+      purgeLocalAiCache
+    } from './local-ai.js';
+
+    var localChatHistory = [];
+    var isStreamingLocal = false;
+
+    function localT(key, vars) {
+      if (typeof t === 'function') return t(key, vars);
+      return key;
+    }
+
+    async function refreshCacheAndBackendInfo() {
+      var memWarn = checkDeviceMemoryWarning();
+      var warnEl = document.getElementById('localMemoryWarning');
+      if (warnEl) {
+        if (memWarn) {
+          warnEl.textContent = localT('memWarning');
+          warnEl.style.display = 'block';
+        } else {
+          warnEl.style.display = 'none';
+        }
+      }
+      var bytes = await getLocalCacheUsageBytes();
+      var sizeEl = document.getElementById('localCacheSizeText');
+      if (sizeEl) sizeEl.textContent = localT('cacheSize', { v: formatBytes(bytes) });
+      var backend = await detectRuntimeBackend();
+      var pill = document.getElementById('localModelStatusPill');
+      if (pill && !pill.dataset.ready) {
+        pill.textContent = localT('readyToDownload', { backend: backend.toUpperCase() });
+      }
+    }
+
+    function appendLocalBubble(role, text) {
+      var box = document.getElementById('localAiChatBox');
+      if (!box) return null;
+      var div = document.createElement('div');
+      div.className = 'local-ai-msg ' + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function onModelProgress(p) {
+      var wrap = document.getElementById('localModelProgressWrap');
+      var fill = document.getElementById('localModelProgressFill');
+      var pill = document.getElementById('localModelStatusPill');
+      if (wrap) wrap.style.display = 'block';
+      if (fill && typeof p.percent === 'number') {
+        var pct = Math.max(0, Math.min(100, p.percent));
+        fill.style.width = pct + '%';
+      }
+      if (pill) {
+        var pctLabel = typeof p.percent === 'number' ? ' (' + Math.max(0, Math.min(100, p.percent)) + '%)' : '';
+        var fileLabel = p.file ? ' — ' + String(p.file).split('/').pop() : '';
+        pill.textContent = localT('loadingModel', { pct: pctLabel, file: fileLabel });
+      }
+    }
+
+    window.handleLoadLocalModel = async function () {
+      var btn = document.getElementById('loadLocalModelBtn');
+      var pill = document.getElementById('localModelStatusPill');
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      if (pill) pill.textContent = localT('activatingModel');
+
+      try {
+        var res = await initLocalModel(onModelProgress);
+        var wrap = document.getElementById('localModelProgressWrap');
+        if (wrap) wrap.style.display = 'none';
+
+        if (res && res.cancelled) return;
+
+        if (res && res.busy) {
+          if (pill) pill.textContent = localT('downloadingAlready');
+          return;
+        }
+
+        if (res && res.ready) {
+          if (pill) {
+            pill.dataset.ready = '1';
+            pill.textContent = localT('modelReady', { backend: (res.backend || 'wasm').toUpperCase() });
+          }
+          await refreshCacheAndBackendInfo();
+        } else {
+          if (pill) pill.textContent = localT('modelError');
+          appendLocalBubble('system-err', (res && res.error) || localT('modelError'));
+        }
+      } catch (err) {
+        if (pill) pill.textContent = localT('modelError');
+        appendLocalBubble('system-err', (err && err.message) || localT('modelError'));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.handleSendLocalPrompt = async function () {
+      if (isStreamingLocal) return;
+      var input = document.getElementById('localAiPromptInput');
+      var sendBtn = document.getElementById('sendLocalPromptBtn');
+      var prompt = (input ? input.value : '').trim();
+      if (!prompt) return;
+
+      var lectureCtx = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value || '').trim().slice(0, 2500);
+      var userContent = lectureCtx
+        ? ('سياق المحاضرة:\n' + lectureCtx + '\n\nالمطلوب:\n' + prompt)
+        : prompt;
+
+      appendLocalBubble('user', prompt);
+      if (input) input.value = '';
+      localChatHistory.push({ role: 'user', content: userContent });
+
+      var assistantBubble = appendLocalBubble('assistant', '...');
+      isStreamingLocal = true;
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        var systemRule = {
+          role: 'system',
+          content: 'You are a university Pharmacy tutor. When asked for questions or quizzes, NEVER just delete a word from a sentence (no lazy fill-in-the-blank). Write clear conceptual MCQs (4 options) testing mechanisms, comparisons, or side effects based strictly on the lecture text. Keep English scientific terms as-is and explain the correct answer briefly.'
+        };
+        var messagesToSend = [systemRule].concat(localChatHistory.slice(-6));
+
+        var reply = await streamLocalReply(
+          messagesToSend,
+          function (accumulated) {
+            if (assistantBubble) {
+              assistantBubble.textContent = accumulated;
+              var box = document.getElementById('localAiChatBox');
+              if (box) box.scrollTop = box.scrollHeight;
+            }
+          }
+        );
+        var finalReply = (reply && reply.text) || 'لم يتم إرجاع رد نصي.';
+        if (assistantBubble) assistantBubble.textContent = finalReply;
+        localChatHistory.push({ role: 'assistant', content: finalReply });
+        var pill = document.getElementById('localModelStatusPill');
+        if (pill) {
+          pill.dataset.ready = '1';
+          pill.textContent = localT('modelReady', { backend: ((reply && reply.backend) || 'wasm').toUpperCase() });
+        }
+        await refreshCacheAndBackendInfo();
+      } catch (err) {
+        if (assistantBubble) {
+          assistantBubble.className = 'local-ai-msg system-err';
+          assistantBubble.textContent = err && err.message ? err.message : 'حدث خطأ أثناء تشغيل النموذج المحلي.';
+        }
+      } finally {
+        isStreamingLocal = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    };
+
+    window.handleClearLocalChat = function () {
+      localChatHistory = [];
+      var box = document.getElementById('localAiChatBox');
+      if (box) {
+        box.innerHTML = '<div class="local-ai-msg assistant">' + localT('chatCleared') + '</div>';
+      }
+      var loadBtn = document.getElementById('loadLocalModelBtn');
+      if (loadBtn) loadBtn.disabled = false;
+    };
+
+    window.handlePurgeLocalCache = async function () {
+      var remainingBytes = await purgeLocalAiCache();
+      var loadBtn = document.getElementById('loadLocalModelBtn');
+      if (loadBtn) loadBtn.disabled = false;
+      var wrap = document.getElementById('localModelProgressWrap');
+      if (wrap) wrap.style.display = 'none';
+      var pill = document.getElementById('localModelStatusPill');
+      if (pill) {
+        delete pill.dataset.ready;
+        pill.textContent = localT('modelPurging');
+      }
+      var fill = document.getElementById('localModelProgressFill');
+      if (fill) fill.style.width = '0%';
+      var sizeEl = document.getElementById('localCacheSizeText');
+      if (sizeEl) sizeEl.textContent = localT('cacheSize', { v: formatBytes(remainingBytes) });
+      appendLocalBubble('assistant', localT('cachePurged'));
+    };
+
+    refreshCacheAndBackendInfo().then(function () {
+      try {
+        if (typeof prefs !== 'undefined' && prefs && prefs.aiMode === 'offline') {
+          window.handleLoadLocalModel();
+        }
+      } catch (e) {}
+    });
+  </script>
+
+<script>
+function startOfflineQuizFromLecture() {
+  var inputEl = document.getElementById('lectureTextInput');
+  var titleEl = document.getElementById('quizTitleInput');
+  var modeEl = document.getElementById('qTypeSelect');
+  var countEl = document.getElementById('qCountSelect');
+  var diffEl = document.getElementById('aiDifficultySelect');
+
+  var text = (inputEl && inputEl.value ? inputEl.value : '').trim();
+  var title = (titleEl && titleEl.value ? titleEl.value : '').trim() || 'اختبار أوفلاين';
+  var mode = (modeEl && modeEl.value) || 'mixed';
+  var count = parseInt((countEl && countEl.value) || '10', 10) || 10;
+  var difficulty = (diffEl && diffEl.value) || 'college';
+
+  if (text.length < 30) {
+    alert('اكتب أو ارفع نص المحاضرة في شاشة الإدخال أولاً.');
+    return;
+  }
+
+  if (typeof generateSmartQuestions !== 'function' || typeof launchQuizSession !== 'function') {
+    alert('دوال توليد الأسئلة المحلية غير موجودة في الصفحة.');
+    return;
+  }
+
+  var qs = generateSmartQuestions(text, mode, count, difficulty);
+  if (!qs || !qs.length) {
+    alert('النص قصير جداً لاستخراج أسئلة كافية.');
+    return;
+  }
+  launchQuizSession(title, qs, 0, 'local');
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var view = document.getElementById('viewLocalAi');
+  if (!view || document.getElementById('offlineQuizQuickBtn')) return;
+  var btn = document.createElement('button');
+  btn.id = 'offlineQuizQuickBtn';
+  btn.type = 'button';
+  btn.textContent = '⚡ توليد كويز أوفلاين من المحاضرة';
+  btn.onclick = startOfflineQuizFromLecture;
+  btn.style.cssText = 'margin:8px 0;padding:8px 14px;border-radius:10px;border:1px solid #3b82f6;background:#1d4ed8;color:#fff;cursor:pointer;font-weight:600;';
+  var anchor = view.querySelector('#localModelStatusPill') || view.firstElementChild;
+  if (anchor && anchor.parentNode) {
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+  } else {
+    view.prepend(btn);
+  }
+});
+</script>
+<script>
+async function generateQuizWithLocalModel(text, mode, count, difficulty) {
+  var cleanText = String(text || '').replace(/\s+/g, ' ').trim();
+  if (cleanText.length < 40) return [];
+
+  var chunkSize = 1200;
+  var chunks = [];
+  for (var i = 0; i < cleanText.length && chunks.length < 3; i += chunkSize) {
+    chunks.push(cleanText.slice(i, i + chunkSize));
+  }
+
+  var perChunk = Math.max(2, Math.ceil((count || 6) / chunks.length));
+  var collected = [];
+
+  for (var c = 0; c < chunks.length; c++) {
+    var prompt =
+      'أنت مساعد اختبارات جامعية. استخرج أسئلة من النص المرفق فقط دون إضافة معلومات خارجية.\n' +
+      'القواعد:\n' +
+      '- اكتب أسئلة فهم، مقارنة، أو استنتاج علاقة/سبب؛ تجنب نسخ جملة كاملة من النص.\n' +
+      '- اجعل الاختيارات الـ 4 متقاربة في الطول والمجال، وبإجابة صحيحة واحدة فقط.\n' +
+      '- التزم بعدد الأسئلة المطلوب ونوعها.\n' +
+      '- أعد JSON فقط بدون أي نص قبله أو بعده:\n' +
+      '{"questions":[{"type":"mcq","q":"...","options":["...","...","...","..."],"answer":0,"explanation":"..."}]}\n\n' +
+      'المطلوب: عدد=' + perChunk + '، النوع=' + (mode || 'mcq') + '، المستوى=' + (difficulty || 'college') + '.\n' +
+      'النص:\n' + chunks[c];
+
+    try {
+      var res = await streamLocalReply([{ role: 'user', content: prompt }]);
+      var raw = (res && res.text) ? res.text.trim() : '';
+      var match = raw.match(/\{[\s\S]*\}/);
+      if (!match) continue;
+
+      var parsed = JSON.parse(match[0]);
+      if (parsed && Array.isArray(parsed.questions)) {
+        parsed.questions.forEach(function (item) {
+          if (item && item.q && Array.isArray(item.options) && item.options.length >= 2) {
+            collected.push({
+              type: item.type || 'mcq',
+              question: String(item.q).trim(),
+              options: item.options.slice(0, 4).map(String),
+              answer: typeof item.answer === 'number' ? item.answer : 0,
+              explanation: String(item.explanation || '').trim()
+            });
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Local JSON parse fallback on chunk', c, e);
+    }
+  }
+
+  if (!collected.length && typeof generateSmartQuestions === 'function') {
+    return generateSmartQuestions(cleanText, mode, count, difficulty);
+  }
+  return collected.slice(0, count || 10);
+}
+
+(function () {
+  var prevStart = window.startOfflineQuizFromLecture;
+  if (typeof prevStart !== 'function') return;
+
+  window.startOfflineQuizFromLecture = async function () {
+    var inputEl = document.getElementById('lectureTextInput');
+    var titleEl = document.getElementById('quizTitleInput');
+    var modeEl = document.getElementById('qTypeSelect');
+    var countEl = document.getElementById('qCountSelect');
+    var diffEl = document.getElementById('aiDifficultySelect');
+
+    var text = (inputEl && inputEl.value ? inputEl.value : '').trim();
+    var title = (titleEl && titleEl.value ? titleEl.value : '').trim() || 'اختبار أوفلاين';
+    var mode = (modeEl && modeEl.value) || 'mixed';
+    var count = parseInt((countEl && countEl.value) || '10', 10) || 10;
+    var difficulty = (diffEl && diffEl.value) || 'college';
+
+    if (text.length < 30 || typeof streamLocalReply !== 'function' || typeof launchQuizSession !== 'function') {
+      return prevStart.apply(this, arguments);
+    }
+
+    try {
+      var qs = await generateQuizWithLocalModel(text, mode, count, difficulty);
+      if (qs && qs.length) {
+        launchQuizSession(title, qs, 0, 'local');
+        return;
+      }
+    } catch (e) {
+      console.warn('Fallback to rule-based offline quiz:', e);
+    }
+    return prevStart.apply(this, arguments);
+  };
+})();
+</script>
+<script>
+function getSampleQuizJsonString() {
+  var titleInput = document.getElementById('quizTitleInput');
+  var title = (titleInput && titleInput.value.trim()) || 'اختبار تجريبي';
+  return JSON.stringify({
+    title: title,
+    questions: [
+      {
+        type: 'mcq',
+        question: 'ما الهدف الأساسي من استخدام Spacer مع بخاخات MDIs؟',
+        options: [
+          'تقليل الترسب في الفم والبلعوم وتحسين الوصول للرئة',
+          'زيادة سرعة الجرعة لتصبح ضعف التركيز',
+          'إلغاء الحاجة للتنفس أثناء البخ',
+          'تحويل البخاخ إلى أقراص فموية'
+        ],
+        answer: 0,
+        explanation: 'الـ Spacer يقلل ترسب الدواء في الفم والحلق ويرفع كفاءة وصوله للرئة.'
+      },
+      {
+        type: 'mcq',
+        question: 'أي فئة دوائية ترتبط عادةً بحدوث سعال جاف (Dry cough)؟',
+        options: [
+          'ACE inhibitors',
+          'Calcium Channel Blockers',
+          'Thiazide diuretics',
+          'Statins'
+        ],
+        answer: 0,
+        explanation: 'مثبطات ACE تسبب سعالاً جافاً نتيجة تراكم البراديكينين.'
+      }
+    ]
+  }, null, 2);
+}
+
+function buildQuizPrompt() {
+  var textEl = document.getElementById('lectureTextInput');
+  var titleEl = document.getElementById('quizTitleInput');
+  var modeEl = document.getElementById('qTypeSelect');
+  var countEl = document.getElementById('qCountSelect');
+  var diffEl = document.getElementById('aiDifficultySelect');
+
+  var text = (textEl && textEl.value ? textEl.value : '').trim();
+  var title = (titleEl && titleEl.value ? titleEl.value : '').trim() || 'اختبار';
+  var mode = (modeEl && modeEl.value) || 'mcq';
+  var count = parseInt((countEl && countEl.value) || '10', 10) || 10;
+  var diff = (diffEl && diffEl.value) || 'college';
+
+  return [
+    'أنت مساعد اختبارات جامعية. أنشئ اختباراً بعنوان "' + title + '" من النص التالي فقط.',
+    'القواعد: ركّز على الفهم والمقارنة والعلاقات وليس النسخ الحرفي. اجعل المشتتات منطقية ومتقاربة.',
+    'المطلوب: ' + count + ' أسئلة، النوع: ' + mode + '، المستوى: ' + diff + '.',
+    'أعد JSON فقط بدون أي شرح إضافي بهذا الشكل:',
+    '{"title":"' + title + '","questions":[{"type":"mcq","question":"...","options":["...","...","...","..."],"answer":0,"explanation":"..."}]}',
+    'النص:',
+    text || '(الصق نص المحاضرة هنا)'
+  ].join('\n');
+}
+
+function parsePastedQuizPayload(rawInput) {
+  var raw = String(rawInput || '').trim();
+  if (!raw) throw new Error('المربع فارغ.');
+
+  var fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  var candidate = fenced ? fenced[1].trim() : raw;
+  var objMatch = candidate.match(/\{[\s\S]*\}/);
+  var arrMatch = candidate.match(/\[[\s\S]*\]/);
+  var jsonStr = objMatch ? objMatch[0] : (arrMatch ? arrMatch[0] : candidate);
+
+  var parsed = JSON.parse(jsonStr);
+  var list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.questions) ? parsed.questions : []);
+
+  var normalized = list.map(function (item) {
+    if (!item || !item.question) return null;
+    var type = item.type || (Array.isArray(item.options) ? 'mcq' : 'tf');
+    var options = Array.isArray(item.options) && item.options.length >= 2
+      ? item.options.slice(0, 4).map(String)
+      : ['صح', 'خطأ'];
+
+    var ansIdx = 0;
+    if (typeof item.answer === 'number' && item.answer >= 0 && item.answer < options.length) {
+      ansIdx = item.answer;
+    } else if (typeof item.answer === 'string') {
+      var found = options.findIndex(function (o) { return o.trim() === item.answer.trim(); });
+      if (found >= 0) ansIdx = found;
+    }
+
+    return {
+      type: type,
+      question: String(item.question).trim(),
+      options: options,
+      answer: ansIdx,
+      explanation: String(item.explanation || '').trim()
+    };
+  }).filter(Boolean);
+
+  if (!normalized.length) throw new Error('لم يتم العثور على أسئلة صالحة في JSON.');
+  return {
+    title: (!Array.isArray(parsed) && parsed && parsed.title) ? String(parsed.title).trim() : '',
+    questions: normalized
+  };
+}
+
+function openImportModal() {
+  var existing = document.getElementById('dsImportOverlay');
+  if (existing) existing.remove();
+
+  var overlay = document.createElement('div');
+  overlay.id = 'dsImportOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  overlay.innerHTML =
+    '<div style="width:min(760px,100%);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;direction:rtl;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<strong>استيراد أسئلة الاختبار (مجاني)</strong>' +
+        '<button id="dsCloseBtn" type="button" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:8px;padding:4px 10px;cursor:pointer;">إغلاق</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button id="dsCopyPromptBtn" type="button" style="background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;">1. نسخ البرومبت</button>' +
+        '<button id="dsLaunchBtn" type="button" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;">2. تحويل إلى كويز تفاعلي</button>' +
+        '<button id="dsSampleBtn" type="button" style="background:#334155;color:#e2e8f0;border:1px solid #64748b;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;">تجربة JSON جاهز</button>' +
+      '</div>' +
+      '<textarea id="dsJsonInput" rows="12" placeholder="الصق هنا نتيجة JSON أو جرّب زر المثال الجاهز..." style="width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:13px;"></textarea>' +
+      '<div id="dsImportStatus" style="font-size:13px;color:#94a3b8;">الخطوة 1: انسخ البرومبت ← الخطوة 2: ولّده في أي شات مجاني ← الخطوة 3: الصق JSON هنا واضغط تحويل.</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  document.getElementById('dsCloseBtn').onclick = function () { overlay.remove(); };
+
+  document.getElementById('dsCopyPromptBtn').onclick = async function () {
+    var prompt = buildQuizPrompt();
+    var status = document.getElementById('dsImportStatus');
+    try {
+      await navigator.clipboard.writeText(prompt);
+      status.style.color = '#4ade80';
+      status.textContent = 'تم نسخ البرومبت. الصقه في أي شات ذكاء اصطناعي مجاني ثم ارجع بالـ JSON هنا.';
+    } catch (e) {
+      document.getElementById('dsJsonInput').value = prompt;
+      status.style.color = '#facc15';
+      status.textContent = 'تعذر النسخ التلقائي؛ تم وضع البرومبت في المربع لنسخه يدوياً.';
+    }
+  };
+
+  document.getElementById('dsSampleBtn').onclick = function () {
+    document.getElementById('dsJsonInput').value = getSampleQuizJsonString();
+    var status = document.getElementById('dsImportStatus');
+    status.style.color = '#38bdf8';
+    status.textContent = 'تم وضع مثال JSON جاهز. اضغط "2. تحويل إلى كويز تفاعلي" لتجربته.';
+  };
+
+  document.getElementById('dsLaunchBtn').onclick = function () {
+    var status = document.getElementById('dsImportStatus');
+    var raw = document.getElementById('dsJsonInput').value;
+    try {
+      var data = parsePastedQuizPayload(raw);
+      if (typeof launchQuizSession !== 'function') {
+        throw new Error('دالة launchQuizSession غير متاحة.');
+      }
+      var titleInput = document.getElementById('quizTitleInput');
+      var finalTitle = data.title || (titleInput && titleInput.value.trim()) || 'اختبار مستورد';
+      overlay.remove();
+      launchQuizSession(finalTitle, data.questions, 0, 'imported-quiz');
+    } catch (err) {
+      status.style.color = '#f87171';
+      status.textContent = 'خطأ في التحويل: ' + (err && err.message ? err.message : err);
+    }
+  };
+}
+
+
+</script>
+<script>
+var onlineChatHistory = [];
+var isStreamingOnlineChat = false;
+
+function appendOnlineChatBubble(role, text) {
+  var box = document.getElementById('onlineAiChatBox');
+  if (!box) return null;
+  var div = document.createElement('div');
+  div.className = 'online-chat-msg ' + role;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function clearOnlineAiChat() {
+  onlineChatHistory = [];
+  var box = document.getElementById('onlineAiChatBox');
+  if (box) {
+    box.innerHTML = '<div class="online-chat-msg assistant">تم مسح الشات. يمكنك بدء سؤال جديد أو اختيار عملية سريعة.</div>';
+  }
+}
+
+function runOnlineChatAction(action) {
+  var prompts = {
+    summarize: 'لخّص المحاضرة في نقاط مركزة وواضحة مع الحفاظ على المصطلحات العلمية بالإنجليزي.',
+    explain: 'اشرح النقاط الصعبة والميكانيزمات في المحاضرة بأسلوب مبسط لطلاب الصيدلة.',
+    keypoints: 'استخرج أهم المصطلحات، الأدوية، الجرعات، والآثار الجانبية في جدول أو قائمة منظمة.',
+    traps: 'ما هي أهم تريكات الامتحان، الاستثناءات، وموانع الاستعمال (Contraindications) في المحاضرة؟',
+    flashcards: 'اعمل لي 6 بطاقات مراجعة سريعة (سؤال وجواب مختصر) من المحاضرة.'
+  };
+  var input = document.getElementById('onlineAiChatInput');
+  if (input) input.value = prompts[action] || prompts.summarize;
+  sendOnlineChatMessage();
+}
+
+async function sendOnlineChatMessage() {
+  if (isStreamingOnlineChat) return;
+  var input = document.getElementById('onlineAiChatInput');
+  var sendBtn = document.getElementById('sendOnlineChatBtn');
+  var statusPill = document.getElementById('onlineChatStatusPill');
+  var prompt = (input && input.value ? input.value : '').trim();
+  if (!prompt) return;
+
+  if (!ONLINE_AI_PROXY_URL || ONLINE_AI_PROXY_URL.indexOf('REPLACE_WITH_YOUR_WORKER') !== -1) {
+    appendOnlineChatBubble('error', 'رابط Cloudflare Worker غير مضبوط في ONLINE_AI_PROXY_URL.');
+    return;
+  }
+
+  var lectureText = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value || '').trim().slice(0, 10000);
+  var title = (document.getElementById('quizTitleInput') && document.getElementById('quizTitleInput').value || '').trim();
+
+  appendOnlineChatBubble('user', prompt);
+  if (input) input.value = '';
+
+  var assistantBubble = appendOnlineChatBubble('assistant', '⏳ جاري التفكير...');
+  isStreamingOnlineChat = true;
+  if (sendBtn) sendBtn.disabled = true;
+  if (statusPill) statusPill.textContent = '⏳ جاري الرد...';
+
+  var payloadMessages = [
+    {
+      role: 'system',
+      content: 'You are a helpful university Pharmacy tutor. Answer concisely and accurately in Arabic while keeping scientific/drug terms in English when helpful. Base answers primarily on the provided lecture text when available.'
+    }
+  ];
+
+  if (lectureText) {
+    payloadMessages.push({
+      role: 'system',
+      content: 'Lecture Title: ' + (title || 'Untitled') + '\nLecture Text:\n' + lectureText
+    });
+  }
+
+  payloadMessages = payloadMessages.concat(onlineChatHistory.slice(-6), [{ role: 'user', content: prompt }]);
+
+  var controller = new AbortController();
+  var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
+
+  try {
+    var res = await fetch(ONLINE_AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        action: 'chat',
+        text: lectureText,
+        messages: payloadMessages,
+        prompt: prompt
+      })
+    });
+
+    if (!res.ok) {
+      var errTxt = await res.text().catch(function () { return ''; });
+      throw new Error('HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 140) : ''));
+    }
+
+    var data = await res.json();
+    var replyText = (
+      data.reply ||
+      data.answer ||
+      data.content ||
+      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
+      ''
+    ).trim();
+
+    if (!replyText) {
+      throw new Error('الـ Worker رجّع استجابة بدون نص شات (تأكد من دعم action: "chat" في كود الـ Worker).');
+    }
+
+    if (assistantBubble) assistantBubble.textContent = replyText;
+    onlineChatHistory.push({ role: 'user', content: prompt });
+    onlineChatHistory.push({ role: 'assistant', content: replyText });
+    if (statusPill) statusPill.textContent = '🌐 متصل بـ OpenRouter Proxy';
+  } catch (err) {
+    if (assistantBubble) {
+      assistantBubble.className = 'online-chat-msg error';
+      assistantBubble.textContent = 'تعذر إتمام الشات أونلاين: ' + (err && err.message ? err.message : err);
+    }
+    if (statusPill) statusPill.textContent = '⚠️ تحقق من الـ Worker';
+  } finally {
+    clearTimeout(timeoutId);
+    isStreamingOnlineChat = false;
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>
