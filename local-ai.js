@@ -1,8 +1,8 @@
 // local-ai.js
 // Offline AI for QuizMe — Transformers.js v3
-// Stable single-pass loading (no retry loops), WebGPU preferred with WASM fallback.
+// Single-pass loading with real AbortController cancellation, WebGPU preferred with WASM fallback.
 
-import { pipeline, TextStreamer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+import { pipeline, TextStreamer, env } from '[https://cdn.jsdelivr.net/npm/@huggingface/transformers@3](https://cdn.jsdelivr.net/npm/@huggingface/transformers@3)';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -17,6 +17,7 @@ let currentDevice = null;
 let loadingPromise = null;
 let cancelled = false;
 let loadSessionId = 0;
+let activeAbortController = null;
 
 export function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 B';
@@ -41,17 +42,24 @@ export async function detectRuntimeBackend() {
   try {
     var adapter = await navigator.gpu.requestAdapter();
     if (!adapter) return 'wasm';
-    var device = await adapter.requestDevice();
-    if (!device) return 'wasm';
     return 'webgpu';
   } catch (e) {
     return 'wasm';
   }
 }
 
-function createProgressTracker(onProgress, state, sessionId) {
+function createProgressTracker(onProgress, state, sessionId, signal) {
   return function (p) {
-    if (cancelled || sessionId !== loadSessionId || !onProgress || !p) return;
+    if (cancelled || sessionId !== loadSessionId || (signal && signal.aborted) || !onProgress || !p) return;
+    if (p.status === 'ready') {
+      onProgress({
+        percent: 100,
+        phase: 'ready',
+        file: p.file || '',
+        sessionId: sessionId
+      });
+      return;
+    }
     if (p.status === 'done' && p.file) {
       state.doneFiles[p.file] = true;
       return;
@@ -80,35 +88,26 @@ function createProgressTracker(onProgress, state, sessionId) {
     }
     onProgress({
       percent: percent,
+      phase: p.status || 'loading',
       file: p.file || '',
       sessionId: sessionId
     });
   };
 }
 
-async function loadOnce(modelId, device, onProgress, sessionId) {
+async function loadOnce(modelId, device, onProgress, sessionId, signal) {
   var state = { files: {}, doneFiles: {} };
-  var cb = createProgressTracker(onProgress, state, sessionId);
-  try {
-    return await pipeline('text-generation', modelId, {
-      device: device,
-      dtype: 'q4',
-      progress_callback: cb
-    });
-  } catch (err) {
-    if (cancelled || sessionId !== loadSessionId) throw err;
-    var msg = String((err && err.message) || err || '').toLowerCase();
-    var noRetry = msg.indexOf('404') !== -1 || msg.indexOf('403') !== -1 || msg.indexOf('failed to fetch') !== -1 || msg.indexOf('networkerror') !== -1;
-    if (noRetry) throw err;
-    return await pipeline('text-generation', modelId, {
-      device: device,
-      progress_callback: cb
-    });
-  }
+  var cb = createProgressTracker(onProgress, state, sessionId, signal);
+  return await pipeline('text-generation', modelId, {
+    device: device,
+    dtype: 'q4',
+    progress_callback: cb
+  });
 }
 
 export async function initLocalModel(onProgress) {
   if (generator) {
+    if (onProgress) onProgress({ percent: 100, phase: 'done', file: currentModel || '', sessionId: loadSessionId });
     return { ready: true, backend: currentDevice, model: currentModel };
   }
   if (loadingPromise) {
@@ -116,6 +115,8 @@ export async function initLocalModel(onProgress) {
   }
 
   var sessionId = ++loadSessionId;
+  activeAbortController = new AbortController();
+  var signal = activeAbortController.signal;
 
   loadingPromise = (async function () {
     cancelled = false;
@@ -136,22 +137,38 @@ export async function initLocalModel(onProgress) {
 
     for (var i = 0; i < candidates.length; i++) {
       var c = candidates[i];
-      if (cancelled || sessionId !== loadSessionId) return { cancelled: true, error: 'تم إلغاء التحميل.' };
+      if (cancelled || sessionId !== loadSessionId || signal.aborted) {
+        if (onProgress) onProgress({ percent: 0, phase: 'cancelled', file: c.id, sessionId: sessionId });
+        return { cancelled: true, error: 'تم إلغاء التحميل.' };
+      }
       try {
-        if (onProgress && sessionId === loadSessionId) onProgress({ percent: 0, file: c.id + ' (' + c.device + ')', sessionId: sessionId });
-        var pipe = await loadOnce(c.id, c.device, onProgress, sessionId);
-        if (cancelled || sessionId !== loadSessionId) return { cancelled: true, error: 'تم إلغاء التحميل.' };
+        if (onProgress && sessionId === loadSessionId) {
+          onProgress({ percent: 0, phase: 'start', file: c.id + ' (' + c.device + ')', sessionId: sessionId });
+        }
+        var pipe = await loadOnce(c.id, c.device, onProgress, sessionId, signal);
+        if (cancelled || sessionId !== loadSessionId || signal.aborted) {
+          if (onProgress) onProgress({ percent: 0, phase: 'cancelled', file: c.id, sessionId: sessionId });
+          return { cancelled: true, error: 'تم إلغاء التحميل.' };
+        }
         generator = pipe;
         currentModel = c.id;
         currentDevice = c.device;
+        if (onProgress && sessionId === loadSessionId) {
+          onProgress({ percent: 100, phase: 'done', file: c.id + ' (' + c.device + ')', sessionId: sessionId });
+        }
         return { ready: true, backend: currentDevice, model: currentModel };
       } catch (err) {
+        if (cancelled || sessionId !== loadSessionId || signal.aborted) {
+          if (onProgress) onProgress({ percent: 0, phase: 'cancelled', file: c.id, sessionId: sessionId });
+          return { cancelled: true, error: 'تم إلغاء التحميل.' };
+        }
         var detail = (err && err.message) || String(err);
         errors.push(c.id + '/' + c.device + ': ' + detail);
         generator = null;
       }
     }
 
+    if (onProgress) onProgress({ percent: 0, phase: 'error', file: '', sessionId: sessionId });
     return {
       ready: false,
       error: errors.join(' | ') || 'تعذر تحميل النموذج المحلي.'
@@ -162,6 +179,7 @@ export async function initLocalModel(onProgress) {
     return await loadingPromise;
   } finally {
     loadingPromise = null;
+    activeAbortController = null;
   }
 }
 
@@ -189,7 +207,7 @@ export async function streamLocalReply(messages, onToken) {
 
 export async function getLocalCacheUsageBytes() {
   try {
-    var total = 0;
+    var cacheBytes = 0;
     if ('caches' in window && await caches.has(CACHE_NAME)) {
       var cache = await caches.open(CACHE_NAME);
       var keys = await cache.keys();
@@ -198,20 +216,21 @@ export async function getLocalCacheUsageBytes() {
           var res = await cache.match(keys[i]);
           if (res) {
             var blob = await res.clone().blob();
-            if (blob && blob.size > 0) total += blob.size;
+            if (blob && blob.size > 0) cacheBytes += blob.size;
           }
         } catch (_) {}
       }
     }
-    if (total === 0 && navigator.storage && typeof navigator.storage.estimate === 'function') {
+    var storageEstimateBytes = 0;
+    if (navigator.storage && typeof navigator.storage.estimate === 'function') {
       var est = await navigator.storage.estimate();
       if (est && typeof est.usage === 'number' && est.usage > 0) {
-        return est.usage;
+        storageEstimateBytes = est.usage;
       }
     }
-    return total;
+    return { cacheBytes: cacheBytes, storageEstimateBytes: storageEstimateBytes };
   } catch (e) {
-    return 0;
+    return { cacheBytes: 0, storageEstimateBytes: 0 };
   }
 }
 
@@ -219,12 +238,15 @@ export function cancelLocalModelLoad() {
   loadSessionId++;
   cancelled = true;
   loadingPromise = null;
+  if (activeAbortController) {
+    try { activeAbortController.abort(new DOMException('Cancelled', 'AbortError')); } catch (_) {}
+    activeAbortController = null;
+  }
   return true;
 }
 
 export async function purgeLocalAiCache() {
-  loadSessionId++;
-  cancelled = true;
+  cancelLocalModelLoad();
   generator = null;
   currentModel = null;
   currentDevice = null;

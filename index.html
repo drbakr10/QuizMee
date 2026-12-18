@@ -2,115 +2,114 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#5c3a21" id="themeColorMeta" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="QuizMe" id="appleTitleMeta" />
-  <title>QuizMe — Offline AI</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QuizMe" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>QuizMe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --brown-dark: #4a2e1b;
-      --brown-main: #6b4226;
-      --brown-light: #8d5b3c;
+      --cream-bg: #f6efe4;
+      --cream-card: #fffdf9;
+      --cream-alt: #f3eadc;
+      --brown-main: #5c3a21;
+      --brown-dark: #362214;
       --baby-blue: #7dd3fc;
       --baby-blue-deep: #0284c7;
       --baby-blue-soft: #e0f2fe;
-      --cream-bg: #faf6ef;
-      --cream-card: #fffdf9;
-      --cream-alt: #f3eadc;
-      --border: #e3d5c1;
       --text: #362214;
       --text-muted: #7a5c46;
-      --header-grad: linear-gradient(135deg, #4a2e1b 0%, #6b4226 65%, #7c4d2d 100%);
+      --border: #e2d3be;
+      --input-bg: #ffffff;
       --success: #15803d;
-      --success-bg: #f0fdf4;
+      --success-bg: #dcfce7;
       --success-border: #86efac;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
       --danger-border: #fca5a5;
-      --input-bg: #fffdf9;
-      --app-font: 'Cairo', 'Tajawal', system-ui, sans-serif;
     }
     body.dark-mode {
-      --brown-dark: #1c120c;
-      --brown-main: #c89d7c;
-      --brown-light: #e0b896;
+      --cream-bg: #17100b;
+      --cream-card: #241912;
+      --cream-alt: #2e2017;
+      --brown-main: #d6b492;
+      --brown-dark: #faf3e8;
       --baby-blue: #7dd3fc;
       --baby-blue-deep: #38bdf8;
-      --baby-blue-soft: rgba(125, 211, 252, 0.16);
-      --cream-bg: #17100b;
-      --cream-card: #231811;
-      --cream-alt: #2e2017;
-      --border: #473224;
+      --baby-blue-soft: #132a3a;
       --text: #faf3e8;
-      --text-muted: #cbb6a4;
-      --header-grad: linear-gradient(135deg, #1b110b 0%, #331f13 65%, #4a2e1b 100%);
-      --success: #4ade80;
-      --success-bg: rgba(74, 222, 128, 0.14);
-      --success-border: rgba(74, 222, 128, 0.35);
-      --danger: #f87171;
-      --danger-bg: rgba(248, 113, 113, 0.14);
-      --danger-border: rgba(248, 113, 113, 0.35);
+      --text-muted: #cbb6a1;
+      --border: #473325;
       --input-bg: #1c130d;
+      --success: #4ade80;
+      --success-bg: #143622;
+      --success-border: #22c55e;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --danger-border: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: var(--app-font); }
-    body { background-color: var(--cream-bg); color: var(--text); line-height: 1.65; padding-bottom: 64px; transition: background-color 0.35s ease, color 0.35s ease; }
-    #splashScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #3a2314 0%, #6b4226 65%, #54331d 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease; }
-    #splashScreen.hide { opacity: 0; visibility: hidden; transform: scale(1.05); pointer-events: none; }
-    .splash-emblem { width: 96px; height: 96px; border-radius: 28px; background: #faf6ef; border: 4px solid #7dd3fc; display: flex; align-items: center; justify-content: center; font-size: 2.7rem; box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 0 8px rgba(125,211,252,0.2); animation: splashPop 0.85s cubic-bezier(0.22,1,0.36,1) forwards; }
-    .splash-title { color: #bae6fd; font-size: 2.5rem; font-weight: 700; margin-top: 16px; text-shadow: 0 4px 16px rgba(0,0,0,0.3); }
-    .splash-sub { color: #faf6ef; font-size: 1rem; opacity: 0.92; margin-top: 6px; }
-    .splash-loader { width: 145px; height: 5px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; margin-top: 22px; }
-    .splash-loader-fill { width: 0%; height: 100%; background: linear-gradient(90deg,#7dd3fc,#e0f2fe); border-radius: 999px; animation: splashBar 1.15s ease-out forwards; }
-    @keyframes splashPop { 0%{transform:scale(0.4) rotate(-10deg);opacity:0} 70%{transform:scale(1.07) rotate(3deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
-    @keyframes splashBar { 0%{width:0%} 100%{width:100%} }
-    #celebrationCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; }
-    .celebration-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-120px) scale(0.85); background: linear-gradient(135deg,#4a2e1b 0%,#6b4226 100%); color: #bae6fd; border: 2px solid #7dd3fc; padding: 13px 24px; border-radius: 999px; font-size: 1.05rem; font-weight: 700; box-shadow: 0 14px 35px rgba(74,46,27,0.45), 0 0 0 6px rgba(125,211,252,0.22); z-index: 9999; opacity: 0; pointer-events: none; transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-    .celebration-toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
-    .header { background: var(--header-grad); color: #faf6ef; padding: 18px 16px 32px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; border-bottom: 3.5px solid var(--baby-blue); box-shadow: 0 8px 24px rgba(74,46,27,0.25); }
-    .header-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 860px; margin: 0 auto 14px; flex-wrap: wrap; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--cream-bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+    #splashScreen { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #3b2314 0%, #5c3a21 55%, #1d4ed8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0f9ff; transition: opacity 0.45s ease, visibility 0.45s ease; }
+    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-emblem { width: 92px; height: 92px; border-radius: 26px; background: rgba(255,255,255,0.14); border: 2px solid rgba(125,211,252,0.7); display: flex; align-items: center; justify-content: center; font-size: 2.9rem; box-shadow: 0 18px 40px rgba(0,0,0,0.35); animation: splashPulse 1.4s ease-in-out infinite; }
+    .splash-title { font-size: 2.1rem; font-weight: 700; margin-top: 14px; letter-spacing: 0.5px; }
+    .splash-sub { font-size: 0.95rem; color: #bae6fd; margin-top: 4px; }
+    .splash-loader { width: 170px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; margin-top: 18px; }
+    .splash-loader-fill { width: 45%; height: 100%; background: #7dd3fc; border-radius: 999px; animation: splashBar 1.1s ease-in-out infinite; }
+    @keyframes splashPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    @keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(340%); } }
+
+    #celebrationCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9500; }
+    .celebration-toast { position: fixed; top: 22px; left: 50%; transform: translateX(-50%) translateY(-120px); z-index: 9600; background: linear-gradient(135deg, #4a2e1b, #0284c7); color: #fff; padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 1rem; box-shadow: 0 12px 30px rgba(0,0,0,0.28); border: 2px solid #bae6fd; transition: transform 0.45s cubic-bezier(0.22,1,0.36,1); display: flex; align-items: center; gap: 10px; }
+    .celebration-toast.show { transform: translateX(-50%) translateY(0); }
+
+    .header { background: linear-gradient(135deg, #5c3a21 0%, #7a4e2d 62%, #4a2e1b 100%); color: #faf6ef; padding: 16px 24px 20px; border-bottom: 4px solid var(--baby-blue); box-shadow: 0 6px 22px rgba(54,34,20,0.18); }
+    body.dark-mode .header { background: linear-gradient(135deg, #24170f 0%, #382418 65%, #1c120c 100%); }
+    .header-toolbar { max-width: 1120px; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .tool-btn, .tool-select { background: rgba(250,246,239,0.14); border: 1px solid rgba(125,211,252,0.55); color: #faf6ef; padding: 4px 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; height: 36px; }
-    .tool-select { padding: 0 10px; outline: none; }
-    .tool-select option { background: #4a2e1b; color: #faf6ef; }
-    .tool-btn:hover, .tool-select:hover { background: rgba(250,246,239,0.25); }
-    .theme-switch { position: relative; width: 74px; height: 36px; background: linear-gradient(135deg,#bae6fd 0%,#38bdf8 100%); border-radius: 999px; border: 2px solid #e0f2fe; cursor: pointer; padding: 0; overflow: hidden; transition: all 0.45s ease; box-shadow: inset 0 2px 6px rgba(2,132,199,0.25), 0 2px 8px rgba(0,0,0,0.2); flex-shrink: 0; }
-    body.dark-mode .theme-switch { background: linear-gradient(135deg,#2b1a10 0%,#4a2e1b 100%); border-color: #7dd3fc; box-shadow: inset 0 2px 8px rgba(0,0,0,0.55), 0 0 12px rgba(125,211,252,0.35); }
-    .switch-stars { position: absolute; top: 7px; left: 11px; font-size: 11px; color: #bae6fd; opacity: 0; transform: translateY(-8px) scale(0.5); transition: all 0.45s ease; pointer-events: none; letter-spacing: 2px; }
-    body.dark-mode .switch-stars { opacity: 1; transform: translateY(0) scale(1); }
-    .switch-clouds { position: absolute; top: 8px; right: 10px; font-size: 12px; color: #fff; opacity: 0.95; transition: all 0.45s ease; pointer-events: none; }
-    body.dark-mode .switch-clouds { opacity: 0; transform: translateY(8px); }
-    .switch-knob { position: absolute; top: 3px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 10px #fef08a, 0 2px 5px rgba(0,0,0,0.25); transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.45s ease; }
-    .switch-knob::after { content: ''; position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: #331f13; transform: scale(0); opacity: 0; transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease; }
-    body.dark-mode .switch-knob { transform: translateX(36px) rotate(-25deg); background: #e0f2fe; box-shadow: 0 0 12px rgba(125,211,252,0.85); }
-    body.dark-mode .switch-knob::after { transform: scale(1); opacity: 1; }
-    .header-main { display: flex; justify-content: space-between; align-items: center; gap: 14px; max-width: 860px; margin: 0 auto; flex-wrap: wrap; }
-    .brand-title { font-size: 1.95rem; font-weight: 700; line-height: 1.25; color: #bae6fd; text-shadow: 0 2px 10px rgba(0,0,0,0.25); }
-    .header-sub { font-size: 0.94rem; opacity: 0.94; margin-top: 4px; color: #faf6ef; }
-    .ai-dual-switcher { display: flex; gap: 10px; flex-wrap: wrap; }
-    .ai-mode-pill-btn { background: #4a2e1b; color: #faf6ef; border: 2px solid rgba(125,211,252,0.65); padding: 10px 18px; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.22s ease; display: inline-flex; align-items: center; gap: 8px; }
-    .ai-mode-pill-btn:hover { transform: translateY(-1px); }
-    .ai-mode-pill-btn.active { background: #7dd3fc; color: #23140a; border-color: #e0f2fe; box-shadow: 0 4px 16px rgba(125,211,252,0.4); }
-    .container { max-width: 860px; margin: -18px auto 0; padding: 0 14px; }
-    .widgets-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 640px) { .widgets-grid { grid-template-columns: 1fr; } }
-    .widget-card { background: var(--cream-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid var(--border); box-shadow: 0 4px 14px rgba(74,46,27,0.06); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .stat-box-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
-    .stat-box-val { font-size: 1.2rem; font-weight: 700; color: var(--brown-main); }
+    .tool-select, .tool-btn { background: rgba(255,253,249,0.14); color: #faf6ef; border: 1.5px solid rgba(125,211,252,0.55); border-radius: 12px; padding: 6px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .tool-select option { color: #362214; background: #fffdf9; }
+    .tool-btn:hover, .tool-select:hover { background: rgba(125,211,252,0.25); }
+
+    .theme-switch { position: relative; width: 68px; height: 34px; border-radius: 999px; border: 2px solid rgba(125,211,252,0.75); background: linear-gradient(135deg, #38bdf8, #bae6fd); cursor: pointer; padding: 0; transition: all 0.35s ease; box-shadow: inset 0 2px 6px rgba(0,0,0,0.18); display: flex; align-items: center; }
+    body.dark-mode .theme-switch { background: linear-gradient(135deg, #1e1b4b, #312e81); border-color: #93c5fd; }
+    .switch-knob { position: absolute; top: 2px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fffbeb; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .switch-knob::before { content: "☀️"; }
+    body.dark-mode .switch-knob { transform: translateX(33px); background: #fef08a; }
+    body.dark-mode .switch-knob::before { content: "🌙"; }
+    .switch-stars { position: absolute; left: 8px; font-size: 0.65rem; color: #fde68a; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    body.dark-mode .switch-stars { opacity: 1; }
+    .switch-clouds { position: absolute; right: 8px; font-size: 0.72rem; color: #ffffff; opacity: 0.92; transition: opacity 0.3s; pointer-events: none; }
+    body.dark-mode .switch-clouds { opacity: 0; }
+
+    .header-main { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand-title { font-size: 1.95rem; font-weight: 700; color: var(--baby-blue); letter-spacing: 0.4px; line-height: 1.15; text-shadow: 0 2px 8px rgba(0,0,0,0.22); }
+    .header-sub { font-size: 0.92rem; color: #f3eadc; opacity: 0.92; margin-top: 2px; }
+    .ai-dual-switcher { display: flex; align-items: center; gap: 8px; background: rgba(255,253,249,0.12); padding: 6px; border-radius: 18px; border: 1.5px solid rgba(125,211,252,0.55); }
+    .ai-mode-pill-btn { border: none; border-radius: 13px; padding: 9px 16px; font-size: 0.92rem; font-weight: 700; cursor: pointer; background: transparent; color: #faf6ef; transition: all 0.22s ease; display: inline-flex; align-items: center; gap: 6px; }
+    .ai-mode-pill-btn.active { background: var(--baby-blue); color: #231811; box-shadow: 0 4px 14px rgba(125,211,252,0.45); }
+
+    .container { max-width: 1120px; margin: 20px auto 48px; padding: 0 16px; }
+    .widgets-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .widgets-grid { grid-template-columns: 1fr; } }
+    .widget-card { background: var(--cream-card); border: 1.5px solid var(--border); border-radius: 20px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(74,46,27,0.05); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stat-box-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; }
+    .stat-box-val { font-size: 1.5rem; font-weight: 700; color: var(--brown-main); }
     .stat-box-sub { font-size: 0.82rem; color: var(--text-muted); }
-    .baby-badge { background: var(--baby-blue-soft); color: var(--baby-blue-deep); font-weight: 700; font-size: 1.15rem; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--baby-blue); text-align: center; min-width: 74px; }
-    .pomo-box { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; }
-    .pomo-mode-tabs { display: flex; gap: 5px; margin-bottom: 4px; align-items: center; }
-    .pomo-tab { font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text-muted); cursor: pointer; }
+    .baby-badge { background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .pomo-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; flex-wrap: wrap; }
+    .pomo-mode-tabs { display: flex; gap: 6px; margin-bottom: 4px; align-items: center; flex-wrap: wrap; }
+    .pomo-tab { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text-muted); cursor: pointer; }
     .pomo-tab.active { background: var(--brown-main); color: #faf6ef; border-color: var(--brown-main); }
     body.dark-mode .pomo-tab.active { background: var(--baby-blue); color: #231811; border-color: var(--baby-blue); }
     .pomo-time { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1.2; }
@@ -480,7 +479,7 @@
           <span class="engine-status-pill" id="localModelStatusPill">⏳ جاري تجهيز الوضع الأوفلاين...</span>
           <div id="localMemoryWarning" style="font-size:0.82rem; color:var(--danger); margin-top:4px; display:none;"></div>
         </div>
-        <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted);" id="localCacheSizeText">مساحة الكاش: جاري الحساب...</div>
+        <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted);" id="localCacheSizeText">كاش النموذج: جاري الحساب...</div>
       </div>
 
       <div class="progress-bar-bg" id="localModelProgressWrap" style="display:none; margin-bottom:12px;">
@@ -553,6 +552,16 @@
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+    var escapeHtmlAttr = escapeHtml;
 
     function hideSplash() {
       var splash = document.getElementById('splashScreen');
@@ -632,8 +641,8 @@
         breakTab: 'راحة 5د',
         qCounter: 'سؤال {n} من {t}',
         liveScore: 'النقاط: {s}',
-        cacheSize: 'مساحة الكاش: {v}',
-        cacheCalculating: 'مساحة الكاش: جاري الحساب...',
+        cacheSize: 'كاش النموذج: {v}',
+        cacheCalculating: 'كاش النموذج: جاري الحساب...',
         readyToDownload: 'جاهز للتحميل ({backend}) — يعمل أوفلاين بعد التحميل',
         loadingModel: '⏳ جاري تحميل النموذج{pct}{file}',
         modelReady: '✅ النموذج جاهز أوفلاين ({backend})',
@@ -715,8 +724,8 @@
         breakTab: 'Break 5m',
         qCounter: 'Question {n} of {t}',
         liveScore: 'Score: {s}',
-        cacheSize: 'Cache size: {v}',
-        cacheCalculating: 'Cache size: calculating...',
+        cacheSize: 'Model cache: {v}',
+        cacheCalculating: 'Model cache: calculating...',
         readyToDownload: 'Ready to download ({backend}) — works offline after load',
         loadingModel: '⏳ Downloading model{pct}{file}',
         modelReady: '✅ Model ready offline ({backend})',
@@ -798,8 +807,8 @@
         breakTab: 'Pause 5m',
         qCounter: 'Question {n} sur {t}',
         liveScore: 'Score : {s}',
-        cacheSize: 'Taille du cache : {v}',
-        cacheCalculating: 'Taille du cache : calcul...',
+        cacheSize: 'Cache modèle : {v}',
+        cacheCalculating: 'Cache modèle : calcul...',
         readyToDownload: 'Prêt à télécharger ({backend}) — fonctionne hors ligne après',
         loadingModel: '⏳ Téléchargement du modèle{pct}{file}',
         modelReady: '✅ Modèle prêt hors ligne ({backend})',
@@ -836,6 +845,8 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA') {
           el.placeholder = txt;
         } else if (tag === 'OPTION') {
+          el.textContent = txt;
+        } else if (el.children.length === 0) {
           el.textContent = txt;
         } else {
           var childNodes = el.childNodes;
@@ -1315,6 +1326,7 @@
       var startBtn = document.getElementById('generateStartBtn');
       var originalBtnHtml = startBtn.innerHTML;
       var generated = [], engineUsed = 'local';
+      var fellBackFromOnline = false;
 
       startBtn.disabled = true;
       startBtn.innerHTML = '⏳ جاري تجهيز الاختبار...';
@@ -1328,6 +1340,7 @@
           engineUsed = 'local';
         }
       } catch (err) {
+        fellBackFromOnline = (prefs.aiMode === 'online');
         generated = generateSmartQuestions(text, mode, count, difficulty);
         engineUsed = 'local';
       } finally {
@@ -1340,6 +1353,9 @@
         return;
       }
       launchQuizSession(title, generated, timerMins, engineUsed);
+      if (fellBackFromOnline) {
+        showToast('تعذر الاتصال بـ Online AI — تم التوليد محلياً');
+      }
     }
 
     function launchQuizSession(title, questions, timerMins, engineUsed) {
@@ -1412,23 +1428,19 @@
             if (opt === getCorrectAnswerText(q)) cls += ' correct';
             else if (opt === prevAnswers) cls += ' wrong';
           }
-          return '<button class="' + cls + '" ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onclick="selectOptionAnswer(\'' + escapeHtmlAttr(opt) + '\')">' +
+          return '<button class="' + cls + '" ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onclick="selectOptionAnswer(\'' + escapeHtml(opt) + '\')">' +
             '<span class="option-letter">' + (q.type === 'tf' ? (i === 0 ? '✓' : '✕') : letters[i]) + '</span>' +
-            '<span>' + opt + '</span></button>';
+            '<span>' + escapeHtml(opt) + '</span></button>';
         }).join('') + '</div>';
       } else if (q.type === 'fill') {
         var val = prevAnswers !== undefined ? prevAnswers : '';
-        area.innerHTML = '<div class="fill-blank-box"><input type="text" id="fillBlankInput" value="' + escapeHtmlAttr(val) + '" placeholder="اكتب الكلمة الناقصة..." ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\') submitFillAnswer()" /></div>';
+        area.innerHTML = '<div class="fill-blank-box"><input type="text" id="fillBlankInput" value="' + escapeHtml(val) + '" placeholder="اكتب الكلمة الناقصة..." ' + (prevAnswers !== undefined ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\') submitFillAnswer()" /></div>';
         if (prevAnswers === undefined) checkFillBtn.style.display = 'inline-block';
       }
 
       if (prevAnswers !== undefined) showQuestionFeedback(q, prevAnswers);
       document.getElementById('prevQBtn').disabled = (idx === 0);
       document.getElementById('nextQBtn').textContent = (idx === total - 1) ? t('finishQuiz') : t('next');
-    }
-
-    function escapeHtmlAttr(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function getCorrectAnswerText(q) {
@@ -1456,9 +1468,10 @@
     function showQuestionFeedback(q, userAns) {
       var fbBox = document.getElementById('instantFeedbackBox');
       var isCorrect = userAns.trim().toLowerCase() === getCorrectAnswerText(q).trim().toLowerCase();
+      var correctText = escapeHtml(getCorrectAnswerText(q));
       fbBox.className = 'feedback-box show ' + (isCorrect ? 'ok' : 'err');
-      fbBox.innerHTML = '<div><strong>' + (isCorrect ? '✅ إجابة صحيحة! أحسنت.' : ('❌ إجابة غير صحيحة. الإجابة الصحيحة: ' + getCorrectAnswerText(q))) + '</strong></div>' +
-        '<div style="margin-top:4px; opacity:0.9; font-size:0.86rem;">📖 ' + q.explanation + '</div>';
+      fbBox.innerHTML = '<div><strong>' + (isCorrect ? '✅ إجابة صحيحة! أحسنت.' : ('❌ إجابة غير صحيحة. الإجابة الصحيحة: ' + correctText)) + '</strong></div>' +
+        '<div style="margin-top:4px; opacity:0.9; font-size:0.86rem;">📖 ' + escapeHtml(q.explanation || '') + '</div>';
     }
     function prevQuestion() { if (currentQuiz.currentIndex > 0) { currentQuiz.currentIndex--; renderCurrentQuestion(); } }
     function nextQuestion() { if (currentQuiz.currentIndex < currentQuiz.questions.length - 1) { currentQuiz.currentIndex++; renderCurrentQuestion(); } else finishQuizAndShowResults(); }
@@ -1494,9 +1507,9 @@
         var ua = currentQuiz.userAnswers[q.id] || '—';
         var isOk = ua.trim().toLowerCase() === getCorrectAnswerText(q).trim().toLowerCase();
         return '<div class="review-item ' + (isOk ? 'is-correct' : 'is-wrong') + '">' +
-          '<div style="font-weight:700; margin-bottom:4px;">' + (i + 1) + '. ' + (q.prompt || q.question || '') + '</div>' +
-          '<div style="font-size:0.88rem; color:' + (isOk ? 'var(--success)' : 'var(--danger)') + '; font-weight:700;">' + (isOk ? '✅' : '❌') + ' إجابتك: ' + ua + '</div>' +
-          (!isOk ? '<div style="font-size:0.88rem; color:var(--success); font-weight:700;">✔️ الصحيح: ' + getCorrectAnswerText(q) + '</div>' : '') +
+          '<div style="font-weight:700; margin-bottom:4px;">' + (i + 1) + '. ' + escapeHtml(q.prompt || q.question || '') + '</div>' +
+          '<div style="font-size:0.88rem; color:' + (isOk ? 'var(--success)' : 'var(--danger)') + '; font-weight:700;">' + (isOk ? '✅' : '❌') + ' إجابتك: ' + escapeHtml(ua) + '</div>' +
+          (!isOk ? '<div style="font-size:0.88rem; color:var(--success); font-weight:700;">✔️ الصحيح: ' + escapeHtml(getCorrectAnswerText(q)) + '</div>' : '') +
           '</div>';
       }).join('');
     }
@@ -1643,12 +1656,18 @@
 
     window.handleCancelLocalModelLoad = function () {
       cancelLocalModelLoad();
+      lastProgressPercent = 0;
       var pauseBtn = document.getElementById('pauseLocalModelBtn');
       var loadBtn = document.getElementById('loadLocalModelBtn');
+      var wrap = document.getElementById('localModelProgressWrap');
+      var fill = document.getElementById('localModelProgressFill');
       var pill = document.getElementById('localModelStatusPill');
       if (pauseBtn) pauseBtn.style.display = 'none';
       if (loadBtn) loadBtn.disabled = false;
-      if (pill) pill.textContent = '⏸️ تم إيقاف التحميل مؤقتاً';
+      if (fill) fill.style.width = '0%';
+      if (wrap) wrap.style.display = 'none';
+      if (pill) { delete pill.dataset.ready; pill.textContent = '⏸️ تم إيقاف التحميل مؤقتاً'; }
+      refreshCacheAndBackendInfo();
     };
 
     window.handleDeleteLocalHistory = function () {
@@ -1667,7 +1686,8 @@
         if (memWarn) { warnEl.textContent = localT('memWarning'); warnEl.style.display = 'block'; }
         else warnEl.style.display = 'none';
       }
-      var bytes = await getLocalCacheUsageBytes();
+      var usage = await getLocalCacheUsageBytes();
+      var bytes = (typeof usage === 'object' && usage !== null) ? (usage.cacheBytes || 0) : (usage || 0);
       var sizeEl = document.getElementById('localCacheSizeText');
       if (sizeEl) sizeEl.textContent = localT('cacheSize', { v: formatBytes(bytes) });
       var backend = await detectRuntimeBackend();
@@ -1691,16 +1711,17 @@
       var wrap = document.getElementById('localModelProgressWrap');
       var fill = document.getElementById('localModelProgressFill');
       var pill = document.getElementById('localModelStatusPill');
-      if (p && (p.phase === 'done' || p.phase === 'ready')) {
+      if (p && (p.phase === 'done' || p.phase === 'ready' || p.phase === 'cancelled')) {
+        lastProgressPercent = 0;
         if (wrap) wrap.style.display = 'none';
-        if (fill) fill.style.width = '100%';
+        if (fill) fill.style.width = '0%';
         return;
       }
       if (wrap) wrap.style.display = 'block';
       var pctToShow = lastProgressPercent;
       if (p && typeof p.percent === 'number' && !isNaN(p.percent)) {
         var clamped = Math.max(0, Math.min(100, p.percent));
-        if (clamped > lastProgressPercent || p.phase === 'start') lastProgressPercent = clamped;
+        if (clamped >= lastProgressPercent || p.phase === 'start' || p.phase === 'retry') lastProgressPercent = clamped;
         pctToShow = lastProgressPercent;
       }
       if (fill) fill.style.width = pctToShow + '%';
@@ -1716,17 +1737,22 @@
       var pill = document.getElementById('localModelStatusPill');
       if (btn && btn.disabled) return;
       var pauseBtn = document.getElementById('pauseLocalModelBtn');
+      var wrap = document.getElementById('localModelProgressWrap');
+      var fill = document.getElementById('localModelProgressFill');
       lastProgressPercent = 0;
       if (btn) btn.disabled = true;
       if (pauseBtn) pauseBtn.style.display = 'inline-flex';
-      if (pill) pill.textContent = localT('activatingModel');
+      if (pill) { delete pill.dataset.ready; pill.textContent = localT('activatingModel'); }
 
       try {
         var res = await initLocalModel(onModelProgress);
-        var wrap = document.getElementById('localModelProgressWrap');
         if (wrap) wrap.style.display = 'none';
+        if (fill) fill.style.width = '0%';
         if (pauseBtn) pauseBtn.style.display = 'none';
-        if (res && res.cancelled) return;
+        if (res && res.cancelled) {
+          if (pill) pill.textContent = '⏸️ تم إيقاف التحميل مؤقتاً';
+          return;
+        }
         if (res && res.ready) {
           if (pill) {
             pill.dataset.ready = '1';
@@ -1738,6 +1764,9 @@
           appendLocalBubble('system-err', (res && res.error) || localT('modelError'));
         }
       } catch (err) {
+        if (wrap) wrap.style.display = 'none';
+        if (fill) fill.style.width = '0%';
+        if (pauseBtn) pauseBtn.style.display = 'none';
         if (pill) pill.textContent = localT('modelError');
         appendLocalBubble('system-err', (err && err.message) || localT('modelError'));
       } finally {
@@ -1795,10 +1824,21 @@
     };
 
     window.handlePurgeLocalCache = async function () {
-      var remainingBytes = await purgeLocalAiCache();
-      var wrap = document.getElementById('localModelProgressWrap'); if (wrap) wrap.style.display = 'none';
-      var pill = document.getElementById('localModelStatusPill'); if (pill) { delete pill.dataset.ready; pill.textContent = localT('modelPurging'); }
-      var sizeEl = document.getElementById('localCacheSizeText'); if (sizeEl) sizeEl.textContent = localT('cacheSize', { v: formatBytes(remainingBytes) });
+      lastProgressPercent = 0;
+      var pauseBtn = document.getElementById('pauseLocalModelBtn');
+      var loadBtn = document.getElementById('loadLocalModelBtn');
+      if (pauseBtn) pauseBtn.style.display = 'none';
+      if (loadBtn) loadBtn.disabled = false;
+      var remaining = await purgeLocalAiCache();
+      var remainingBytes = (typeof remaining === 'object' && remaining !== null) ? (remaining.cacheBytes || 0) : (remaining || 0);
+      var wrap = document.getElementById('localModelProgressWrap');
+      var fill = document.getElementById('localModelProgressFill');
+      if (fill) fill.style.width = '0%';
+      if (wrap) wrap.style.display = 'none';
+      var pill = document.getElementById('localModelStatusPill');
+      if (pill) { delete pill.dataset.ready; pill.textContent = localT('modelPurging'); }
+      var sizeEl = document.getElementById('localCacheSizeText');
+      if (sizeEl) sizeEl.textContent = localT('cacheSize', { v: formatBytes(remainingBytes) });
       appendLocalBubble('assistant', localT('cachePurged'));
     };
 
@@ -1863,7 +1903,7 @@
       var div = document.createElement('div');
       div.className = 'chat-session-divider';
       var timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      div.innerHTML = '<span>📘 ' + (label || 'محاضرة جديدة') + ' — ' + timeStr + '</span>';
+      div.innerHTML = '<span>📘 ' + escapeHtml(label || 'محاضرة جديدة') + ' — ' + escapeHtml(timeStr) + '</span>';
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -2006,7 +2046,7 @@
         listEl.innerHTML = items.map(function (item) {
           var badge = item.source === 'online' ? '☁️ أونلاين' : '⚡ أوفلاين';
           var preview = item.content.length > 360 ? item.content.slice(0, 360) + '...' : item.content;
-          return '<div class="review-item"><div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">' + badge + ' • ' + item.role + '</div><div style="white-space:pre-wrap;word-break:break-word;font-size:0.92rem;">' + escapeHtmlAttr(preview) + '</div></div>';
+          return '<div class="review-item"><div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">' + badge + ' • ' + item.role + '</div><div style="white-space:pre-wrap;word-break:break-word;font-size:0.92rem;">' + escapeHtml(preview) + '</div></div>';
         }).join('');
       }
 
@@ -2053,7 +2093,13 @@
         var area = document.getElementById('printableSummaryArea');
         if (!area || !el) return;
         var title = getLectureTitle();
-        area.innerHTML = '<h1>' + title.replace(/</g, '&lt;') + '</h1>' + el.innerHTML;
+        var h1 = document.createElement('h1');
+        h1.textContent = title;
+        var bodyDiv = document.createElement('div');
+        bodyDiv.textContent = el.textContent || '';
+        area.innerHTML = '';
+        area.appendChild(h1);
+        area.appendChild(bodyDiv);
         area.style.display = 'block';
         window.print();
         setTimeout(function () { area.style.display = 'none'; }, 300);
@@ -2081,7 +2127,12 @@
         });
       }
 
-      setInterval(attachPdfButtons, 1000);
+      attachPdfButtons();
+      var targets = ['onlineAiChatBox', 'localAiChatBox'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      if (targets.length && typeof MutationObserver !== 'undefined') {
+        var observer = new MutationObserver(function () { attachPdfButtons(); });
+        targets.forEach(function (tEl) { observer.observe(tEl, { childList: true, subtree: true }); });
+      }
     })();
   </script>
 </body>
