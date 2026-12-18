@@ -319,6 +319,7 @@
       <button class="util-btn" onclick="exportBackupJSON()" data-i18n="backup">💾 نسخة احتياطية</button>
       <button class="util-btn" onclick="document.getElementById('importFileInput').click()" data-i18n="restore">📂 استعادة نسخة</button>
       <button class="util-btn" id="exportResultPngBtn" onclick="exportQuizResultPNG()" style="display:none;" data-i18n="saveImage">🖼️ حفظ النتيجة كصورة</button>
+      <button type="button" class="util-btn" id="openHistoryBtn" onclick="openChatHistoryModal()">📜 السجل</button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
     </div>
 
@@ -503,6 +504,24 @@
       <div class="local-ai-input-row">
         <input type="text" id="localAiPromptInput" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter') handleSendLocalPrompt()" />
         <button type="button" class="btn-nav primary" id="sendLocalPromptBtn" onclick="handleSendLocalPrompt()" data-i18n="send">إرسال 🚀</button>
+      </div>
+    </div>
+
+        <div id="historyModal" class="guide-modal-backdrop" onclick="if(event.target===this) closeChatHistoryModal()">
+      <div class="guide-modal-card" role="dialog" aria-modal="true" style="max-width:740px;">
+        <div class="guide-modal-header">
+          <strong style="font-size:1.15rem; color:var(--brown-main);">📜 سجل المحادثات السابقة</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pomo-btn" id="modalPurgeHistoryBtn" onclick="purgeAllChatHistoryFromDevice()">🗑️ حذف السجل</button>
+            <button type="button" class="pomo-btn" onclick="closeChatHistoryModal()">✕ إغلاق</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button type="button" class="pomo-tab active" data-hist-filter="all" onclick="setHistoryFilter('all', this)">الكل</button>
+          <button type="button" class="pomo-tab" data-hist-filter="online" onclick="setHistoryFilter('online', this)">☁️ أونلاين</button>
+          <button type="button" class="pomo-tab" data-hist-filter="offline" onclick="setHistoryFilter('offline', this)">⚡ أوفلاين</button>
+        </div>
+        <div id="historyList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </div>
 
@@ -2464,18 +2483,24 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return div;
     }
 
+    var lastProgressPercent = 0;
+    window.resetLocalProgressGuard = function () { lastProgressPercent = 0; };
+
     function onModelProgress(p) {
       var wrap = document.getElementById('localModelProgressWrap');
       var fill = document.getElementById('localModelProgressFill');
       var pill = document.getElementById('localModelStatusPill');
       if (wrap) wrap.style.display = 'block';
-      if (fill && typeof p.percent === 'number') {
-        var pct = Math.max(0, Math.min(100, p.percent));
-        fill.style.width = pct + '%';
+      var pctToShow = lastProgressPercent;
+      if (p && typeof p.percent === 'number' && !isNaN(p.percent)) {
+        var clamped = Math.max(0, Math.min(100, p.percent));
+        if (clamped > lastProgressPercent) lastProgressPercent = clamped;
+        pctToShow = lastProgressPercent;
       }
+      if (fill) fill.style.width = pctToShow + '%';
       if (pill) {
-        var pctLabel = typeof p.percent === 'number' ? ' (' + Math.max(0, Math.min(100, p.percent)) + '%)' : '';
-        var fileLabel = p.file ? ' — ' + String(p.file).split('/').pop() : '';
+        var pctLabel = pctToShow > 0 ? ' (' + pctToShow + '%)' : '';
+        var fileLabel = (p && p.file) ? ' — ' + String(p.file).split('/').pop() : '';
         pill.textContent = localT('loadingModel', { pct: pctLabel, file: fileLabel });
       }
     }

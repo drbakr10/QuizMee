@@ -16,6 +16,7 @@ let currentModel = null;
 let currentDevice = null;
 let loadingPromise = null;
 let cancelled = false;
+let loadSessionId = 0;
 
 export function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 B';
@@ -48,9 +49,9 @@ export async function detectRuntimeBackend() {
   }
 }
 
-function createProgressTracker(onProgress, state) {
+function createProgressTracker(onProgress, state, sessionId) {
   return function (p) {
-    if (cancelled || !onProgress || !p) return;
+    if (cancelled || sessionId !== loadSessionId || !onProgress || !p) return;
     if (p.status === 'done' && p.file) {
       state.doneFiles[p.file] = true;
       return;
@@ -79,14 +80,15 @@ function createProgressTracker(onProgress, state) {
     }
     onProgress({
       percent: percent,
-      file: p.file || ''
+      file: p.file || '',
+      sessionId: sessionId
     });
   };
 }
 
-async function loadOnce(modelId, device, onProgress) {
+async function loadOnce(modelId, device, onProgress, sessionId) {
   var state = { files: {}, doneFiles: {} };
-  var cb = createProgressTracker(onProgress, state);
+  var cb = createProgressTracker(onProgress, state, sessionId);
   try {
     return await pipeline('text-generation', modelId, {
       device: device,
@@ -94,7 +96,7 @@ async function loadOnce(modelId, device, onProgress) {
       progress_callback: cb
     });
   } catch (err) {
-    if (cancelled) throw err;
+    if (cancelled || sessionId !== loadSessionId) throw err;
     var msg = String((err && err.message) || err || '').toLowerCase();
     var noRetry = msg.indexOf('404') !== -1 || msg.indexOf('403') !== -1 || msg.indexOf('failed to fetch') !== -1 || msg.indexOf('networkerror') !== -1;
     if (noRetry) throw err;
@@ -112,6 +114,8 @@ export async function initLocalModel(onProgress) {
   if (loadingPromise) {
     return await loadingPromise;
   }
+
+  var sessionId = ++loadSessionId;
 
   loadingPromise = (async function () {
     cancelled = false;
@@ -132,11 +136,11 @@ export async function initLocalModel(onProgress) {
 
     for (var i = 0; i < candidates.length; i++) {
       var c = candidates[i];
-      if (cancelled) return { cancelled: true, error: 'تم إلغاء التحميل.' };
+      if (cancelled || sessionId !== loadSessionId) return { cancelled: true, error: 'تم إلغاء التحميل.' };
       try {
-        if (onProgress) onProgress({ percent: 0, file: c.id + ' (' + c.device + ')' });
-        var pipe = await loadOnce(c.id, c.device, onProgress);
-        if (cancelled) return { cancelled: true, error: 'تم إلغاء التحميل.' };
+        if (onProgress && sessionId === loadSessionId) onProgress({ percent: 0, file: c.id + ' (' + c.device + ')', sessionId: sessionId });
+        var pipe = await loadOnce(c.id, c.device, onProgress, sessionId);
+        if (cancelled || sessionId !== loadSessionId) return { cancelled: true, error: 'تم إلغاء التحميل.' };
         generator = pipe;
         currentModel = c.id;
         currentDevice = c.device;
@@ -183,28 +187,26 @@ export async function streamLocalReply(messages, onToken) {
   return { text: full, backend: currentDevice, model: currentModel };
 }
 
-async function getModelCacheKeys() {
-  if (!('caches' in window)) return [];
-  var cache = await caches.open(CACHE_NAME);
-  var keys = await cache.keys();
-  var models = [MODEL_PRIMARY, MODEL_FALLBACK];
-  return keys.filter(function (req) {
-    return models.some(function (m) {
-      return req.url.indexOf(m.split('/').pop()) !== -1;
-    });
-  });
-}
-
 export async function getLocalCacheUsageBytes() {
   try {
-    var keys = await getModelCacheKeys();
     var total = 0;
-    var cache = await caches.open(CACHE_NAME);
-    for (var i = 0; i < keys.length; i++) {
-      var res = await cache.match(keys[i]);
-      if (res) {
-        var blob = await res.clone().blob();
-        total += blob.size;
+    if ('caches' in window && await caches.has(CACHE_NAME)) {
+      var cache = await caches.open(CACHE_NAME);
+      var keys = await cache.keys();
+      for (var i = 0; i < keys.length; i++) {
+        try {
+          var res = await cache.match(keys[i]);
+          if (res) {
+            var blob = await res.clone().blob();
+            if (blob && blob.size > 0) total += blob.size;
+          }
+        } catch (_) {}
+      }
+    }
+    if (total === 0 && navigator.storage && typeof navigator.storage.estimate === 'function') {
+      var est = await navigator.storage.estimate();
+      if (est && typeof est.usage === 'number' && est.usage > 0) {
+        return est.usage;
       }
     }
     return total;
@@ -214,21 +216,21 @@ export async function getLocalCacheUsageBytes() {
 }
 
 export function cancelLocalModelLoad() {
+  loadSessionId++;
   cancelled = true;
   loadingPromise = null;
   return true;
 }
 
 export async function purgeLocalAiCache() {
+  loadSessionId++;
   cancelled = true;
   generator = null;
   currentModel = null;
   currentDevice = null;
   try {
-    var keys = await getModelCacheKeys();
-    var cache = await caches.open(CACHE_NAME);
-    for (var i = 0; i < keys.length; i++) {
-      await cache.delete(keys[i]);
+    if ('caches' in window) {
+      await caches.delete(CACHE_NAME);
     }
   } catch (e) {
     console.warn('purgeLocalAiCache error:', e);
