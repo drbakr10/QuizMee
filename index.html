@@ -3200,6 +3200,168 @@ async function sendOnlineChatMessage() {
   }
 }
 </script>
+<script>
+(function () {
+  var currentHistoryFilter = 'all';
 
+  function readHistoryItems(filter) {
+    var mode = filter || currentHistoryFilter || 'all';
+    var items = [];
+
+    function readList(key, source) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(raw)) return;
+        for (var i = raw.length - 1; i >= 0; i--) {
+          var entry = raw[i];
+          if (!entry || !entry.content) continue;
+          items.push({
+            source: source,
+            role: entry.role === 'user' ? 'أنت' : 'AI',
+            content: String(entry.content)
+          });
+        }
+      } catch (_) {}
+    }
+
+    if (mode === 'all' || mode === 'online') {
+      readList('quizme_online_chat_history_v1', 'online');
+    }
+    if (mode === 'all' || mode === 'offline') {
+      readList('quizme_offline_chat_history_v1', 'offline');
+    }
+    return items;
+  }
+
+  function renderHistoryModalList() {
+    var listEl = document.getElementById('historyList');
+    if (!listEl) return;
+
+    var items = readHistoryItems(currentHistoryFilter);
+    if (!items.length) {
+      listEl.innerHTML = '<div class="online-chat-msg assistant">لا توجد محادثات محفوظة في هذا القسم.</div>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(function (item) {
+      var badge = item.source === 'online' ? '☁️ أونلاين' : '⚡ أوفلاين';
+      var preview = item.content.length > 360 ? item.content.slice(0, 360) + '...' : item.content;
+      return (
+        '<div class="review-item">' +
+          '<div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">' +
+            badge + ' • ' + item.role +
+          '</div>' +
+          '<div style="white-space:pre-wrap;word-break:break-word;font-size:0.92rem;">' +
+            escapeHtmlAttr(preview) +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  window.openChatHistoryModal = function () {
+    var modal = document.getElementById('historyModal');
+    if (!modal) return;
+    renderHistoryModalList();
+    modal.classList.add('open');
+  };
+
+  window.closeChatHistoryModal = function () {
+    var modal = document.getElementById('historyModal');
+    if (modal) modal.classList.remove('open');
+  };
+
+  window.setHistoryFilter = function (filter, btnEl) {
+    currentHistoryFilter = filter || 'all';
+    document.querySelectorAll('#historyModal [data-hist-filter]').forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-hist-filter') === currentHistoryFilter);
+    });
+    if (btnEl) btnEl.classList.add('active');
+    renderHistoryModalList();
+  };
+
+  window.purgeAllChatHistoryFromDevice = function () {
+    try {
+      localStorage.removeItem('quizme_online_chat_history_v1');
+      localStorage.removeItem('quizme_offline_chat_history_v1');
+    } catch (_) {}
+    if (typeof onlineChatHistory !== 'undefined') onlineChatHistory = [];
+    if (typeof window.handleDeleteLocalHistory === 'function') {
+      window.handleDeleteLocalHistory();
+    }
+    var onlineBox = document.getElementById('onlineAiChatBox');
+    if (onlineBox) {
+      onlineBox.innerHTML = '<div class="online-chat-msg assistant">تم حذف سجل المحادثات.</div>';
+    }
+    renderHistoryModalList();
+  };
+})();
+</script>
+<script>
+(function () {
+  var titleManuallyEdited = false;
+
+  function inferLectureTitle(text) {
+    var lines = String(text || '')
+      .split(/\r?\n/)
+      .map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.length >= 3 && l.length <= 110; });
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/^[#\-*•\d.)\s]+/, '').trim();
+      if (!line) continue;
+      if (/^(page\s*\d+|صفحة\s*\d+|slide\s*\d+|copyright|©)/i.test(line)) continue;
+      return line.slice(0, 80);
+    }
+    return '';
+  }
+
+  function syncTitleFromText(force) {
+    var titleEl = document.getElementById('quizTitleInput');
+    var textEl = document.getElementById('lectureTextInput');
+    if (!titleEl || !textEl) return;
+    if (titleManuallyEdited && !force) return;
+
+    var inferred = inferLectureTitle(textEl.value);
+    if (inferred) {
+      titleEl.value = inferred;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var titleEl = document.getElementById('quizTitleInput');
+    var textEl = document.getElementById('lectureTextInput');
+    var fileEl = document.getElementById('lectureFileInput');
+
+    if (titleEl) {
+      titleEl.addEventListener('input', function () {
+        titleManuallyEdited = titleEl.value.trim().length > 0;
+      });
+    }
+
+    if (textEl) {
+      textEl.addEventListener('input', function () {
+        syncTitleFromText(false);
+      });
+      textEl.addEventListener('paste', function () {
+        setTimeout(function () { syncTitleFromText(false); }, 30);
+      });
+    }
+
+    if (fileEl) {
+      fileEl.addEventListener('change', function () {
+        var file = fileEl.files && fileEl.files[0];
+        if (!file || !titleEl) return;
+        titleManuallyEdited = false;
+        titleEl.value = file.name.replace(/\.[^/.]+$/, '');
+        setTimeout(function () {
+          var current = titleEl.value.trim();
+          if (!current) syncTitleFromText(true);
+        }, 600);
+      });
+    }
+  });
+})();
+</script>
 </body>
 </html>
