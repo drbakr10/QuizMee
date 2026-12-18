@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -38,7 +38,7 @@
       --danger-bg: #fef2f2;
       --danger-border: #fca5a5;
       --input-bg: #fffdf9;
-      --app-font: 'Reem Kufi', 'Traditional Arabic', 'Amiri', serif;
+      --app-font: 'Cairo', 'Tajawal', system-ui, sans-serif;
     }
     body.dark-mode {
       --brown-dark: #1c120c;
@@ -211,6 +211,31 @@
     .guide-section-box h4 { color: var(--brown-main); margin-bottom: 6px; font-size: 1rem; }
     .guide-section-box ul { padding-right: 18px; font-size: 0.9rem; line-height: 1.7; }
     html[dir="ltr"] .guide-section-box ul { padding-right: 0; padding-left: 18px; }
+
+    .chat-session-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 8px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      align-self: stretch;
+    }
+    .chat-session-divider::before,
+    .chat-session-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      border-top: 1.5px dashed var(--border);
+    }
+    .chat-session-divider span {
+      background: var(--cream-card);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -368,6 +393,7 @@
           <div class="section-heading" style="margin-bottom:0;">💬 شات Online AI مع المحاضرة</div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <span class="engine-status-pill" id="onlineChatStatusPill">🌐 متصل بـ OpenRouter Proxy</span>
+            <button type="button" class="pomo-btn start" onclick="startNewChatSession()">➕ شات / محاضرة جديدة</button>
             <button type="button" class="pomo-btn" onclick="clearOnlineAiChat()">🧹 مسح الشات</button>
           </div>
         </div>
@@ -2241,17 +2267,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       ctx.fillStyle = '#7dd3fc';
       ctx.fillRect(0, 111, 900, 5);
       ctx.fillStyle = '#bae6fd';
-      ctx.font = 'bold 34px "Reem Kufi", serif';
+      ctx.font = 'bold 34px "Cairo", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('QuizMe — Result Card', 450, 68);
       ctx.fillStyle = prefs.dark ? '#faf3e8' : '#362214';
-      ctx.font = 'bold 26px "Reem Kufi", serif';
+      ctx.font = 'bold 26px "Cairo", sans-serif';
       ctx.fillText(currentQuiz.title, 450, 185);
       ctx.fillStyle = '#0284c7';
-      ctx.font = 'bold 64px "Reem Kufi", serif';
+      ctx.font = 'bold 64px "Cairo", sans-serif';
       ctx.fillText(pct + '% (' + score + '/' + total + ')', 450, 285);
       ctx.fillStyle = '#7a5c46';
-      ctx.font = '20px "Reem Kufi", serif';
+      ctx.font = '20px "Cairo", sans-serif';
       ctx.fillText(new Date().toLocaleDateString(), 450, 355);
       canvas.toBlob(function (blob) {
         var url = URL.createObjectURL(blob);
@@ -2849,6 +2875,27 @@ function openImportModal() {
 <script>
 var onlineChatHistory = [];
 var isStreamingOnlineChat = false;
+var lastOnlineLectureTitle = '';
+
+function addSessionDivider(boxId, label) {
+  var box = document.getElementById(boxId);
+  if (!box) return;
+  var div = document.createElement('div');
+  div.className = 'chat-session-divider';
+  var timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  div.innerHTML = '<span>📘 ' + (label || 'محاضرة جديدة') + ' — ' + timeStr + '</span>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function startNewChatSession() {
+  onlineChatHistory = [];
+  var titleEl = document.getElementById('quizTitleInput');
+  var title = (titleEl && titleEl.value.trim()) || 'محاضرة جديدة';
+  lastOnlineLectureTitle = title;
+  addSessionDivider('onlineAiChatBox', title);
+  appendOnlineChatBubble('assistant', 'تم فتح شات جديد منفصل لمحاضرة: "' + title + '". ابدأ سؤالك أو اختر عملية سريعة.');
+}
 
 function appendOnlineChatBubble(role, text) {
   var box = document.getElementById('onlineAiChatBox');
@@ -2897,6 +2944,11 @@ async function sendOnlineChatMessage() {
 
   var lectureText = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value || '').trim().slice(0, 10000);
   var title = (document.getElementById('quizTitleInput') && document.getElementById('quizTitleInput').value || '').trim();
+  if (title && title !== lastOnlineLectureTitle) {
+    onlineChatHistory = [];
+    lastOnlineLectureTitle = title;
+    addSessionDivider('onlineAiChatBox', title);
+  }
 
   appendOnlineChatBubble('user', prompt);
   if (input) input.value = '';
