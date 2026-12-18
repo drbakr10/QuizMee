@@ -1,3 +1,224 @@
+
+محادثة مع Gemini
+عاوز اغير الفونط لخط واحة مرن و يكون في فصل بين كل محاضرة او بين كل شات جديد فاهم
+
+فاهم قصدك جداً! أنت عايز تعديلين أساسيين على ملف index.html:   
+index.html
+
+تغيير الخط إلى خط مرن وناعم (خط Tajawal أو Cairo بدل خط Reem Kufi الهندسي الحاد، لأنهم أوضح وأريح بكتير في قراءة المحاضرات والشات الطويل — وغالباً كلمة "واحة مرن" تقصد بها خط مرن ومريح للقراءة زي Cairo / Tajawal).
+
+فصل واضح بين كل محاضرة أو شات جديد (Sessions): بحيث بدل ما المحادثة تبقى سايحة في بعض أو لما ترفع محاضرة جديدة الكلام يختلط بالقديم، يظهر فاصل بصري واضح (خط منقط مع عنوان المحاضرة/الشات الجديد والوقت) كل ما تبدأ محاضرة جديدة أو شات جديد، مع زر واضح "➕ محاضرة / شات جديد".
+
+دي التعديلات اللي هتعملها في ملف index.html بالظبط (أو تقدر تنسخهم وتستبدلهم مباشرة):
+
+1. تغيير الخط في الـ <head> والـ <style>
+ابحث في أول الملف عن سطر Reem+Kufi:   
+index.html
+
+HTML
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+واستبدله بخط Cairo (مرن وناعم جداً في العربي والإنجليزي):
+
+HTML
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+وبعدها داخل :root ابحث عن:   
+index.html
+
+CSS
+--app-font: 'Reem Kufi', 'Traditional Arabic', 'Amiri', serif;
+واستبدله بـ:
+
+CSS
+--app-font: 'Cairo', 'Tajawal', system-ui, sans-serif;
+(وكمان في دالة exportQuizResultPNG() تحت في الجافاسكريبت، لو حابب الصورة كمان تطلع بنفس الخط، غيّر "Reem Kufi", serif إلى "Cairo", sans-serif).   
+index.html
+
+2. إضافة ستايل الفاصل بين المحاضرات / الشاتات (CSS)
+ضيف الكود ده في آخر <style> قبل </style>:
+
+CSS
+.chat-session-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  align-self: stretch;
+}
+.chat-session-divider::before,
+.chat-session-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  border-top: 1.5px dashed var(--border);
+}
+.chat-session-divider span {
+  background: var(--cream-card);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+3. إضافة زر "محاضرة / شات جديد" في الهيدر بتاع الشات
+في جزء online-chat-header (أونلاين شات) ابحث عن زر مسح الشات:   
+index.html
+
+HTML
+<button type="button" class="pomo-btn" onclick="clearOnlineAiChat()">🧹 مسح الشات</button>
+وضيف جنبه زر "➕ محاضرة جديدة":
+
+HTML
+<button type="button" class="pomo-btn start" onclick="startNewChatSession()">➕ شات / محاضرة جديدة</button>
+4. إضافة دالة الفصل التلقائي في الجافاسكريبت
+في <script> الخاص بـ onlineChatHistory في آخر الملف، ضيف الدالة دي:   
+index.html
+
+JavaScript
+var lastOnlineLectureTitle = '';
+
+function addSessionDivider(boxId, label) {
+  var box = document.getElementById(boxId);
+  if (!box) return;
+  var div = document.createElement('div');
+  div.className = 'chat-session-divider';
+  var timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  div.innerHTML = '<span>📘 ' + (label || 'محاضرة جديدة') + ' — ' + timeStr + '</span>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function startNewChatSession() {
+  onlineChatHistory = [];
+  var title = (document.getElementById('quizTitleInput') && document.getElementById('quizTitleInput').value.trim()) || 'محاضرة جديدة';
+  lastOnlineLectureTitle = title;
+  addSessionDivider('onlineAiChatBox', title);
+  appendOnlineChatBubble('assistant', 'تم فتح شات جديد منفصل لمحاضرة: "' + title + '". ابدأ سؤالك أو اختر عملية سريعة.');
+}
+وللفصل التلقائي لما تغيّر عنوان المحاضرة وتبعت سؤال:
+داخل دالة sendOnlineChatMessage()، بعد سطر:   
+index.html
+
+JavaScript
+var title = (document.getElementById('quizTitleInput') && document.getElementById('quizTitleInput').value || '').trim();
+ضيف السطرين دول:
+
+JavaScript
+if (title && title !== lastOnlineLectureTitle) {
+  onlineChatHistory = []; // فصل سياق الشات القديم عن المحاضرة الجديدة
+  lastOnlineLectureTitle = title;
+  addSessionDivider('onlineAiChatBox', title);
+}
+لو تقصد اسم خط محدد تاني اسمه "واحة" (ملف .ttf أو .woff2 عندك على الجهاز)، ابعتلي اسمه أو قولهالي وأنا أركبهولك بـ @font-face مباشرة. تحب أجهزلك نسخة جديدة من ملف index.html فيها كل التعديلات دي جاهزة للتحميل؟
+
+ابعت الملف متعدل
+
+Your HTML file is ready
+
+رمز HTML
+index-v2
+ HTML 
+تم تعديل الملف index.html وحفظه في نسخة جديدة index-v2.html بالتعديلات التالية:   
+index.html
+
+تغيير الخط: استبدال خط Reem Kufi بخط Cairo المرن والواضح في العربي والإنجليزي (شامل الواجهة وبطاقة حفظ النتيجة كصورة).
+
+إضافة زر ➕ شات / محاضرة جديدة: في شريط شات Online AI لفتح جلسة منفصلة مع مسح سياق الشات القديم فقط وإضافة فاصل بصري.
+
+الفصل التلقائي: إضافة فاصل بصري باسم المحاضرة والوقت (وإعادة ضبط سياق المحادثة) تلقائياً بمجرد تغيير عنوان المحاضرة وإرسال سؤال جديد.
+
+حمّل الملف واستبدله مكان index.html في مشروعك. لو تحب أضيف نفس الفاصل في شات Offline AI أو عندك ملف خط تاني حابب تركبه، قولي!
+
+ليه جاب كدا
+
+الرسالة signal is aborted without reason معناها إن طلب الـ fetch اللي رايح لـ Cloudflare Worker اتقفل/اتلغى قبل ما يخلص (Timeout أو Abort).   
+index-v2.html
++ 1
+
+في ملفك الحالي، المشكلة جاية من حاجتين مع بعض:
+
+الـ Timeout قصير شوية (45 ثانية) على طلبات الشات الطويلة اللي فيها نص محاضرة كبير (lectureText لحد 10,000 حرف) + messages سابقة.
+
+في finally كنت بتعمل clearTimeout(timeoutId) صح، لكن لو الـ Worker أو OpenRouter طولوا أو فصلوا الاتصال، المتصفح بيرمي AbortError بالرسالة دي، وكمان مفيش إعادة محاولة (Retry) أو فحص صريح لـ err.name === 'AbortError'.
+
+
+index-v2.html
+الحل السريع في sendOnlineChatMessage()
+عدّل جزء الـ fetch والـ catch في index.html / index-v2.html بالشكل ده:   
+index.html
++ 1
+
+JavaScript
+  var controller = new AbortController();
+  var timeoutId = setTimeout(function () {
+    controller.abort(new DOMException('انتهت مهلة الانتظار (90 ثانية)', 'AbortError'));
+  }, 90000);
+
+  try {
+    var res = await fetch(ONLINE_AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        action: 'chat',
+        text: lectureText.slice(0, 6000),
+        messages: payloadMessages,
+        prompt: prompt
+      })
+    });
+    // ... باقي الكود كما هو ...
+  } catch (err) {
+    var isAbort = err && (err.name === 'AbortError' || String(err.message || '').indexOf('aborted') !== -1);
+    if (assistantBubble) {
+      assistantBubble.className = 'online-chat-msg error';
+      assistantBubble.textContent = isAbort
+        ? 'انتهت مهلة الرد أو تم إلغاء الطلب. جرّب تبعت السؤال تاني أو قلّل طول المحاضرة.'
+        : 'تعذر إتمام الشات أونلاين: ' + (err && err.message ? err.message : err);
+    }
+    if (statusPill) statusPill.textContent = '⚠️ تحقق من الـ Worker';
+  }
+حاجات إضافية تتأكد منها لو استمرت:
+حجم المحاضرة: في الصورة ظاهر Bronchial Asthma COPD Pharm D — لو النص طويل جداً، تقليله لـ 6000 حرف بيخلي الـ Worker يرد أسرع وميقعش.   
+image_396b57.jpg
++ 1
+
+الـ Worker نفسه: افتح DevTools (F12 > Network) وشوف طلب icy-wood-6e59.bakrelshaar.workers.dev هل بياخد وقت طويل قبل ما يتكنسل ولا بيرجع 504/524.   
+index-v2.html
+
+تعارض طلبات: اتأكد إنك مش ضاغط على زر سريع أكتر من مرة ورا بعض، لأن isStreamingOnlineChat بتمنع ده بس لو في كود تاني بينادي sendOnlineChatMessage ممكن يقطع الطلب.   
+index-v2.html
+
+تحب أرفعلك نسخة محدثة من الملف بالتعديل ده والفاصل شغال على Offline AI كمان؟
+
+اه وخليه لو الملف او المحاضرة طويلة يقسمها
+
+Your HTML file is ready
+
+رمز HTML
+index-v3
+ HTML 
+جهزتلك النسخة المحدثة index-v3.html وفيها التعديلات التالية على شات Online AI:
+
+تقسيم المحاضرة تلقائياً (Chunking): لو النص أطول من 5,500 حرف، الدالة الجديدة splitLectureIntoChunks() بتقسمه لأجزاء منطقية (عند نهاية سطر أو جملة) وبتبعت كل جزء لوحده لحد أقصى 4 أجزاء في الطلب الواحد، مع عرض التقدم مباشرة (⏳ جزء 1/3) وتجميع الردود في رسالة واحدة مرتبة بفاصل بين كل جزء.
+
+زيادة مهلة الانتظار (Timeout): اترفعت من 45 ثانية إلى 90 ثانية لكل جزء لتجنب خطأ signal is aborted without reason.
+
+معالجة أوضح للأخطاء: لو حصل AbortError أو انقطاع في الاتصال، بتظهر رسالة عربية واضحة بدل رسالة الخطأ الإنجليزية الغامضة.
+
+محتفظ بكل تعديلات index-v2.html: خط Cairo المرن والفاصل التلقائي/اليدوي بين كل محاضرة أو شات جديد.
+
+استبدل index.html بالملف الجديد وجربه، ولو تحب نطبق نفس تقسيم الأجزاء أو نزود الحد الأقصى لأكتر من 4 أجزاء قولي!
+
+
+
+
+
+
+
+‫Gemini هو نموذج ذكاء اصطناعي وقد يعرض معلومات خاطئة.
+
+جارٍ تحليل البيانات
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2929,6 +3150,66 @@ function runOnlineChatAction(action) {
   sendOnlineChatMessage();
 }
 
+function splitLectureIntoChunks(text, chunkSize) {
+  chunkSize = chunkSize || 5500;
+  var clean = String(text || '').trim();
+  if (!clean) return [];
+  if (clean.length <= chunkSize) return [clean];
+  var chunks = [];
+  var i = 0;
+  while (i < clean.length) {
+    var end = Math.min(i + chunkSize, clean.length);
+    if (end < clean.length) {
+      var lastNewline = clean.lastIndexOf('\n', end);
+      var lastDot = clean.lastIndexOf('. ', end);
+      var cut = Math.max(lastNewline, lastDot);
+      if (cut > i + Math.floor(chunkSize * 0.5)) end = cut + 1;
+    }
+    var part = clean.slice(i, end).trim();
+    if (part) chunks.push(part);
+    i = end;
+  }
+  return chunks;
+}
+
+async function fetchOnlineChatOnce(payloadMessages, lectureChunk, promptText, timeoutMs) {
+  var controller = new AbortController();
+  var timeoutId = setTimeout(function () {
+    controller.abort(new DOMException('Timeout', 'AbortError'));
+  }, timeoutMs || 90000);
+  try {
+    var res = await fetch(ONLINE_AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        action: 'chat',
+        text: lectureChunk,
+        messages: payloadMessages,
+        prompt: promptText
+      })
+    });
+    if (!res.ok) {
+      var errTxt = await res.text().catch(function () { return ''; });
+      throw new Error('HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 140) : ''));
+    }
+    var data = await res.json();
+    var replyText = (
+      data.reply ||
+      data.answer ||
+      data.content ||
+      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
+      ''
+    ).trim();
+    if (!replyText) {
+      throw new Error('الـ Worker رجّع استجابة بدون نص شات (تأكد من دعم action: "chat" في كود الـ Worker).');
+    }
+    return replyText;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function sendOnlineChatMessage() {
   if (isStreamingOnlineChat) return;
   var input = document.getElementById('onlineAiChatInput');
@@ -2942,7 +3223,7 @@ async function sendOnlineChatMessage() {
     return;
   }
 
-  var lectureText = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value || '').trim().slice(0, 10000);
+  var fullLectureText = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value || '').trim();
   var title = (document.getElementById('quizTitleInput') && document.getElementById('quizTitleInput').value || '').trim();
   if (title && title !== lastOnlineLectureTitle) {
     onlineChatHistory = [];
@@ -2958,68 +3239,65 @@ async function sendOnlineChatMessage() {
   if (sendBtn) sendBtn.disabled = true;
   if (statusPill) statusPill.textContent = '⏳ جاري الرد...';
 
-  var payloadMessages = [
-    {
-      role: 'system',
-      content: 'You are a helpful university Pharmacy tutor. Answer concisely and accurately in Arabic while keeping scientific/drug terms in English when helpful. Base answers primarily on the provided lecture text when available.'
-    }
-  ];
+  var baseSystemMsg = {
+    role: 'system',
+    content: 'You are a helpful university Pharmacy tutor. Answer concisely and accurately in Arabic while keeping scientific/drug terms in English when helpful. Base answers primarily on the provided lecture text when available.'
+  };
 
-  if (lectureText) {
-    payloadMessages.push({
-      role: 'system',
-      content: 'Lecture Title: ' + (title || 'Untitled') + '\nLecture Text:\n' + lectureText
-    });
+  var chunks = splitLectureIntoChunks(fullLectureText, 5500);
+  // Limit max chunks per single chat request to 4 to avoid excessive wait/cost
+  if (chunks.length > 4) {
+    chunks = chunks.slice(0, 4);
   }
 
-  payloadMessages = payloadMessages.concat(onlineChatHistory.slice(-6), [{ role: 'user', content: prompt }]);
-
-  var controller = new AbortController();
-  var timeoutId = setTimeout(function () { controller.abort(); }, 45000);
-
   try {
-    var res = await fetch(ONLINE_AI_PROXY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        action: 'chat',
-        text: lectureText,
-        messages: payloadMessages,
-        prompt: prompt
-      })
-    });
-
-    if (!res.ok) {
-      var errTxt = await res.text().catch(function () { return ''; });
-      throw new Error('HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 140) : ''));
+    var finalReply = '';
+    if (chunks.length <= 1) {
+      var singleChunk = chunks[0] || '';
+      var payloadMessages = [baseSystemMsg];
+      if (singleChunk) {
+        payloadMessages.push({
+          role: 'system',
+          content: 'Lecture Title: ' + (title || 'Untitled') + '\nLecture Text:\n' + singleChunk
+        });
+      }
+      payloadMessages = payloadMessages.concat(onlineChatHistory.slice(-6), [{ role: 'user', content: prompt }]);
+      finalReply = await fetchOnlineChatOnce(payloadMessages, singleChunk, prompt, 90000);
+    } else {
+      var partReplies = [];
+      for (var c = 0; c < chunks.length; c++) {
+        if (assistantBubble) {
+          assistantBubble.textContent = '⏳ المحاضرة طويلة، جاري تقسيمها ومعالجة الجزء (' + (c + 1) + ' من ' + chunks.length + ')...';
+        }
+        if (statusPill) {
+          statusPill.textContent = '⏳ جزء ' + (c + 1) + '/' + chunks.length;
+        }
+        var partPrompt = 'هذا الجزء رقم ' + (c + 1) + ' من ' + chunks.length + ' من المحاضرة. أجب على الطلب التالي اعتماداً على هذا الجزء فقط بإيجاز ووضوح:\n' + prompt;
+        var partMessages = [
+          baseSystemMsg,
+          { role: 'system', content: 'Lecture Title: ' + (title || 'Untitled') + ' (Part ' + (c + 1) + '/' + chunks.length + ')\nLecture Text:\n' + chunks[c] },
+          { role: 'user', content: partPrompt }
+        ];
+        var partRes = await fetchOnlineChatOnce(partMessages, chunks[c], partPrompt, 90000);
+        partReplies.push('📌 الجزء ' + (c + 1) + ' من ' + chunks.length + ':\n' + partRes);
+      }
+      finalReply = partReplies.join('\n\n' + '─'.repeat(24) + '\n\n');
     }
 
-    var data = await res.json();
-    var replyText = (
-      data.reply ||
-      data.answer ||
-      data.content ||
-      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
-      ''
-    ).trim();
-
-    if (!replyText) {
-      throw new Error('الـ Worker رجّع استجابة بدون نص شات (تأكد من دعم action: "chat" في كود الـ Worker).');
-    }
-
-    if (assistantBubble) assistantBubble.textContent = replyText;
+    if (assistantBubble) assistantBubble.textContent = finalReply;
     onlineChatHistory.push({ role: 'user', content: prompt });
-    onlineChatHistory.push({ role: 'assistant', content: replyText });
+    onlineChatHistory.push({ role: 'assistant', content: finalReply });
     if (statusPill) statusPill.textContent = '🌐 متصل بـ OpenRouter Proxy';
   } catch (err) {
+    var isAbort = err && (err.name === 'AbortError' || String(err.message || '').indexOf('aborted') !== -1);
     if (assistantBubble) {
       assistantBubble.className = 'online-chat-msg error';
-      assistantBubble.textContent = 'تعذر إتمام الشات أونلاين: ' + (err && err.message ? err.message : err);
+      assistantBubble.textContent = isAbort
+        ? 'انتهت مهلة الرد (90 ثانية) أو تم إلغاء الطلب. جرّب تبعت السؤال تاني أو استخدم جزء أقصر من المحاضرة.'
+        : 'تعذر إتمام الشات أونلاين: ' + (err && err.message ? err.message : err);
     }
     if (statusPill) statusPill.textContent = '⚠️ تحقق من الـ Worker';
   } finally {
-    clearTimeout(timeoutId);
     isStreamingOnlineChat = false;
     if (sendBtn) sendBtn.disabled = false;
   }
