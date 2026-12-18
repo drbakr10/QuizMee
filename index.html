@@ -3363,5 +3363,47 @@ async function sendOnlineChatMessage() {
   });
 })();
 </script>
+<script>
+(function () {
+  function cleanFileTitle(name) {
+    return String(name || '')
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function applyFileTitleToInput(file) {
+    if (!file) return;
+    var titleEl = document.getElementById('quizTitleInput');
+    if (!titleEl) return;
+    var cleaned = cleanFileTitle(file.name);
+    if (cleaned) {
+      titleEl.value = cleaned;
+      titleEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  var fileInput = document.getElementById('lectureFileInput');
+  if (fileInput) {
+    fileInput.addEventListener('change', function (e) {
+      var file = e.target && e.target.files && e.target.files[0];
+      applyFileTitleToInput(file);
+    }, true);
+  }
+
+  // ضمان تحديث الاسم حتى لو تم استدعاء handleLectureFileUpload مباشرة
+  var origHandler = window.handleLectureFileUpload;
+  if (typeof origHandler === 'function') {
+    window.handleLectureFileUpload = function (event) {
+      var file = event && event.target && event.target.files && event.target.files[0];
+      applyFileTitleToInput(file);
+      var res = origHandler.apply(this, arguments);
+      setTimeout(function () { applyFileTitleToInput(file); }, 0);
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
