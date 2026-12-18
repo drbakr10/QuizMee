@@ -395,6 +395,7 @@
             <span class="engine-status-pill" id="onlineChatStatusPill">🌐 متصل بـ OpenRouter Proxy</span>
             <button type="button" class="pomo-btn start" onclick="startNewChatSession()">➕ شات / محاضرة جديدة</button>
             <button type="button" class="pomo-btn" onclick="clearOnlineAiChat()">🧹 مسح الشات</button>
+            <button type="button" class="pomo-btn" onclick="deleteOnlineChatHistory()">🗑️ حذف السجل</button>
           </div>
         </div>
         <div class="online-quick-actions">
@@ -471,6 +472,8 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;" id="localAiActionButtons">
           <button type="button" class="pomo-btn ai-action-btn is-active-ai-btn" id="loadLocalModelBtn" onclick="setActiveLocalAiBtn(this); handleLoadLocalModel()" data-i18n="loadModel">⬇️ تحميل / تفعيل النموذج</button>
           <button type="button" class="pomo-btn ai-action-btn" id="clearLocalChatBtn" onclick="setActiveLocalAiBtn(this); handleClearLocalChat()" data-i18n="clearChat">🧹 مسح المحادثة</button>
+          <button type="button" class="pomo-btn ai-action-btn" id="pauseLocalModelBtn" onclick="setActiveLocalAiBtn(this); handleCancelLocalModelLoad()" style="display:none;">⏸️ إيقاف التحميل</button>
+          <button type="button" class="pomo-btn ai-action-btn" id="deleteLocalHistoryBtn" onclick="setActiveLocalAiBtn(this); handleDeleteLocalHistory()">🗑️ حذف السجل</button>
           <button type="button" class="pomo-btn ai-action-btn" id="purgeLocalCacheBtn" onclick="setActiveLocalAiBtn(this); handlePurgeLocalCache()" data-i18n="purgeCache">🗑️ حذف النموذج ومسح الكاش</button>
         </div>
       </div>
@@ -2370,12 +2373,59 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       getLocalCacheUsageBytes,
       formatBytes,
       initLocalModel,
+      cancelLocalModelLoad,
       streamLocalReply,
       purgeLocalAiCache
     } from './local-ai.js';
 
     var localChatHistory = [];
     var isStreamingLocal = false;
+    var LOCAL_HISTORY_KEY = 'quizme_offline_chat_history_v1';
+
+    function saveLocalHistory() {
+      try {
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(localChatHistory.slice(-60)));
+      } catch (e) {}
+    }
+
+    function loadLocalHistory() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || '[]');
+        if (Array.isArray(saved) && saved.length) {
+          localChatHistory = saved;
+          var box = document.getElementById('localAiChatBox');
+          if (box) {
+            box.innerHTML = '';
+            saved.forEach(function (m) {
+              var div = document.createElement('div');
+              div.className = 'local-ai-msg ' + (m.role === 'user' ? 'user' : 'assistant');
+              div.textContent = m.content;
+              box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.handleCancelLocalModelLoad = function () {
+      cancelLocalModelLoad();
+      var pauseBtn = document.getElementById('pauseLocalModelBtn');
+      var loadBtn = document.getElementById('loadLocalModelBtn');
+      var pill = document.getElementById('localModelStatusPill');
+      if (pauseBtn) pauseBtn.style.display = 'none';
+      if (loadBtn) loadBtn.disabled = false;
+      if (pill) pill.textContent = '⏸️ تم إيقاف التحميل مؤقتاً (التقدم محفوظ في الكاش)';
+    };
+
+    window.handleDeleteLocalHistory = function () {
+      localChatHistory = [];
+      try { localStorage.removeItem(LOCAL_HISTORY_KEY); } catch (e) {}
+      var box = document.getElementById('localAiChatBox');
+      if (box) {
+        box.innerHTML = '<div class="local-ai-msg assistant">تم حذف سجل محادثات Offline AI نهائياً.</div>';
+      }
+    };
 
     function localT(key, vars) {
       if (typeof t === 'function') return t(key, vars);
@@ -2434,7 +2484,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       var btn = document.getElementById('loadLocalModelBtn');
       var pill = document.getElementById('localModelStatusPill');
       if (btn && btn.disabled) return;
+      var pauseBtn = document.getElementById('pauseLocalModelBtn');
       if (btn) btn.disabled = true;
+      if (pauseBtn) pauseBtn.style.display = 'inline-flex';
       if (pill) pill.textContent = localT('activatingModel');
 
       try {
@@ -2507,6 +2559,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         var finalReply = (reply && reply.text) || 'لم يتم إرجاع رد نصي.';
         if (assistantBubble) assistantBubble.textContent = finalReply;
         localChatHistory.push({ role: 'assistant', content: finalReply });
+        saveLocalHistory();
         var pill = document.getElementById('localModelStatusPill');
         if (pill) {
           pill.dataset.ready = '1';
@@ -2552,6 +2605,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       appendLocalBubble('assistant', localT('cachePurged'));
     };
 
+    loadLocalHistory();
     refreshCacheAndBackendInfo().then(function () {
       try {
         if (typeof prefs !== 'undefined' && prefs && prefs.aiMode === 'offline') {
@@ -2876,6 +2930,44 @@ function openImportModal() {
 var onlineChatHistory = [];
 var isStreamingOnlineChat = false;
 var lastOnlineLectureTitle = '';
+var ONLINE_HISTORY_KEY = 'quizme_online_chat_history_v1';
+
+function saveOnlineHistory() {
+  try {
+    localStorage.setItem(ONLINE_HISTORY_KEY, JSON.stringify(onlineChatHistory.slice(-60)));
+  } catch (e) {}
+}
+
+function loadOnlineHistory() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(ONLINE_HISTORY_KEY) || '[]');
+    if (Array.isArray(saved) && saved.length) {
+      onlineChatHistory = saved;
+      var box = document.getElementById('onlineAiChatBox');
+      if (box) {
+        box.innerHTML = '';
+        saved.forEach(function (m) {
+          var div = document.createElement('div');
+          div.className = 'online-chat-msg ' + (m.role === 'user' ? 'user' : 'assistant');
+          div.textContent = m.content;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+  } catch (e) {}
+}
+
+function deleteOnlineChatHistory() {
+  onlineChatHistory = [];
+  try { localStorage.removeItem(ONLINE_HISTORY_KEY); } catch (e) {}
+  var box = document.getElementById('onlineAiChatBox');
+  if (box) {
+    box.innerHTML = '<div class="online-chat-msg assistant">تم حذف سجل محادثات Online AI نهائياً.</div>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadOnlineHistory);
 
 function addSessionDivider(boxId, label) {
   var box = document.getElementById(boxId);
@@ -3066,6 +3158,7 @@ async function sendOnlineChatMessage() {
     if (assistantBubble) assistantBubble.textContent = finalReply;
     onlineChatHistory.push({ role: 'user', content: prompt });
     onlineChatHistory.push({ role: 'assistant', content: finalReply });
+    saveOnlineHistory();
     if (statusPill) statusPill.textContent = '🌐 متصل بـ OpenRouter Proxy';
   } catch (err) {
     var isAbort = err && (err.name === 'AbortError' || String(err.message || '').indexOf('aborted') !== -1);

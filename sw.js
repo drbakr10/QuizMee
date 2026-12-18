@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quizme-offline-v2';
+const CACHE_NAME = 'quizme-offline-v3';
 const ASSETS = ['./index.html', './local-ai.js', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {

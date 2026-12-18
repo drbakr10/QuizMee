@@ -213,6 +213,12 @@ export async function getLocalCacheUsageBytes() {
   }
 }
 
+export function cancelLocalModelLoad() {
+  cancelled = true;
+  loadingPromise = null;
+  return true;
+}
+
 export async function purgeLocalAiCache() {
   cancelled = true;
   generator = null;
