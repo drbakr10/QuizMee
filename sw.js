@@ -1,10 +1,15 @@
-const CACHE_NAME = 'quizme-offline-v4';
-const CORE_ASSETS = ['./index.html', './local-ai.js'];
-const STATIC_ASSETS = ['./manifest.json', './icon.png'];
+const CACHE_NAME = 'quizme-offline-v6';
+const CORE_ASSETS = ['./index.html'];
+const STATIC_ASSETS = ['./manifest.json', './icon.png', './splash-exam.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS.concat(STATIC_ASSETS))).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const assets = CORE_ASSETS.concat(STATIC_ASSETS);
+      await Promise.allSettled(
+        assets.map((asset) => cache.add(asset).catch(() => null))
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -24,8 +29,7 @@ self.addEventListener('activate', (event) => {
 
 function isCoreAppRequest(url) {
   return url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/local-ai.js');
+    url.pathname.endsWith('/index.html');
 }
 
 self.addEventListener('fetch', (event) => {

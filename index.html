@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="QuizMe" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <title>QuizMe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,37 +45,40 @@
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
     body.dark-mode {
-      --cream-bg: #121212;
-      --cream-card: #1e1e1e;
-      --cream-alt: #2c2c2c;
+      --cream-bg: #17100b;
+      --cream-card: #241912;
+      --cream-alt: #2e2017;
       --brown-main: #d6b492;
       --brown-dark: #faf3e8;
       --baby-blue: #7dd3fc;
       --baby-blue-deep: #38bdf8;
       --baby-blue-soft: #132a3a;
-      --text: #e9ecef;
-      --text-muted: #adb5bd;
-      --border: #343a40;
-      --input-bg: #252525;
-      --success: #40c057;
-      --success-bg: #1b2e1f;
-      --success-border: #2f5b39;
-      --danger: #fa5252;
-      --danger-bg: #2e1b1b;
-      --danger-border: #5b2f2f;
+      --text: #faf3e8;
+      --text-muted: #cbb6a1;
+      --border: #473325;
+      --input-bg: #1c130d;
+      --success: #4ade80;
+      --success-bg: #143622;
+      --success-border: #22c55e;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --danger-border: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { background: var(--cream-bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
 
     #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #5c3a21; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0f9ff; transition: opacity 0.45s ease, visibility 0.45s ease; }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-emblem { width: 92px; height: 92px; border-radius: 26px; background: rgba(255,255,255,0.08); border: 2px solid rgba(125,211,252,0.4); display: flex; align-items: center; justify-content: center; font-size: 2.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: splashPulse 1.4s ease-in-out infinite; }
+    .splash-emblem { width: 112px; height: 112px; border-radius: 28px; background: #5c3a21; border: 2px solid rgba(125,211,252,0.55); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; box-shadow: 0 12px 32px rgba(0,0,0,0.28); animation: splashPulse 1.4s ease-in-out infinite; }
+    .splash-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .splash-title { font-size: 2.1rem; font-weight: 700; margin-top: 14px; letter-spacing: 0.5px; }
     .splash-sub { font-size: 0.95rem; color: #bae6fd; margin-top: 4px; }
     .splash-loader { width: 170px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 18px; }
     .splash-loader-fill { width: 45%; height: 100%; background: #7dd3fc; border-radius: 999px; animation: splashBar 1.1s ease-in-out infinite; }
     @keyframes splashPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     @keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(340%); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin { display: inline-block; animation: spin 1s linear infinite; }
 
     #celebrationCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9500; }
     .celebration-toast {
@@ -83,8 +86,8 @@
       top: 16px;
       left: 50%;
       transform: translate3d(-50%, -180%, 0);
-      z-index: 9600;
-      background: var(--brown-main);
+      z-index: 12000;
+      background: #5c3a21;
       color: #fff;
       padding: 10px 20px;
       border-radius: 999px;
@@ -95,30 +98,43 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
       border: 1.5px solid #bae6fd;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s ease;
     }
     .celebration-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; visibility: visible; }
+    .celebration-toast.toast-error { background: #c92a2a; border-color: #ffc9c9; }
+    .celebration-toast.toast-success { background: #2b8a3e; border-color: #b2f2bb; }
 
     .header { background: #5c3a21; color: #faf6ef; padding: 16px 24px 24px; border-bottom: 3px solid var(--baby-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    body.dark-mode .header { background: #1a1a1a; }
+    body.dark-mode .header { background: #17100b; }
     .header-toolbar { max-width: 1120px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .toolbar-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tool-select, .tool-btn { background: rgba(255,255,255,0.1); color: #faf6ef; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
     .tool-select option { color: #362214; background: #fffdf9; }
     .tool-btn:hover, .tool-select:hover { background: rgba(255,255,255,0.18); border-color: var(--baby-blue); }
 
-    .theme-switch { position: relative; width: 64px; height: 32px; background: #4a2e1b; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; padding: 0; overflow: hidden; transition: all 0.3s ease; flex-shrink: 0; }
-    body.dark-mode .theme-switch { background: #333; }
-    .switch-knob { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fef08a; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    body.dark-mode .switch-knob { transform: translateX(32px); background: #e0f2fe; }
+    .theme-switch {
+      position: relative; width: 74px; height: 36px;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      border-radius: 999px; border: 2px solid #e0f2fe; cursor: pointer; padding: 0; overflow: hidden;
+      transition: all 0.45s ease; box-shadow: inset 0 2px 6px rgba(2, 132, 199, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2); flex-shrink: 0;
+    }
+    body.dark-mode .theme-switch { background: linear-gradient(135deg, #2b1a10 0%, #4a2e1b 100%); border-color: #7dd3fc; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(125, 211, 252, 0.35); }
+    .switch-stars { position: absolute; top: 7px; left: 11px; font-size: 11px; color: #bae6fd; opacity: 0; transform: translateY(-8px) scale(0.5); transition: all 0.45s ease; pointer-events: none; letter-spacing: 2px; }
+    body.dark-mode .switch-stars { opacity: 1; transform: translateY(0) scale(1); }
+    .switch-clouds { position: absolute; top: 8px; right: 10px; font-size: 12px; color: #ffffff; opacity: 0.95; transition: all 0.45s ease; pointer-events: none; }
+    body.dark-mode .switch-clouds { opacity: 0; transform: translateY(8px); }
+    .switch-knob { position: absolute; top: 3px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 10px #fef08a, 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease; }
+    .switch-knob::after { content: ''; position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: #331f13; transform: scale(0); opacity: 0; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease; }
+    body.dark-mode .switch-knob { transform: translateX(36px) rotate(-25deg); background: #e0f2fe; box-shadow: 0 0 12px rgba(125, 211, 252, 0.85); }
+    body.dark-mode .switch-knob::after { transform: scale(1); opacity: 1; }
 
     .header-main { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .brand-title { font-size: 2.2rem; font-weight: 700; color: var(--baby-blue); letter-spacing: -0.5px; line-height: 1.1; }
@@ -131,24 +147,28 @@
     .widgets-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 820px) { .widgets-grid { grid-template-columns: 1fr; } }
     .widget-card { background: var(--cream-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .stat-box-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-box-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.3px; display: inline-flex; align-items: center; gap: 6px; }
     .stat-box-val { font-size: 1.75rem; font-weight: 700; color: var(--brown-main); margin: 4px 0; }
     .stat-box-sub { font-size: 0.85rem; color: var(--text-muted); }
     .stats-side-col { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-    .reset-level-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger); font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; }
-    .reset-level-btn:hover { filter: brightness(0.95); }
-    .baby-badge { background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .reset-level-btn, .btn-danger-soft { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+    .reset-level-btn:hover, .btn-danger-soft:hover { filter: brightness(0.95); }
+    .baby-badge { background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
     .pomo-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; flex-wrap: wrap; }
     .pomo-mode-tabs { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
     .pomo-tab { font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text-muted); cursor: pointer; }
     .pomo-tab.active { background: var(--brown-main); color: #fff; border-color: var(--brown-main); }
     body.dark-mode .pomo-tab.active { background: var(--baby-blue); color: #5c3a21; border-color: var(--baby-blue); }
     .pomo-time { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
-    .pomo-controls { display: flex; gap: 8px; }
-    .pomo-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text); font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .pomo-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pomo-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text); font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .pomo-btn:hover { border-color: var(--baby-blue-deep); }
     .pomo-btn.start { background: var(--brown-main); color: #fff; border-color: var(--brown-main); }
     body.dark-mode .pomo-btn.start { background: var(--baby-blue); color: #5c3a21; border-color: var(--baby-blue); }
-    .pomo-settings-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; font-size: 0.8rem; cursor: pointer; font-weight: 700; }
+    .pomo-btn.pdf-btn { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .pomo-btn.pdf-btn:hover { filter: brightness(0.95); }
+    .pomo-settings-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 10px; font-size: 0.8rem; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
+    .pomo-settings-btn:hover { border-color: var(--baby-blue-deep); color: var(--baby-blue-deep); }
     .pomo-custom-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); gap: 12px; align-items: center; flex-wrap: wrap; }
     .pomo-custom-panel.open { display: flex; }
     .pomo-custom-panel input { width: 64px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); text-align: center; }
@@ -158,7 +178,7 @@
     .card-panel { background: var(--cream-card); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px; }
     .section-heading { font-size: 1.3rem; font-weight: 700; color: var(--brown-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
     .upload-dropzone { border: 2px dashed var(--baby-blue-deep); background: var(--baby-blue-soft); border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 20px; }
-    .upload-dropzone:hover { border-color: var(--baby-blue-deep); background: #f0f9ff; }
+    .upload-dropzone:hover { border-color: var(--baby-blue-deep); filter: brightness(0.98); }
     .upload-dropzone-icon { font-size: 2.2rem; margin-bottom: 8px; color: var(--baby-blue-deep); }
     .upload-dropzone-title { font-weight: 700; font-size: 1.1rem; color: var(--baby-blue-deep); }
     .upload-dropzone-sub { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
@@ -170,8 +190,9 @@
     input[type="text"], input[type="password"], input[type="number"], select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--input-bg); color: var(--text); transition: border-color 0.2s; }
     textarea { min-height: 160px; resize: vertical; line-height: 1.7; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--baby-blue-deep); box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.2); }
-    .engine-status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); margin-top: 4px; }
+    .engine-status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--baby-blue-soft); color: var(--baby-blue-deep); border: 1px solid var(--baby-blue); }
     .btn-generate { width: 100%; background: var(--brown-main); color: #fff; border: none; padding: 14px 24px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 12px rgba(92, 58, 33, 0.2); }
+    body.dark-mode .btn-generate { color: #1e1e1e; }
     .btn-generate:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(92, 58, 33, 0.3); }
     .btn-generate:disabled { opacity: 0.7; cursor: wait; }
     .quiz-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
@@ -184,73 +205,226 @@
     .question-text { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 20px; line-height: 1.7; }
     .options-list { display: flex; flex-direction: column; gap: 12px; }
     .option-btn { width: 100%; text-align: inherit; background: var(--cream-alt); border: 1px solid var(--border); color: var(--text); padding: 14px 18px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
-    .option-btn:hover:not(:disabled) { border-color: var(--baby-blue-deep); background: #fdfdfd; }
+    .option-btn:hover:not(:disabled) { border-color: var(--baby-blue-deep); filter: brightness(0.98); }
     .option-btn.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
     .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
     .option-letter { width: 32px; height: 32px; border-radius: 8px; background: var(--cream-card); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
     .fill-blank-box { display: flex; gap: 12px; flex-wrap: wrap; }
     .fill-blank-box input { flex: 1; min-width: 240px; font-size: 1.1rem; font-weight: 700; }
-    .feedback-box { margin-top: 16px; padding: 16px; border-radius: 12px; font-size: 0.95rem; display: none; }
+    .feedback-box { margin-top: 16px; padding: 16px; border-radius: 12px; font-size: 0.95rem; display: none; line-height: 1.7; }
     .feedback-box.show { display: block; }
     .feedback-box.ok { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success); }
     .feedback-box.err { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
-    .quiz-nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); gap: 12px; }
+    .quiz-nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
     .btn-nav { padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text); font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .btn-nav.primary { background: var(--brown-main); color: #fff; border-color: var(--brown-main); }
-    body.dark-mode .btn-nav.primary { background: var(--baby-blue); color: #5c3a21; }
+    body.dark-mode .btn-nav.primary { background: var(--baby-blue); color: #5c3a21; border-color: var(--baby-blue); }
     .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
     .result-hero { text-align: center; padding: 24px 12px 32px; }
     .score-circle { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 16px; background: var(--baby-blue-soft); border: 6px solid var(--baby-blue-deep); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; color: var(--brown-main); }
     .score-circle .pct { font-size: 2.2rem; line-height: 1; }
     .score-circle .frac { font-size: 1rem; color: var(--text-muted); margin-top: 4px; }
-    .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; line-height: 1.7; }
     .review-item.is-correct { border-right: 6px solid var(--success); }
     .review-item.is-wrong { border-right: 6px solid var(--danger); }
+    html[dir="ltr"] .review-item.is-correct { border-right: 1px solid var(--border); border-left: 6px solid var(--success); }
+    html[dir="ltr"] .review-item.is-wrong { border-right: 1px solid var(--border); border-left: 6px solid var(--danger); }
     .footer-note { text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 32px; }
 
     .online-chat-panel { margin-top: 24px; padding-top: 24px; border-top: 1px dashed var(--border); }
     .online-chat-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
     .online-quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .online-quick-btn { background: var(--cream-alt); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .online-quick-btn { background: var(--cream-alt); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
     .online-quick-btn:hover { border-color: var(--baby-blue-deep); background: var(--baby-blue-soft); color: var(--baby-blue-deep); }
-    .online-chat-box { background: var(--cream-alt); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
-    .online-chat-msg { padding: 12px 16px; border-radius: 14px; font-size: 1rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
-    .online-chat-msg.user { background: var(--baby-blue-soft); border: 1px solid var(--baby-blue); color: #0284c7; align-self: flex-start; max-width: 90%; }
-    .online-chat-msg.assistant { background: var(--cream-card); border: 1px solid var(--border); color: var(--text); align-self: stretch; }
-    .online-chat-msg.error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); align-self: stretch; }
+    .online-quick-btn.pdf-action { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .online-quick-btn.pdf-action:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .online-chat-box { background: var(--cream-alt); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .online-chat-msg { padding: 12px 16px; border-radius: 14px; font-size: 0.98rem; line-height: 1.75; word-break: break-word; }
+    .online-chat-msg.user { background: var(--baby-blue-soft); border: 1px solid var(--baby-blue); color: var(--baby-blue-deep); align-self: flex-start; max-width: 90%; white-space: pre-wrap; font-weight: 600; }
+    .online-chat-msg.assistant { background: var(--cream-card); border: 1px solid var(--border); color: var(--text); align-self: stretch; white-space: normal; }
+    .online-chat-msg.error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); align-self: stretch; white-space: pre-wrap; }
+    .msg-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .msg-action-btn { background: var(--cream-alt); border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; }
+    .msg-action-btn:hover { border-color: var(--baby-blue-deep); color: var(--baby-blue-deep); }
+    .msg-action-btn.pdf:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
     .online-chat-input-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
     .online-chat-input-row input { flex: 1; min-width: 240px; }
 
     .guide-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 20px; }
     .guide-modal-backdrop.open { display: flex; }
-    .guide-modal-card { width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; background: var(--cream-card); color: var(--text); border-radius: 24px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-    .guide-modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .guide-modal-card { width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; background: var(--cream-card); color: var(--text); border-radius: 24px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .guide-modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .guide-section-box { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    .guide-section-box h4 { color: var(--brown-main); margin-bottom: 8px; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .guide-section-box ul { padding-right: 20px; font-size: 0.95rem; line-height: 1.8; }
+    .guide-section-box h4 { color: var(--brown-main); margin-bottom: 8px; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .guide-section-box ul { padding-right: 20px; font-size: 0.94rem; line-height: 1.8; }
     html[dir="ltr"] .guide-section-box ul { padding-right: 0; padding-left: 20px; }
 
-    .chat-session-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 12px; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; align-self: stretch; }
-    .chat-session-divider::before, .chat-session-divider::after { content: ''; flex: 1; height: 1px; border-top: 1px solid var(--border); }
-    .chat-session-divider span { background: var(--cream-card); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+    .modal-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-tab { padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream-alt); color: var(--text-muted); font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .modal-tab.active { background: var(--brown-main); color: #fff; border-color: var(--brown-main); }
+    body.dark-mode .modal-tab.active { background: var(--baby-blue); color: #5c3a21; border-color: var(--baby-blue); }
 
-    /* Markdown styling for chat */
-    .online-chat-msg table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-    .online-chat-msg th, .online-chat-msg td { border: 1px solid var(--border); padding: 8px; text-align: right; }
-    .online-chat-msg ul, .online-chat-msg ol { padding-right: 20px; margin: 8px 0; }
+    .history-item-card { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .history-item-info { min-width: 180px; flex: 1; }
+    .history-item-title { font-weight: 700; color: var(--text); font-size: 0.96rem; margin-bottom: 2px; }
+    .history-item-meta { font-size: 0.82rem; color: var(--text-muted); }
+    .history-item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Markdown styling for chat & preview */
+    .md-body h1, .md-body h2, .md-body h3, .md-body h4 { color: var(--brown-main); margin: 12px 0 6px; line-height: 1.4; }
+    .md-body p { margin: 6px 0; }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+    .md-body th, .md-body td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; }
+    html[dir="ltr"] .md-body th, html[dir="ltr"] .md-body td { text-align: left; }
+    .md-body th { background: var(--baby-blue-soft); color: var(--baby-blue-deep); font-weight: 700; }
+    .md-body ul, .md-body ol { padding-right: 22px; margin: 8px 0; }
+    html[dir="ltr"] .md-body ul, html[dir="ltr"] .md-body ol { padding-right: 0; padding-left: 22px; }
+    .md-body blockquote { border-right: 4px solid var(--baby-blue-deep); background: var(--baby-blue-soft); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
+    html[dir="ltr"] .md-body blockquote { border-right: none; border-left: 4px solid var(--baby-blue-deep); }
+    .md-body code { background: var(--cream-alt); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; font-size: 0.88em; direction: ltr; unicode-bidi: embed; }
+    .md-body pre { background: #1e293b; color: #f8fafc; padding: 12px; border-radius: 10px; overflow-x: auto; direction: ltr; text-align: left; margin: 10px 0; }
+    .md-body pre code { background: transparent; border: none; color: inherit; padding: 0; }
+
+    /* PDF Preview Box inside Modal */
+    .pdf-preview-frame {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-height: 440px;
+      overflow-y: auto;
+      margin: 14px 0;
+    }
+    .pdf-doc-header {
+      border-bottom: 3px solid #7dd3fc;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pdf-doc-brand {
+      display: inline-block;
+      background: #5c3a21;
+      color: #faf6ef;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .pdf-doc-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #362214;
+      line-height: 1.35;
+    }
+    .pdf-doc-meta {
+      font-size: 0.82rem;
+      color: #6b7280;
+      text-align: left;
+    }
+    html[dir="ltr"] .pdf-doc-meta { text-align: right; }
+    .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.8; }
+    .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { color: #5c3a21; margin: 14px 0 6px; }
+    .pdf-doc-body table { width: 100%; border-collapse: collapse; margin: 12px 0; display: table; }
+    .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 0.9rem; }
+    .pdf-doc-body th { background: #f5efe6; color: #362214; font-weight: 700; }
+    .pdf-doc-body tr:nth-child(even) td { background: #fafaf9; }
+    .pdf-doc-body blockquote { background: #f0f9ff; border-right: 4px solid #0284c7; color: #0c4a6e; padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+    html[dir="ltr"] .pdf-doc-body blockquote { border-right: none; border-left: 4px solid #0284c7; }
+    .pdf-doc-body code { background: #f3f4f6; border: 1px solid #e5e7eb; color: #362214; padding: 1px 5px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
+    .pdf-doc-q-block { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; font-weight: 700; color: #0c4a6e; margin: 14px 0 8px; }
+    .pdf-doc-footer {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #6b7280;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #printableSummaryArea { display: none; }
+
+    /* Print / Save as PDF styling — crisp vector Arabic, tables & KaTeX */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 12mm 16mm 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#printableSummaryArea) {
+        display: none !important;
+      }
+      #printableSummaryArea {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-family: 'Cairo', sans-serif !important;
+        font-size: 10.5pt !important;
+        line-height: 1.75 !important;
+      }
+      .pdf-doc-header {
+        border-bottom: 3px solid #7dd3fc !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+      .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+      .pdf-doc-body table {
+        display: table !important;
+        width: 100% !important;
+        overflow: visible !important;
+        page-break-inside: auto;
+      }
+      .pdf-doc-body thead { display: table-header-group; }
+      .pdf-doc-body tr, .pdf-doc-body blockquote, .pdf-doc-body pre, .pdf-doc-q-block {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .pdf-doc-body th, .pdf-doc-body td {
+        border: 1px solid #cbd5e1 !important;
+        word-break: break-word;
+      }
+      .pdf-doc-footer {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
 
   <div id="splashScreen">
-    <div class="splash-emblem"><i class="ti ti-brain"></i></div>
+    <div class="splash-emblem"><img src="./splash-exam.png" alt="QuizMe" /></div>
     <div class="splash-title" id="splashTitle" data-i18n="appName">QuizMe</div>
-    <div class="splash-sub" id="splashSub" data-i18n="appSub">ذكاء اصطناعي أونلاين مباشرة</div>
+    <div class="splash-sub" id="splashSub" data-i18n="splashSub">ذكاء اصطناعي أونلاين مباشرة</div>
     <div class="splash-loader"><div class="splash-loader-fill"></div></div>
   </div>
 
   <canvas id="celebrationCanvas"></canvas>
-  <div id="celebrationToast" class="celebration-toast"><i class="ti ti-confetti"></i> <span id="celebrationToastText"></span></div>
+  <div id="celebrationToast" class="celebration-toast"><i class="ti ti-info-circle" id="celebrationToastIcon"></i> <span id="celebrationToastText"></span></div>
 
   <div class="header">
     <div class="header-toolbar">
@@ -265,6 +439,8 @@
       </div>
       <div class="toolbar-group">
         <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
+          <span class="switch-stars">✦ ✧</span>
+          <span class="switch-clouds">☁</span>
           <span class="switch-knob"></span>
         </button>
       </div>
@@ -276,7 +452,7 @@
         <p class="header-sub" data-i18n="appSub">ذكاء اصطناعي أونلاين مباشرة لتوليد الاختبارات ومناقشة المحاضرات</p>
       </div>
       <div class="ai-dual-switcher" role="group" aria-label="AI Mode">
-        <button type="button" class="ai-mode-pill-btn active" id="onlineAiBtn" onclick="selectAiMode('online')" data-i18n="onlineAI"><i class="ti ti-world"></i> Online AI</button>
+        <button type="button" class="ai-mode-pill-btn active" id="onlineAiBtn" onclick="selectAiMode('online')"><i class="ti ti-world"></i> <span data-i18n="onlineAI">Online AI</span></button>
       </div>
     </div>
   </div>
@@ -285,13 +461,13 @@
     <div class="widgets-grid" id="widgetsSection">
       <div class="widget-card">
         <div>
-          <div class="stat-box-title" data-i18n="statsTitle"><i class="ti ti-trophy"></i> ملخص مستواك</div>
+          <div class="stat-box-title"><i class="ti ti-trophy"></i> <span data-i18n="statsTitle">ملخص مستواك</span></div>
           <div class="stat-box-val" id="avgScoreDisplay">0%</div>
-          <div class="stat-box-sub" id="totalQuizzesDisplay" data-i18n="quizzesCompleted">0 اختبارات مكتملة</div>
+          <div class="stat-box-sub" id="totalQuizzesDisplay">0 اختبارات مكتملة</div>
         </div>
         <div class="stats-side-col">
           <div class="baby-badge" id="bestStreakBadge">0% <i class="ti ti-star"></i></div>
-          <button type="button" class="reset-level-btn" id="resetLevelBtn" onclick="resetLevelProgress()" data-i18n="resetLevel"><i class="ti ti-trash"></i> حذف المستوى</button>
+          <button type="button" class="reset-level-btn" id="resetLevelBtn" onclick="resetLevelProgress()"><i class="ti ti-trash"></i> <span data-i18n="resetLevel">حذف المستوى</span></button>
         </div>
       </div>
       <div class="widget-card" style="flex-direction: column; align-items: stretch;">
@@ -300,33 +476,33 @@
             <div class="pomo-mode-tabs">
               <button class="pomo-tab active" id="pomoFocusTab" onclick="setPomoMode('focus')">تركيز 25د</button>
               <button class="pomo-tab" id="pomoBreakTab" onclick="setPomoMode('break')">راحة 5د</button>
-              <button class="pomo-settings-btn" onclick="togglePomoSettings()" data-i18n="edit"><i class="ti ti-settings"></i> تعديل</button>
+              <button class="pomo-settings-btn" onclick="togglePomoSettings()"><i class="ti ti-settings"></i> <span data-i18n="edit">تعديل</span></button>
             </div>
             <div class="pomo-time" id="pomoDisplay">25:00</div>
           </div>
           <div class="pomo-controls">
-            <button class="pomo-btn start" id="pomoStartBtn" onclick="togglePomo()" data-i18n="start"><i class="ti ti-player-play"></i> ابدأ</button>
-            <button class="pomo-btn" onclick="resetPomo()" data-i18n="reset"><i class="ti ti-refresh"></i> إعادة</button>
+            <button class="pomo-btn start" id="pomoStartBtn" onclick="togglePomo()"><i class="ti ti-player-play"></i> ابدأ</button>
+            <button class="pomo-btn" onclick="resetPomo()"><i class="ti ti-refresh"></i> <span data-i18n="reset">إعادة</span></button>
           </div>
         </div>
         <div class="pomo-custom-panel" id="pomoCustomPanel">
-          <label data-i18n="studyMin">مذاكرة (د): <input type="number" id="customFocusInput" min="1" max="180" value="25" /></label>
-          <label data-i18n="breakMin">راحة (د): <input type="number" id="customBreakInput" min="1" max="60" value="5" /></label>
+          <label><span data-i18n="studyMin">مذاكرة (د)</span>: <input type="number" id="customFocusInput" min="1" max="180" value="25" /></label>
+          <label><span data-i18n="breakMin">راحة (د)</span>: <input type="number" id="customBreakInput" min="1" max="60" value="5" /></label>
           <button class="pomo-btn start" onclick="savePomoDurations()" data-i18n="save">حفظ</button>
         </div>
       </div>
     </div>
 
     <div class="utility-bar" id="utilityBarSection">
-      <button class="util-btn" onclick="exportBackupJSON()" data-i18n="backup"><i class="ti ti-device-floppy"></i> نسخة احتياطية</button>
-      <button class="util-btn" onclick="document.getElementById('importFileInput').click()" data-i18n="restore"><i class="ti ti-folder-open"></i> استعادة نسخة</button>
-      <button class="util-btn" id="exportResultPngBtn" onclick="exportQuizResultPNG()" style="display:none;" data-i18n="saveImage"><i class="ti ti-photo"></i> حفظ كصورة</button>
-      <button type="button" class="util-btn" id="openHistoryBtn" onclick="openChatHistoryModal()"><i class="ti ti-history"></i> السجل</button>
+      <button class="util-btn" onclick="exportBackupJSON()"><i class="ti ti-device-floppy"></i> <span data-i18n="backup">نسخة احتياطية</span></button>
+      <button class="util-btn" onclick="document.getElementById('importFileInput').click()"><i class="ti ti-folder-open"></i> <span data-i18n="restore">استعادة نسخة</span></button>
+      <button class="util-btn" id="exportResultPngBtn" onclick="exportQuizResultPNG()" style="display:none;"><i class="ti ti-photo"></i> <span data-i18n="saveImage">حفظ كصورة</span></button>
+      <button type="button" class="util-btn" id="openHistoryBtn" onclick="openChatHistoryModal()"><i class="ti ti-history"></i> <span data-i18n="history">السجل</span></button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
     </div>
 
     <div id="viewGenerator" class="card-panel">
-      <div class="section-heading" data-i18n="genTitle"><i class="ti ti-file-text"></i> إعداد الاختبار</div>
+      <div class="section-heading"><i class="ti ti-file-text"></i> <span data-i18n="genTitle">إعداد الاختبار</span></div>
 
       <div class="upload-dropzone" id="uploadDropzone" onclick="document.getElementById('lectureFileInput').click()">
         <div class="upload-dropzone-icon"><i class="ti ti-paperclip"></i></div>
@@ -337,15 +513,18 @@
 
       <div class="field-group" style="margin-bottom: 16px;">
         <label data-i18n="quizTitle">عنوان الاختبار</label>
-        <input type="text" id="quizTitleInput" placeholder="مثال: فارماكولوجي - المحاضرة الأولى" />
+        <input type="text" id="quizTitleInput" data-i18n-placeholder="quizTitlePh" placeholder="مثال: فارماكولوجي - المحاضرة الأولى" />
       </div>
 
       <div class="field-group" style="margin-bottom: 20px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <label data-i18n="lectureText">نص المحاضرة</label>
-          <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()" data-i18n="trySample">✨ تجربة نص جاهز</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()"><i class="ti ti-sparkles"></i> <span data-i18n="trySample">تجربة نص جاهز</span></button>
+            <button type="button" class="btn-danger-soft" style="padding:3px 10px; font-size:0.78rem;" onclick="clearLectureInput()"><i class="ti ti-trash"></i> <span data-i18n="clearText">مسح النص</span></button>
+          </div>
         </div>
-        <textarea id="lectureTextInput" placeholder="الصق هنا نص المحاضرة..."></textarea>
+        <textarea id="lectureTextInput" data-i18n-placeholder="lectureTextPh" placeholder="الصق هنا نص المحاضرة..."></textarea>
       </div>
 
       <div class="form-grid-4">
@@ -361,55 +540,55 @@
         <div class="field-group">
           <label data-i18n="qCount">عدد الأسئلة</label>
           <select id="qCountSelect">
-            <option value="5">5 أسئلة</option>
-            <option value="10" selected>10 أسئلة</option>
-            <option value="20">20 سؤال</option>
-            <option value="30">30 سؤال</option>
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
           </select>
         </div>
         <div class="field-group">
           <label data-i18n="difficulty">الصعوبة</label>
           <select id="aiDifficultySelect" onchange="saveGeminiDiffPref(this.value)">
-            <option value="easy">سهل (مفاهيم)</option>
-            <option value="college" selected>متوسط (كلية)</option>
-            <option value="traps">صعب (حالات إكلينيكية)</option>
+            <option value="easy" data-i18n="diffEasy">سهل (مفاهيم)</option>
+            <option value="college" selected data-i18n="diffCollege">متوسط (كلية)</option>
+            <option value="traps" data-i18n="diffTraps">صعب (حالات إكلينيكية)</option>
           </select>
         </div>
         <div class="field-group">
           <label data-i18n="examTimer">المؤقت</label>
           <select id="examTimerSelect">
-            <option value="0">بدون مؤقت</option>
-            <option value="5">5 دقائق</option>
-            <option value="10">10 دقائق</option>
-            <option value="15">15 دقيقة</option>
+            <option value="0" data-i18n="noTimer">بدون مؤقت</option>
+            <option value="5">5 د</option>
+            <option value="10">10 د</option>
+            <option value="15">15 د</option>
           </select>
         </div>
       </div>
 
-      <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()" data-i18n="generateBtn"><i class="ti ti-rocket"></i> توليد الاختبار والبدء</button>
+      <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()"><i class="ti ti-rocket"></i> <span data-i18n="generateBtn">توليد الاختبار والبدء</span></button>
 
       <div class="online-chat-panel" id="onlineAiChatPanel">
         <div class="online-chat-header">
-          <div class="section-heading" style="margin-bottom:0;"><i class="ti ti-messages"></i> شات AI مع المحاضرة</div>
+          <div class="section-heading" style="margin-bottom:0;"><i class="ti ti-messages"></i> <span data-i18n="chatTitle">شات AI مع المحاضرة</span></div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="engine-status-pill" id="onlineChatStatusPill">🌐 Groq Primary</span>
-            <button type="button" class="pomo-btn start" onclick="startNewChatSession()"><i class="ti ti-plus"></i> شات جديد</button>
-            <button type="button" class="pomo-btn" onclick="clearOnlineAiChat()"><i class="ti ti-brush"></i> مسح</button>
+            <span class="engine-status-pill" id="onlineChatStatusPill">🌐 Groq Proxy</span>
+            <button type="button" class="pomo-btn pdf-btn" id="exportSummaryPdfBtn" onclick="exportLectureSummaryPDF()"><i class="ti ti-file-type-pdf"></i> <span data-i18n="exportSummaryPdf">ملخص PDF</span></button>
+            <button type="button" class="pomo-btn start" onclick="startNewChatSession()"><i class="ti ti-plus"></i> <span data-i18n="newChat">شات جديد</span></button>
+            <button type="button" class="btn-danger-soft" onclick="clearOnlineAiChat()"><i class="ti ti-trash"></i> <span data-i18n="clearChat">مسح</span></button>
           </div>
         </div>
         <div class="online-quick-actions">
-          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('summarize')"><i class="ti ti-notes"></i> لخص</button>
-          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('explain')"><i class="ti ti-bulb"></i> اشرح</button>
-          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('keypoints')"><i class="ti ti-pin"></i> المصطلحات</button>
-          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('traps')"><i class="ti ti-alert-triangle"></i> تريكات</button>
-          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('flashcards')"><i class="ti ti-cards"></i> مراجعة</button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('summarize')"><i class="ti ti-notes"></i> <span data-i18n="actSummarize">لخص</span></button>
+          <button type="button" class="online-quick-btn pdf-action" onclick="exportLectureSummaryPDF(true)"><i class="ti ti-file-download"></i> <span data-i18n="actSummarizePdf">لخص واستخرج PDF</span></button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('explain')"><i class="ti ti-bulb"></i> <span data-i18n="actExplain">اشرح</span></button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('keypoints')"><i class="ti ti-pin"></i> <span data-i18n="actKeypoints">المصطلحات</span></button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('traps')"><i class="ti ti-alert-triangle"></i> <span data-i18n="actTraps">تريكات</span></button>
+          <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('flashcards')"><i class="ti ti-cards"></i> <span data-i18n="actFlashcards">مراجعة</span></button>
         </div>
-        <div class="online-chat-box" id="onlineAiChatBox">
-          <div class="online-chat-msg assistant">أهلاً بك! ارفع المحاضرة بالأعلى، ثم اسألني عن أي شيء فيها.</div>
-        </div>
+        <div class="online-chat-box" id="onlineAiChatBox"></div>
         <div class="online-chat-input-row">
-          <input type="text" id="onlineAiChatInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
-          <button type="button" class="btn-nav primary" id="sendOnlineChatBtn" onclick="sendOnlineChatMessage()">إرسال <i class="ti ti-send"></i></button>
+          <input type="text" id="onlineAiChatInput" data-i18n-placeholder="chatInputPh" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
+          <button type="button" class="btn-nav primary" id="sendOnlineChatBtn" onclick="sendOnlineChatMessage()"><span data-i18n="send">إرسال</span> <i class="ti ti-send"></i></button>
         </div>
       </div>
     </div>
@@ -434,14 +613,14 @@
       </div>
       <div id="questionCardBody">
         <span class="q-type-pill" id="qTypeBadge">MCQ</span>
-        <div class="question-text" id="questionPromptText"></div>
-        <div id="answerInteractionArea"></div>
+        <div class="question-text md-body" id="questionPromptText"></div>
+        <div id="answerInteractionArea" class="options-list"></div>
         <div class="feedback-box" id="instantFeedbackBox"></div>
       </div>
       <div class="quiz-nav-footer">
-        <button class="btn-nav" id="prevQBtn" onclick="prevQuestion()"><i class="ti ti-chevron-right"></i> السابق</button>
-        <div style="display:flex; gap:10px;">
-          <button class="btn-nav primary" id="checkFillBtn" onclick="submitFillAnswer()" style="display:none;">تأكيد الإجابة</button>
+        <button class="btn-nav" id="prevQBtn" onclick="prevQuestion()"><i class="ti ti-chevron-right"></i> <span data-i18n="prev">السابق</span></button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-nav primary" id="checkFillBtn" onclick="submitFillAnswer()" style="display:none;" data-i18n="confirmAns">تأكيد الإجابة</button>
           <button class="btn-nav primary" id="nextQBtn" onclick="nextQuestion()">التالي <i class="ti ti-chevron-left"></i></button>
         </div>
       </div>
@@ -456,41 +635,79 @@
         <h2 id="resultHeadline" style="color:var(--brown-main); margin-bottom:8px;"></h2>
         <p id="resultSubline" style="color:var(--text-muted); margin-bottom:20px;"></p>
         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn-nav primary" onclick="retrySameQuiz()"><i class="ti ti-refresh"></i> إعادة الاختبار</button>
-          <button class="btn-nav" onclick="retryWrongOnly()" id="retryWrongBtn" style="display:none;"><i class="ti ti-target"></i> الأخطاء فقط</button>
-          <button class="btn-nav" onclick="selectAiMode('online')"><i class="ti ti-plus"></i> اختبار جديد</button>
+          <button class="btn-nav primary" onclick="retrySameQuiz()"><i class="ti ti-refresh"></i> <span data-i18n="retryQuiz">إعادة الاختبار</span></button>
+          <button class="btn-nav" onclick="retryWrongOnly()" id="retryWrongBtn" style="display:none;"><i class="ti ti-target"></i> <span data-i18n="retryWrong">الأخطاء فقط</span></button>
+          <button class="btn-nav" onclick="selectAiMode('online')"><i class="ti ti-plus"></i> <span data-i18n="newQuiz">اختبار جديد</span></button>
         </div>
       </div>
-      <div class="section-heading" style="margin-top:16px;" data-i18n="reviewTitle"><i class="ti ti-clipboard-list"></i> مراجعة الإجابات</div>
+      <div class="section-heading" style="margin-top:16px;"><i class="ti ti-clipboard-list"></i> <span data-i18n="reviewTitle">مراجعة الإجابات</span></div>
       <div id="detailedReviewList"></div>
     </div>
 
+    <!-- History Modal (Chats + Quizzes) -->
     <div id="historyModal" class="guide-modal-backdrop" onclick="if(event.target===this) closeChatHistoryModal()">
       <div class="guide-modal-card" role="dialog" aria-modal="true">
         <div class="guide-modal-header">
-          <strong style="font-size:1.2rem; color:var(--brown-main);"><i class="ti ti-history"></i> سجل المحادثات</strong>
-          <div style="display:flex; gap:10px;">
-            <button type="button" class="pomo-btn" id="modalPurgeHistoryBtn" onclick="purgeAllChatHistoryFromDevice()"><i class="ti ti-trash"></i> حذف</button>
+          <strong style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-history"></i> <span data-i18n="historyTitle">السجل</span></strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-danger-soft" id="modalPurgeHistoryBtn" onclick="handleHistoryDeleteAll()"><i class="ti ti-trash"></i> <span data-i18n="deleteAll">حذف الكل</span></button>
             <button type="button" class="pomo-btn" onclick="closeChatHistoryModal()"><i class="ti ti-x"></i></button>
           </div>
+        </div>
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab active" id="tabChatsBtn" onclick="switchHistoryTab('chats')"><i class="ti ti-messages"></i> <span data-i18n="tabChats">المحادثات</span></button>
+          <button type="button" class="modal-tab" id="tabQuizzesBtn" onclick="switchHistoryTab('quizzes')"><i class="ti ti-trophy"></i> <span data-i18n="tabQuizzes">الاختبارات</span></button>
         </div>
         <div id="historyList" style="display:flex; flex-direction:column; gap:12px;"></div>
       </div>
     </div>
 
+    <!-- PDF Export Preview Modal -->
+    <div id="pdfExportModal" class="guide-modal-backdrop" onclick="if(event.target===this) closePdfExportModal()">
+      <div class="guide-modal-card" role="dialog" aria-modal="true" style="max-width:860px;">
+        <div class="guide-modal-header">
+          <strong style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-file-type-pdf"></i> <span data-i18n="pdfModalTitle">استخراج الملخص كـ PDF</span></strong>
+          <button type="button" class="pomo-btn" onclick="closePdfExportModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:12px; margin-bottom:10px;">
+          <div class="field-group">
+            <label data-i18n="pdfDocTitleLabel">عنوان الملف</label>
+            <input type="text" id="pdfExportTitleInput" oninput="refreshPdfPreview()" placeholder="ملخص المحاضرة" />
+          </div>
+          <div class="field-group">
+            <label data-i18n="pdfSourceLabel">المحتوى المراد تصديره</label>
+            <select id="pdfExportSourceSelect" onchange="refreshPdfPreview()">
+              <option value="summary" data-i18n="pdfSrcSummary">ملخص المحاضرة</option>
+              <option value="full_chat" data-i18n="pdfSrcChat">المحادثة كاملة</option>
+            </select>
+          </div>
+        </div>
+        <div id="pdfPreviewBox" class="pdf-preview-frame"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <span style="font-size:0.82rem; color:var(--text-muted);" data-i18n="pdfPrintTip">في نافذة الطباعة اختر "Save as PDF" لحفظ الملف بجودة عالية.</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pomo-btn" onclick="copyPdfMarkdown()"><i class="ti ti-copy"></i> <span data-i18n="copy">نسخ النص</span></button>
+            <button type="button" class="pomo-btn" onclick="closePdfExportModal()" data-i18n="close">إغلاق</button>
+            <button type="button" class="btn-nav primary" onclick="executePrintPdf()"><i class="ti ti-printer"></i> <span data-i18n="saveAsPdf">حفظ / طباعة PDF</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guide Modal -->
     <div id="guideModalBackdrop" class="guide-modal-backdrop" onclick="if(event.target===this) closeGuideModal()">
       <div class="guide-modal-card" role="dialog" aria-modal="true">
         <div class="guide-modal-header">
-          <strong id="guideModalTitle" style="font-size:1.2rem; color:var(--brown-main);" data-i18n="guideTitle"><i class="ti ti-book"></i> دليل الأزرار</strong>
+          <strong id="guideModalTitle" style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-book"></i> <span data-i18n="guideTitle">دليل الاستخدام</span></strong>
           <button type="button" class="pomo-btn" onclick="closeGuideModal()"><i class="ti ti-x"></i></button>
         </div>
         <div class="guide-section-box">
-          <h4><i class="ti ti-info-circle"></i> كيف تستخدم QuizMe؟</h4>
-          <ul style="list-style: none; padding: 0;">
-            <li>1. ارفع ملف المحاضرة أو الصق النص مباشرة.</li>
-            <li>2. اختر نوع الأسئلة والعدد المطلوب.</li>
-            <li>3. اضغط "توليد الاختبار" ليبدأ الذكاء الاصطناعي عمله.</li>
-            <li>4. يمكنك أيضاً استخدام الشات الجانبي لمناقشة أي نقطة في المحاضرة.</li>
+          <h4><i class="ti ti-info-circle"></i> <span data-i18n="guideHowTitle">كيف تستخدم QuizMe؟</span></h4>
+          <ul>
+            <li data-i18n="guideStep1">1. ارفع ملف المحاضرة (PDF أو صور أو TXT) أو الصق النص مباشرة.</li>
+            <li data-i18n="guideStep2">2. اختر نوع الأسئلة وعددها ومستوى الصعوبة ثم اضغط "توليد الاختبار".</li>
+            <li data-i18n="guideStep3">3. استخدم الشات لمناقشة المحاضرة أو اضغط "لخص واستخرج PDF" للحصول على ملخص منسق جاهز للطباعة والحفظ كـ PDF.</li>
+            <li data-i18n="guideStep4">4. من زر "السجل" يمكنك فتح أو حذف أي محادثة أو اختبار سابق، أو تصدير محادثة كاملة كـ PDF.</li>
           </ul>
         </div>
       </div>
@@ -502,30 +719,113 @@
     </div>
   </div>
 
-  <div id="printableSummaryArea" style="display:none;"></div>
+  <!-- Dedicated printable document area (hidden on screen, shown only during Print/PDF) -->
+  <div id="printableSummaryArea" aria-hidden="true"></div>
 
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function safeJsonParse(raw, fallback) {
+      try {
+        var parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
 
-    function renderContent(el, text) {
-      el.innerHTML = marked.parse(text);
-      if (window.renderMathInElement) {
-        renderMathInElement(el, {
-          delimiters: [
-            {left: '$$', right: '$$', display: true},
-            {left: '$', right: '$', display: false},
-            {left: '\\(', right: '\\)', display: false},
-            {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError: false
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || 'QuizMe-Summary').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'QuizMe-Summary';
+    }
+
+    function renderContent(el, rawText) {
+      if (!el) return;
+      var text = String(rawText == null ? '' : rawText);
+      var mathBlocks = [];
+      // Protect LaTeX formulas from Markdown underscore/asterisk mangling
+      text = text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$([^\s$\n](?:\\.|[^$\\\n])*?[^\s$\n]|[^\s$\n])\$/g, function (match) {
+        var token = '@@MATH_BLOCK_' + mathBlocks.length + '@@';
+        mathBlocks.push(match);
+        return token;
+      });
+
+      var html = window.marked
+        ? marked.parse(text, { gfm: true, breaks: true })
+        : escapeHtml(text).replace(/\n/g, '<br>');
+
+      mathBlocks.forEach(function (expr, idx) {
+        html = html.replace('@@MATH_BLOCK_' + idx + '@@', function () {
+          return escapeHtml(expr);
         });
+      });
+
+      el.innerHTML = html;
+
+      if (window.renderMathInElement) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
       }
+    }
+
+    var toastTimer = null;
+    function showToast(msg, type) {
+      var toast = document.getElementById('celebrationToast');
+      var textEl = document.getElementById('celebrationToastText');
+      var iconEl = document.getElementById('celebrationToastIcon');
+      if (!toast || !textEl) return;
+      toast.classList.remove('toast-error', 'toast-success');
+      if (type === 'error') {
+        toast.classList.add('toast-error');
+        if (iconEl) iconEl.className = 'ti ti-alert-circle';
+      } else if (type === 'success') {
+        toast.classList.add('toast-success');
+        if (iconEl) iconEl.className = 'ti ti-circle-check';
+      } else {
+        if (iconEl) iconEl.className = 'ti ti-info-circle';
+      }
+      textEl.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2800);
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
     }
 
     function hideSplash() {
@@ -533,82 +833,150 @@
       if (splash) splash.classList.add('hide');
     }
     setTimeout(hideSplash, 900);
-    window.addEventListener('load', function () { setTimeout(hideSplash, 500); });
+    window.addEventListener('load', function () { setTimeout(hideSplash, 450); });
 
     var I18N = {
       ar: {
         appName: 'QuizMe',
         appSub: 'ذكاء اصطناعي أونلاين مباشرة لتوليد الاختبارات ومناقشة المحاضرات',
-        onlineAI: '🌐 Online AI',
+        splashSub: 'ذكاء اصطناعي أونلاين مباشرة',
+        onlineAI: 'Online AI',
         guide: 'الدليل',
         installApp: 'تثبيت التطبيق',
-        statsTitle: '🏆 ملخص مستواك',
-        quizzesCompleted: '0 اختبارات مكتملة',
-        resetLevel: '🗑️ حذف المستوى',
-        resetLevelConfirm: 'هل أنت متأكد من حذف المستوى؟',
+        statsTitle: 'ملخص مستواك',
+        resetLevel: 'حذف المستوى',
+        resetLevelConfirm: 'هل أنت متأكد من حذف المستوى وجميع الاختبارات المحفوظة؟',
         levelResetDone: 'تم حذف المستوى بنجاح',
-        edit: '⚙️ تعديل',
+        edit: 'تعديل',
         start: 'ابدأ',
         stop: 'إيقاف',
         reset: 'إعادة',
         save: 'حفظ',
         studyMin: 'مذاكرة (د)',
         breakMin: 'راحة (د)',
-        backup: '💾 نسخة احتياطية',
-        restore: '📂 استعادة نسخة',
-        saveImage: '🖼️ حفظ كصورة',
-        genTitle: '📄 إعداد الاختبار',
+        backup: 'نسخة احتياطية',
+        restore: 'استعادة نسخة',
+        saveImage: 'حفظ كصورة',
+        history: 'السجل',
+        genTitle: 'إعداد الاختبار',
         uploadTitle: 'ارفع ملف المحاضرة (PDF أو صور)',
         uploadSub: 'أو الصق نص المحاضرة مباشرة بالأسفل',
         quizTitle: 'عنوان الاختبار',
+        quizTitlePh: 'مثال: فارماكولوجي - المحاضرة الأولى',
         lectureText: 'نص المحاضرة',
-        trySample: '✨ تجربة نص جاهز',
+        lectureTextPh: 'الصق هنا نص المحاضرة...',
+        trySample: 'تجربة نص جاهز',
+        clearText: 'مسح النص',
+        clearTextConfirm: 'هل تريد مسح نص المحاضرة الحالي؟',
+        textCleared: 'تم مسح النص',
         qType: 'نوع الأسئلة',
         qTypeMixed: 'شامل (الكل)',
         qTypeMcq: 'اختيار من متعدد',
         qTypeTf: 'صح أم خطأ',
         qTypeFill: 'أكمل الفراغ',
-        qCount: 'العدد',
+        qCount: 'عدد الأسئلة',
         difficulty: 'الصعوبة',
+        diffEasy: 'سهل (مفاهيم)',
+        diffCollege: 'متوسط (كلية)',
+        diffTraps: 'صعب (حالات إكلينيكية)',
         examTimer: 'المؤقت',
-        generateBtn: '🚀 توليد الاختبار والبدء',
+        noTimer: 'بدون مؤقت',
+        generateBtn: 'توليد الاختبار والبدء',
+        chatTitle: 'شات AI مع المحاضرة',
+        exportSummaryPdf: 'ملخص PDF',
+        newChat: 'شات جديد',
+        clearChat: 'مسح',
+        clearChatConfirm: 'هل تريد مسح رسائل المحادثة الحالية؟',
+        chatCleared: 'تم مسح المحادثة الحالية',
+        actSummarize: 'لخص',
+        actSummarizePdf: 'لخص واستخرج PDF',
+        actExplain: 'اشرح',
+        actKeypoints: 'المصطلحات',
+        actTraps: 'تريكات',
+        actFlashcards: 'مراجعة',
+        chatInputPh: 'اكتب سؤالك هنا...',
+        send: 'إرسال',
+        welcomeMsg: 'أهلاً بك! ارفع المحاضرة بالأعلى، ثم اسألني عن أي شيء فيها أو اضغط "لخص واستخرج PDF".',
         exitQuiz: 'خروج',
         prev: 'السابق',
         next: 'التالي',
-        finishQuiz: 'إنهاء 🏆',
+        confirmAns: 'تأكيد الإجابة',
+        finishQuiz: 'إنهاء',
+        retryQuiz: 'إعادة الاختبار',
+        retryWrong: 'الأخطاء فقط',
+        newQuiz: 'اختبار جديد',
+        reviewTitle: 'مراجعة الإجابات',
+        historyTitle: 'السجل',
+        deleteAll: 'حذف الكل',
+        tabChats: 'المحادثات',
+        tabQuizzes: 'الاختبارات',
+        pdfModalTitle: 'استخراج الملخص كـ PDF',
+        pdfDocTitleLabel: 'عنوان الملف',
+        pdfSourceLabel: 'المحتوى المراد تصديره',
+        pdfSrcSummary: 'ملخص المحاضرة',
+        pdfSrcChat: 'المحادثة كاملة',
+        pdfSrcSingle: 'هذه الرسالة فقط',
+        pdfPrintTip: 'في نافذة الطباعة اختر "Save as PDF" لحفظ الملف بجودة عالية.',
+        copy: 'نسخ النص',
+        close: 'إغلاق',
+        saveAsPdf: 'حفظ / طباعة PDF',
+        guideTitle: 'دليل الاستخدام',
+        guideHowTitle: 'كيف تستخدم QuizMe؟',
+        guideStep1: '1. ارفع ملف المحاضرة (PDF أو صور أو TXT) أو الصق النص مباشرة.',
+        guideStep2: '2. اختر نوع الأسئلة وعددها ومستوى الصعوبة ثم اضغط "توليد الاختبار".',
+        guideStep3: '3. استخدم الشات لمناقشة المحاضرة أو اضغط "لخص واستخرج PDF" للحصول على ملخص منسق جاهز للطباعة والحفظ كـ PDF.',
+        guideStep4: '4. من زر "السجل" يمكنك فتح أو حذف أي محادثة أو اختبار سابق، أو تصدير محادثة كاملة كـ PDF.',
+        footer: 'QuizMe — Smart Pharmacy Tutor',
         qCounter: 'سؤال {n} من {t}',
         liveScore: 'النقاط: {s}',
-        splashSub: 'ذكاء اصطناعي أونلاين مباشرة',
         focusTab: 'تركيز {n}د',
-        breakTab: 'راحة {n}د'
+        breakTab: 'راحة {n}د',
+        quizzesDone: '{n} اختبارات مكتملة',
+        purgeChatsConfirm: 'هل أنت متأكد من حذف جميع المحادثات المحفوظة نهائياً من الجهاز؟',
+        allChatsDeleted: 'تم حذف جميع المحادثات بنجاح',
+        deleteSessionConfirm: 'هل تريد حذف هذه المحادثة؟',
+        deleteQuizConfirm: 'هل تريد حذف هذا الاختبار من السجل؟',
+        deletedOk: 'تم الحذف بنجاح',
+        copiedOk: 'تم نسخ النص بنجاح',
+        noLectureForSummary: 'ارفع أو الصق نص المحاضرة أولاً لتلخيصها واستخراجها كـ PDF.',
+        noContentToExport: 'لا يوجد محتوى للتصدير حالياً.',
+        noChatsYet: 'لا توجد محادثات محفوظة بعد.',
+        noQuizzesYet: 'لا توجد اختبارات محفوظة بعد.',
+        generatingSummaryPdf: 'جاري تلخيص المحاضرة وتجهيز ملف PDF...'
       },
       en: {
         appName: 'QuizMe',
         appSub: 'Online AI for quiz generation and lecture discussions',
-        onlineAI: '🌐 Online AI',
+        splashSub: 'Online AI directly in browser',
+        onlineAI: 'Online AI',
         guide: 'Guide',
         installApp: 'Install App',
-        statsTitle: '🏆 Your Stats',
-        quizzesCompleted: '0 quizzes completed',
-        resetLevel: '🗑️ Reset Level',
-        resetLevelConfirm: 'Are you sure you want to reset?',
+        statsTitle: 'Your Stats',
+        resetLevel: 'Reset Level',
+        resetLevelConfirm: 'Are you sure you want to delete your level and all saved quizzes?',
         levelResetDone: 'Level reset successfully',
-        edit: '⚙️ Edit',
+        edit: 'Edit',
         start: 'Start',
-        stop: 'Stop',
+        stop: 'Pause',
         reset: 'Reset',
         save: 'Save',
         studyMin: 'Study (min)',
         breakMin: 'Break (min)',
-        backup: '💾 Backup',
-        restore: '📂 Restore',
-        saveImage: '🖼️ Save Image',
-        genTitle: '📄 Setup Quiz',
+        backup: 'Backup',
+        restore: 'Restore',
+        saveImage: 'Save Image',
+        history: 'History',
+        genTitle: 'Setup Quiz',
         uploadTitle: 'Upload Lecture (PDF or Images)',
         uploadSub: 'Or paste lecture text below',
         quizTitle: 'Quiz Title',
+        quizTitlePh: 'e.g., Pharmacology - Lecture 1',
         lectureText: 'Lecture Text',
-        trySample: '✨ Try Sample',
+        lectureTextPh: 'Paste lecture text here...',
+        trySample: 'Try Sample',
+        clearText: 'Clear Text',
+        clearTextConfirm: 'Clear the current lecture text?',
+        textCleared: 'Text cleared',
         qType: 'Question Type',
         qTypeMixed: 'Mixed (All)',
         qTypeMcq: 'MCQ',
@@ -616,17 +984,181 @@
         qTypeFill: 'Fill Blank',
         qCount: 'Count',
         difficulty: 'Difficulty',
+        diffEasy: 'Easy (Concepts)',
+        diffCollege: 'Medium (College)',
+        diffTraps: 'Hard (Clinical Cases)',
         examTimer: 'Timer',
-        generateBtn: '🚀 Generate Quiz',
+        noTimer: 'No Timer',
+        generateBtn: 'Generate Quiz & Start',
+        chatTitle: 'AI Lecture Chat',
+        exportSummaryPdf: 'Summary PDF',
+        newChat: 'New Chat',
+        clearChat: 'Clear',
+        clearChatConfirm: 'Clear the current chat messages?',
+        chatCleared: 'Chat cleared',
+        actSummarize: 'Summarize',
+        actSummarizePdf: 'Summarize & PDF',
+        actExplain: 'Explain',
+        actKeypoints: 'Key Terms',
+        actTraps: 'Exam Traps',
+        actFlashcards: 'Flashcards',
+        chatInputPh: 'Type your question here...',
+        send: 'Send',
+        welcomeMsg: 'Welcome! Upload a lecture above, then ask anything or click "Summarize & PDF".',
         exitQuiz: 'Exit',
         prev: 'Previous',
         next: 'Next',
-        finishQuiz: 'Finish 🏆',
+        confirmAns: 'Check Answer',
+        finishQuiz: 'Finish',
+        retryQuiz: 'Retry Quiz',
+        retryWrong: 'Wrong Only',
+        newQuiz: 'New Quiz',
+        reviewTitle: 'Review Answers',
+        historyTitle: 'History',
+        deleteAll: 'Delete All',
+        tabChats: 'Chats',
+        tabQuizzes: 'Quizzes',
+        pdfModalTitle: 'Export Summary as PDF',
+        pdfDocTitleLabel: 'Document Title',
+        pdfSourceLabel: 'Content to Export',
+        pdfSrcSummary: 'Lecture Summary',
+        pdfSrcChat: 'Full Chat',
+        pdfSrcSingle: 'This Message Only',
+        pdfPrintTip: 'In the print dialog, choose "Save as PDF" for crisp vector output.',
+        copy: 'Copy',
+        close: 'Close',
+        saveAsPdf: 'Save / Print PDF',
+        guideTitle: 'User Guide',
+        guideHowTitle: 'How to use QuizMe?',
+        guideStep1: '1. Upload a lecture file (PDF, images, or TXT) or paste the text directly.',
+        guideStep2: '2. Choose question type, count, and difficulty, then click "Generate Quiz".',
+        guideStep3: '3. Use chat to discuss the lecture, or click "Summarize & PDF" to export a clean printable PDF.',
+        guideStep4: '4. Open "History" to load, export, or delete any saved chat or quiz.',
+        footer: 'QuizMe — Smart Pharmacy Tutor',
         qCounter: 'Q {n} of {t}',
         liveScore: 'Score: {s}',
-        splashSub: 'Online AI directly in browser',
         focusTab: 'Focus {n}m',
-        breakTab: 'Break {n}m'
+        breakTab: 'Break {n}m',
+        quizzesDone: '{n} quizzes completed',
+        purgeChatsConfirm: 'Permanently delete all saved chats from this device?',
+        allChatsDeleted: 'All chats deleted',
+        deleteSessionConfirm: 'Delete this chat session?',
+        deleteQuizConfirm: 'Delete this quiz from history?',
+        deletedOk: 'Deleted successfully',
+        copiedOk: 'Copied to clipboard',
+        noLectureForSummary: 'Upload or paste lecture text first to summarize as PDF.',
+        noContentToExport: 'No content available to export.',
+        noChatsYet: 'No saved chats yet.',
+        noQuizzesYet: 'No saved quizzes yet.',
+        generatingSummaryPdf: 'Summarizing lecture & preparing PDF...'
+      },
+      fr: {
+        appName: 'QuizMe',
+        appSub: 'IA en ligne pour générer des quiz et résumer vos cours',
+        splashSub: 'IA en ligne directement dans le navigateur',
+        onlineAI: 'Online AI',
+        guide: 'Guide',
+        installApp: 'Installer',
+        statsTitle: 'Vos stats',
+        resetLevel: 'Réinitialiser',
+        resetLevelConfirm: 'Voulez-vous vraiment supprimer votre niveau et tous vos quiz ?',
+        levelResetDone: 'Niveau réinitialisé avec succès',
+        edit: 'Modifier',
+        start: 'Démarrer',
+        stop: 'Pause',
+        reset: 'Reset',
+        save: 'Enregistrer',
+        studyMin: 'Étude (min)',
+        breakMin: 'Pause (min)',
+        backup: 'Sauvegarde',
+        restore: 'Restaurer',
+        saveImage: 'Image',
+        history: 'Historique',
+        genTitle: 'Configurer le quiz',
+        uploadTitle: 'Importer le cours (PDF ou images)',
+        uploadSub: 'Ou collez le texte du cours ci-dessous',
+        quizTitle: 'Titre du quiz',
+        quizTitlePh: 'ex. : Pharmacologie - Cours 1',
+        lectureText: 'Texte du cours',
+        lectureTextPh: 'Collez le texte du cours ici...',
+        trySample: 'Essayer un exemple',
+        clearText: 'Effacer',
+        clearTextConfirm: 'Effacer le texte du cours ?',
+        textCleared: 'Texte effacé',
+        qType: 'Type de questions',
+        qTypeMixed: 'Mixte (Tous)',
+        qTypeMcq: 'QCM',
+        qTypeTf: 'Vrai / Faux',
+        qTypeFill: 'Texte à trous',
+        qCount: 'Nombre',
+        difficulty: 'Difficulté',
+        diffEasy: 'Facile (Concepts)',
+        diffCollege: 'Moyen (Université)',
+        diffTraps: 'Difficile (Cas cliniques)',
+        examTimer: 'Minuteur',
+        noTimer: 'Sans minuteur',
+        generateBtn: 'Générer le quiz',
+        chatTitle: 'Chat IA du cours',
+        exportSummaryPdf: 'Résumé PDF',
+        newChat: 'Nouveau chat',
+        clearChat: 'Effacer',
+        clearChatConfirm: 'Effacer la conversation actuelle ?',
+        chatCleared: 'Conversation effacée',
+        actSummarize: 'Résumer',
+        actSummarizePdf: 'Résumer & PDF',
+        actExplain: 'Expliquer',
+        actKeypoints: 'Termes clés',
+        actTraps: 'Pièges',
+        actFlashcards: 'Révision',
+        chatInputPh: 'Posez votre question...',
+        send: 'Envoyer',
+        welcomeMsg: 'Bienvenue ! Importez un cours ci-dessus puis cliquez sur "Résumer & PDF".',
+        exitQuiz: 'Quitter',
+        prev: 'Précédent',
+        next: 'Suivant',
+        confirmAns: 'Valider',
+        finishQuiz: 'Terminer',
+        retryQuiz: 'Recommencer',
+        retryWrong: 'Erreurs seules',
+        newQuiz: 'Nouveau quiz',
+        reviewTitle: 'Revoir les réponses',
+        historyTitle: 'Historique',
+        deleteAll: 'Tout supprimer',
+        tabChats: 'Discussions',
+        tabQuizzes: 'Quiz',
+        pdfModalTitle: 'Exporter le résumé en PDF',
+        pdfDocTitleLabel: 'Titre du document',
+        pdfSourceLabel: 'Contenu à exporter',
+        pdfSrcSummary: 'Résumé du cours',
+        pdfSrcChat: 'Discussion complète',
+        pdfSrcSingle: 'Ce message uniquement',
+        pdfPrintTip: 'Dans la fenêtre d’impression, choisissez "Enregistrer au format PDF".',
+        copy: 'Copier',
+        close: 'Fermer',
+        saveAsPdf: 'Enregistrer / Imprimer PDF',
+        guideTitle: 'Guide',
+        guideHowTitle: 'Comment utiliser QuizMe ?',
+        guideStep1: '1. Importez un cours (PDF, images ou TXT) ou collez le texte.',
+        guideStep2: '2. Choisissez le type, le nombre et la difficulté puis générez le quiz.',
+        guideStep3: '3. Discutez avec l’IA ou cliquez sur "Résumer & PDF".',
+        guideStep4: '4. Gérez ou supprimez vos historiques depuis "Historique".',
+        footer: 'QuizMe — Smart Pharmacy Tutor',
+        qCounter: 'Q {n} sur {t}',
+        liveScore: 'Score : {s}',
+        focusTab: 'Focus {n}m',
+        breakTab: 'Pause {n}m',
+        quizzesDone: '{n} quiz terminés',
+        purgeChatsConfirm: 'Supprimer définitivement toutes les discussions enregistrées ?',
+        allChatsDeleted: 'Toutes les discussions ont été supprimées',
+        deleteSessionConfirm: 'Supprimer cette discussion ?',
+        deleteQuizConfirm: 'Supprimer ce quiz ?',
+        deletedOk: 'Supprimé avec succès',
+        copiedOk: 'Texte copié',
+        noLectureForSummary: 'Importez ou collez d’abord un cours pour générer le PDF.',
+        noContentToExport: 'Aucun contenu à exporter.',
+        noChatsYet: 'Aucune discussion enregistrée.',
+        noQuizzesYet: 'Aucun quiz enregistré.',
+        generatingSummaryPdf: 'Résumé du cours et préparation du PDF...'
       }
     };
 
@@ -647,27 +1179,42 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
-        var key = el.getAttribute('data-i18n');
-        var txt = t(key);
-        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = txt;
-        else if (el.tagName === 'OPTION') el.textContent = txt;
-        else el.textContent = txt;
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
       });
       document.getElementById('langSelect').value = lang;
+      document.getElementById('aiDifficultySelect').value = prefs.aiDifficulty || 'college';
+      if (typeof renderChatBox === 'function') renderChatBox();
     }
 
     var STORAGE_KEY = 'quizme_data_v1';
     var PREFS_KEY = 'quizme_prefs_v1';
-    var prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"lang":"ar","dark":false,"focusMin":25,"breakMin":5,"aiDifficulty":"college","aiMode":"online"}');
-    var appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"history":[]}');
+    var CHAT_HISTORY_KEY = 'quizme_chat_history_v1';
+    var CURRENT_CHAT_KEY = 'quizme_current_chat_v1';
+
+    var prefs = safeJsonParse(localStorage.getItem(PREFS_KEY), { lang: 'ar', dark: false, focusMin: 25, breakMin: 5, aiDifficulty: 'college', aiMode: 'online' });
+    var appData = safeJsonParse(localStorage.getItem(STORAGE_KEY), { history: [] });
+    if (!Array.isArray(appData.history)) appData.history = [];
+
+    var chatSessions = safeJsonParse(localStorage.getItem(CHAT_HISTORY_KEY), []);
+    if (!Array.isArray(chatSessions)) chatSessions = [];
+
+    var currentChat = safeJsonParse(localStorage.getItem(CURRENT_CHAT_KEY), { id: null, title: '', messages: [], lastSummary: '' });
+    if (!Array.isArray(currentChat.messages)) currentChat.messages = [];
 
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
     function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+    function saveChatSessions() { localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatSessions)); }
+    function saveCurrentChat() { localStorage.setItem(CURRENT_CHAT_KEY, JSON.stringify(currentChat)); }
 
     function applyPreferences() {
       document.body.classList.toggle('dark-mode', !!prefs.dark);
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', prefs.dark ? '#1a1a1a' : '#5c3a21');
+      if (meta) meta.setAttribute('content', prefs.dark ? '#17100b' : '#5c3a21');
+      document.getElementById('customFocusInput').value = prefs.focusMin || 25;
+      document.getElementById('customBreakInput').value = prefs.breakMin || 5;
       applyI18n();
       updatePomoUI();
       updateDashboardStats();
@@ -675,30 +1222,177 @@
 
     function toggleDarkMode() { prefs.dark = !prefs.dark; savePrefs(); applyPreferences(); }
     function changeLanguage(l) { prefs.lang = l; savePrefs(); applyPreferences(); }
+    function saveGeminiDiffPref(val) { prefs.aiDifficulty = val; savePrefs(); }
 
+    /* PWA Install Prompt */
+    var deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+    async function triggerInstallPWA() {
+      if (!deferredInstallPrompt) {
+        showToast('يمكنك التثبيت من قائمة المتصفح (Add to Home Screen)', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      var btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'none';
+    }
+
+    /* Level Reset (FIXED) */
+    function resetLevelProgress() {
+      if (!confirm(t('resetLevelConfirm'))) return;
+      appData.history = [];
+      saveData();
+      updateDashboardStats();
+      if (document.getElementById('historyModal').classList.contains('open') && activeHistoryTab === 'quizzes') {
+        renderHistoryModalContent();
+      }
+      showToast(t('levelResetDone'), 'success');
+    }
+
+    /* Backup & Restore (FIXED) */
+    function exportBackupJSON() {
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'QuizMe',
+        prefs: prefs,
+        appData: appData,
+        chatSessions: chatSessions,
+        currentChat: currentChat
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'quizme-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم حفظ النسخة الاحتياطية', 'success');
+    }
+
+    function importBackupJSON(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var parsed = safeJsonParse(e.target.result, null);
+        if (!parsed || (!parsed.appData && !parsed.prefs && !parsed.chatSessions)) {
+          showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+          return;
+        }
+        if (parsed.prefs) { prefs = Object.assign(prefs, parsed.prefs); savePrefs(); }
+        if (parsed.appData && Array.isArray(parsed.appData.history)) { appData = parsed.appData; saveData(); }
+        if (Array.isArray(parsed.chatSessions)) { chatSessions = parsed.chatSessions; saveChatSessions(); }
+        if (parsed.currentChat && Array.isArray(parsed.currentChat.messages)) { currentChat = parsed.currentChat; saveCurrentChat(); }
+        applyPreferences();
+        showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* Export Quiz Result as PNG (FIXED) */
+    function exportQuizResultPNG() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 500;
+      var ctx = canvas.getContext('2d');
+      var pct = currentQuiz.questions.length ? Math.round(currentQuiz.score / currentQuiz.questions.length * 100) : 0;
+
+      ctx.fillStyle = '#faf6ef';
+      ctx.fillRect(0, 0, 900, 500);
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(0, 0, 900, 110);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillRect(0, 110, 900, 8);
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 42px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('QuizMe Result', 450, 70);
+
+      ctx.fillStyle = '#362214';
+      ctx.font = 'bold 28px Cairo, sans-serif';
+      ctx.fillText(currentQuiz.title || 'Quiz', 450, 175);
+
+      ctx.beginPath();
+      ctx.arc(450, 290, 82, 0, Math.PI * 2);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fill();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#0284c7';
+      ctx.stroke();
+
+      ctx.fillStyle = '#5c3a21';
+      ctx.font = 'bold 48px Cairo, sans-serif';
+      ctx.fillText(pct + '%', 450, 298);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 22px Cairo, sans-serif';
+      ctx.fillText(currentQuiz.score + ' / ' + currentQuiz.questions.length, 450, 332);
+
+      ctx.fillStyle = '#6c757d';
+      ctx.font = '20px Cairo, sans-serif';
+      ctx.fillText(new Date().toLocaleDateString() + '  •  Created by Abu Bakr ElShaar', 450, 445);
+
+      var a = document.createElement('a');
+      a.download = sanitizeFilename(currentQuiz.title || 'quizme-result') + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('تم حفظ صورة النتيجة', 'success');
+    }
+
+    /* Pomodoro Timer */
     var pomoMode = 'focus', pomoSeconds = (prefs.focusMin || 25) * 60, pomoInterval = null;
     function updatePomoUI() {
       var focusTab = document.getElementById('pomoFocusTab'), breakTab = document.getElementById('pomoBreakTab');
-      focusTab.textContent = t('focusTab', {n: prefs.focusMin});
-      breakTab.textContent = t('breakTab', {n: prefs.breakMin});
+      focusTab.textContent = t('focusTab', { n: prefs.focusMin || 25 });
+      breakTab.textContent = t('breakTab', { n: prefs.breakMin || 5 });
+      focusTab.classList.toggle('active', pomoMode === 'focus');
+      breakTab.classList.toggle('active', pomoMode === 'break');
       var m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0'), s = String(pomoSeconds % 60).padStart(2, '0');
       document.getElementById('pomoDisplay').textContent = m + ':' + s;
-      document.getElementById('pomoStartBtn').innerHTML = pomoInterval ? '<i class="ti ti-player-pause"></i> إيقاف' : '<i class="ti ti-player-play"></i> ابدأ';
+      document.getElementById('pomoStartBtn').innerHTML = pomoInterval
+        ? '<i class="ti ti-player-pause"></i> ' + escapeHtml(t('stop'))
+        : '<i class="ti ti-player-play"></i> ' + escapeHtml(t('start'));
     }
-    function setPomoMode(mode) { pomoMode = mode; pomoSeconds = (mode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60; updatePomoUI(); }
+    function setPomoMode(mode) {
+      if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+      pomoMode = mode;
+      pomoSeconds = (mode === 'focus' ? (prefs.focusMin || 25) : (prefs.breakMin || 5)) * 60;
+      updatePomoUI();
+    }
     function togglePomo() {
       if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
-      else { pomoInterval = setInterval(function() { if (pomoSeconds > 0) { pomoSeconds--; updatePomoUI(); } else { clearInterval(pomoInterval); pomoInterval = null; alert('انتهى الوقت!'); } }, 1000); }
+      else {
+        pomoInterval = setInterval(function () {
+          if (pomoSeconds > 0) { pomoSeconds--; updatePomoUI(); }
+          else {
+            clearInterval(pomoInterval); pomoInterval = null;
+            updatePomoUI();
+            showToast(pomoMode === 'focus' ? 'انتهى وقت التركيز! خذ راحة.' : 'انتهت الراحة! عودة للمذاكرة.', 'success');
+          }
+        }, 1000);
+      }
       updatePomoUI();
     }
     function resetPomo() { setPomoMode(pomoMode); }
     function togglePomoSettings() { document.getElementById('pomoCustomPanel').classList.toggle('open'); }
     function savePomoDurations() {
-      prefs.focusMin = parseInt(document.getElementById('customFocusInput').value) || 25;
-      prefs.breakMin = parseInt(document.getElementById('customBreakInput').value) || 5;
+      prefs.focusMin = Math.max(1, Math.min(180, parseInt(document.getElementById('customFocusInput').value, 10) || 25));
+      prefs.breakMin = Math.max(1, Math.min(60, parseInt(document.getElementById('customBreakInput').value, 10) || 5));
       savePrefs(); togglePomoSettings(); setPomoMode(pomoMode);
+      showToast('تم حفظ مدة المؤقت', 'success');
     }
 
+    /* AI Proxy */
     var WORKER_PROXY_URLS = [
       { url: 'https://quizme-groq-proxy.bakrelshaar.workers.dev', label: 'Groq Proxy' },
       { url: 'https://icy-wood-6e59.bakrelshaar.workers.dev', label: 'OpenRouter' }
@@ -707,147 +1401,317 @@
 
     async function fetchProxyWithFallback(payload, timeoutMs) {
       var lastErr = null;
+      var ms = timeoutMs || 25000;
       for (var i = 0; i < WORKER_PROXY_URLS.length; i++) {
         var entry = WORKER_PROXY_URLS[i];
         var controller = new AbortController();
-        var timer = setTimeout(function () { controller.abort(); }, 20000);
+        var timer = setTimeout(function () { controller.abort(); }, ms);
         try {
-          var res = await fetch(entry.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify(payload) });
+          var res = await fetch(entry.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          });
           clearTimeout(timer);
-          if (res.ok) { lastUsedProviderLabel = entry.label; return res; }
+          if (res.ok) {
+            lastUsedProviderLabel = entry.label;
+            var pill = document.getElementById('onlineChatStatusPill');
+            if (pill) pill.textContent = '🌐 ' + entry.label;
+            return res;
+          }
           lastErr = new Error('HTTP ' + res.status);
         } catch (err) { clearTimeout(timer); lastErr = err; }
       }
       throw lastErr || new Error('Fail');
     }
 
+    function readFileAsDataUrl(file) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function () { resolve(r.result); };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
     async function handleLectureFileUpload(event) {
-      var files = Array.from(event.target.files); if (!files.length) return;
-      var statusEl = document.getElementById('uploadStatusText'), textEl = document.getElementById('lectureTextInput');
-      statusEl.textContent = 'جاري المعالجة...';
+      var files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      var statusEl = document.getElementById('uploadStatusText');
+      var textEl = document.getElementById('lectureTextInput');
+      var titleEl = document.getElementById('quizTitleInput');
+      statusEl.textContent = 'جاري المعالجة... (' + files.length + ' ملف)';
+      var collected = [];
       try {
-        var file = files[0];
-        if (file.type.startsWith('image/')) {
-          var r = new FileReader(); r.onload = async function() {
-            var ocr = await fetchProxyWithFallback({ action: 'ocr', images: [r.result] });
-            var data = await ocr.json(); textEl.value += (data.text || ''); statusEl.textContent = 'تم تحليل الصور!';
-          }; r.readAsDataURL(file);
-        } else if (file.name.endsWith('.pdf')) {
-          var ab = await file.arrayBuffer(); var pdf = await pdfjsLib.getDocument({ data: ab }).promise;
-          var fullText = ''; for (var i = 1; i <= pdf.numPages; i++) { var page = await pdf.getPage(i); var content = await page.getTextContent(); fullText += content.items.map(it => it.str).join(' ') + '\n'; }
-          textEl.value = fullText; statusEl.textContent = 'تم استخراج النص!';
-        } else { var reader = new FileReader(); reader.onload = e => { textEl.value = e.target.result; statusEl.textContent = 'تم التحميل!'; }; reader.readAsText(file); }
-      } catch (err) { statusEl.textContent = 'خطأ في المعالجة.'; }
+        for (var f = 0; f < files.length; f++) {
+          var file = files[f];
+          var nameLower = (file.name || '').toLowerCase();
+          if (file.type && file.type.startsWith('image/')) {
+            var dataUrl = await readFileAsDataUrl(file);
+            var ocr = await fetchProxyWithFallback({ action: 'ocr', images: [dataUrl] }, 35000);
+            var ocrData = await ocr.json();
+            if (ocrData.text) collected.push(ocrData.text);
+          } else if (nameLower.endsWith('.pdf')) {
+            var ab = await file.arrayBuffer();
+            if (!window.pdfjsLib) throw new Error('pdf.js not loaded');
+            var pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+            var pdfText = '';
+            for (var i = 1; i <= pdf.numPages; i++) {
+              var page = await pdf.getPage(i);
+              var content = await page.getTextContent();
+              pdfText += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
+            }
+            if (pdfText.trim()) collected.push(pdfText.trim());
+          } else {
+            var txt = await file.text();
+            if (txt.trim()) collected.push(txt.trim());
+          }
+        }
+        if (collected.length) {
+          textEl.value = (textEl.value.trim() ? textEl.value.trim() + '\n\n' : '') + collected.join('\n\n');
+          if (!titleEl.value.trim() && files[0].name) {
+            titleEl.value = files[0].name.replace(/\.[^.]+$/, '');
+          }
+          statusEl.textContent = 'تم استخراج النص من ' + files.length + ' ملف بنجاح!';
+          showToast('تم تحميل المحاضرة بنجاح', 'success');
+        } else {
+          statusEl.textContent = 'لم يتم العثور على نص داخل الملف.';
+          showToast('لم يتم العثور على نص قابل للقراءة', 'error');
+        }
+      } catch (err) {
+        statusEl.textContent = 'خطأ في المعالجة.';
+        showToast('حدث خطأ أثناء معالجة الملف', 'error');
+      } finally {
+        event.target.value = '';
+      }
     }
 
     function loadSampleLecture() {
       document.getElementById('quizTitleInput').value = 'Clinical Pharmacy — Hypertension';
       document.getElementById('lectureTextInput').value = 'Hypertension (HTN) is a chronic medical condition where the blood pressure in the arteries is persistently elevated. Long-term high blood pressure is a major risk factor for coronary artery disease, stroke, and heart failure. First-line antihypertensive agents include Thiazide-type diuretics, Calcium Channel Blockers (CCBs), ACE inhibitors, and ARBs. For example, Lisinopril is an ACE inhibitor that can cause a dry cough side effect. Chemical notation: $H_2O$ and $C_6H_{12}O_6$.';
+      document.getElementById('uploadStatusText').textContent = 'تم تحميل محاضرة تجريبية.';
+      showToast('تم تحميل النص التجريبي', 'success');
     }
 
-    var currentQuiz = { title: '', questions: [], currentIndex: 0, userAnswers: {}, score: 0, timerSeconds: 0, timerInterval: null };
+    /* Clear Lecture Text Button */
+    function clearLectureInput() {
+      var textEl = document.getElementById('lectureTextInput');
+      var titleEl = document.getElementById('quizTitleInput');
+      var fileEl = document.getElementById('lectureFileInput');
+      var statusEl = document.getElementById('uploadStatusText');
+      if (!textEl.value.trim() && !titleEl.value.trim()) {
+        showToast('الحقول فارغة بالفعل', 'info');
+        return;
+      }
+      if (textEl.value.trim().length > 200 && !confirm(t('clearTextConfirm'))) return;
+      textEl.value = '';
+      titleEl.value = '';
+      if (fileEl) fileEl.value = '';
+      if (statusEl) statusEl.textContent = t('uploadSub');
+      showToast(t('textCleared'), 'success');
+    }
+
+    /* Quiz Engine */
+    var currentQuiz = { title: '', questions: [], originalQuestions: [], currentIndex: 0, userAnswers: {}, score: 0, timerSeconds: 0, timerInterval: null };
 
     function getQuestionPrompt(mode, count, difficulty) {
-      var diffDesc = { easy: "Basics and recall questions", college: "Standard university level, mix of concept and application", traps: "Hard, focusing on clinical cases, drug-drug interactions, and contraindications" };
-      return `You are a professional Pharmacy Professor. Create ${count} high-quality questions of type "${mode}" based ONLY on the provided lecture text.
-      Difficulty level: ${diffDesc[difficulty]}.
-
-      RULES:
-      1. Output MUST be a valid JSON array of objects.
-      2. Each object: { "type": "mcq"|"tf"|"fill", "prompt": "...", "options": ["A", "B", "C", "D"] (only for mcq/tf), "answer": "correct string", "explanation": "Explain WHY this is correct and use Markdown/LaTeX for scientific formulas if needed." }
-      3. For clinical cases (difficulty: traps), provide a scenario then ask a question.
-      4. Language: If the lecture is Arabic, generate questions in Arabic but keep scientific terms in English. If English, keep English.
-      5. Do NOT include anything else but the JSON array.`;
+      var diffDesc = {
+        easy: 'Basics and recall questions',
+        college: 'Standard university level, mix of concept and application',
+        traps: 'Hard, focusing on clinical cases, drug-drug interactions, and contraindications'
+      };
+      return 'You are a professional Pharmacy Professor. Create ' + count + ' high-quality questions of type "' + mode + '" based ONLY on the provided lecture text.\n' +
+        'Difficulty level: ' + (diffDesc[difficulty] || diffDesc.college) + '.\n\n' +
+        'RULES:\n' +
+        '1. Output MUST be a valid JSON array of objects.\n' +
+        '2. Each object: { "type": "mcq"|"tf"|"fill", "prompt": "...", "options": ["A", "B", "C", "D"] (only for mcq/tf), "answer": "correct string", "explanation": "Explain WHY this is correct and use Markdown/LaTeX for scientific formulas if needed." }\n' +
+        '3. For clinical cases (difficulty: traps), provide a scenario then ask a question.\n' +
+        '4. Language: If the lecture is Arabic, generate questions in Arabic but keep scientific terms in English. If English, keep English.\n' +
+        '5. Do NOT include anything else but the JSON array.';
     }
 
     async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
       var prompt = getQuestionPrompt(mode, count, difficulty);
-      var res = await fetchProxyWithFallback({ action: 'chat', messages: [{ role: 'system', content: prompt }, { role: 'user', content: "Lecture Text:\n" + rawText.slice(0, 12000) }] });
+      var res = await fetchProxyWithFallback({
+        action: 'chat',
+        messages: [
+          { role: 'system', content: prompt },
+          { role: 'user', content: 'Lecture Text:\n' + rawText.slice(0, 12000) }
+        ]
+      }, 30000);
       var data = await res.json();
-      var text = data.reply || data.content || "";
+      var text = data.reply || data.content || '';
       var jsonMatch = text.match(/\[[\s\S]*\]/);
       if (jsonMatch) return JSON.parse(jsonMatch[0]);
-      throw new Error("Invalid AI format");
+      throw new Error('Invalid AI format');
+    }
+
+    function launchQuizView() {
+      clearInterval(currentQuiz.timerInterval);
+      currentQuiz.timerInterval = null;
+      document.getElementById('viewGenerator').style.display = 'none';
+      document.getElementById('viewResults').style.display = 'none';
+      document.getElementById('viewQuiz').style.display = 'block';
+      document.getElementById('exportResultPngBtn').style.display = 'none';
+      document.getElementById('activeQuizTitle').textContent = currentQuiz.title;
+      document.getElementById('activeEnginePill').textContent = '🌐 ' + lastUsedProviderLabel;
+      var timerBadge = document.getElementById('examTimerBadge');
+      if (currentQuiz.timerSeconds > 0) {
+        timerBadge.style.display = 'inline-flex';
+        updateTimerDisplay();
+        currentQuiz.timerInterval = setInterval(function () {
+          if (currentQuiz.timerSeconds > 0) { currentQuiz.timerSeconds--; updateTimerDisplay(); }
+          else { finishQuiz(); }
+        }, 1000);
+      } else {
+        timerBadge.style.display = 'none';
+      }
+      renderCurrentQuestion();
     }
 
     async function startGeneratedQuiz() {
       var text = document.getElementById('lectureTextInput').value.trim();
       var title = document.getElementById('quizTitleInput').value.trim() || 'اختبار جديد';
-      if (text.length < 30) { alert('النص قصير جداً.'); return; }
-      var btn = document.getElementById('generateStartBtn'); btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader animate-spin"></i> جاري التوليد...';
+      if (text.length < 30) { showToast('النص قصير جداً. ارفع محاضرة أو الصق نصاً أطول.', 'error'); return; }
+      var btn = document.getElementById('generateStartBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ti ti-loader animate-spin"></i> جاري التوليد...';
       try {
-        var qs = await generateQuestionsViaProxy(text, document.getElementById('qTypeSelect').value, document.getElementById('qCountSelect').value, document.getElementById('aiDifficultySelect').value);
-        currentQuiz = { title: title, questions: qs, currentIndex: 0, userAnswers: {}, score: 0, timerSeconds: parseInt(document.getElementById('examTimerSelect').value) * 60 };
-        document.getElementById('viewGenerator').style.display = 'none'; document.getElementById('viewQuiz').style.display = 'block';
-        document.getElementById('activeQuizTitle').textContent = title;
-        if (currentQuiz.timerSeconds > 0) {
-          document.getElementById('examTimerBadge').style.display = 'inline-flex';
-          currentQuiz.timerInterval = setInterval(() => { if (currentQuiz.timerSeconds > 0) { currentQuiz.timerSeconds--; updateTimerDisplay(); } else { finishQuiz(); } }, 1000);
-        }
-        renderCurrentQuestion();
+        var qs = await generateQuestionsViaProxy(
+          text,
+          document.getElementById('qTypeSelect').value,
+          document.getElementById('qCountSelect').value,
+          document.getElementById('aiDifficultySelect').value
+        );
+        if (!Array.isArray(qs) || !qs.length) throw new Error('Empty questions');
+        currentQuiz = {
+          title: title,
+          questions: qs,
+          originalQuestions: qs.slice(),
+          currentIndex: 0,
+          userAnswers: {},
+          score: 0,
+          timerSeconds: parseInt(document.getElementById('examTimerSelect').value, 10) * 60,
+          timerInterval: null
+        };
+        launchQuizView();
       } catch (e) {
-        alert('حدث خطأ في الاتصال بالـ AI. جاري المحاولة بالمحرك المحلي...');
-        var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, document.getElementById('qCountSelect').value);
+        showToast('تعذر الاتصال بالـ AI، جاري المحاولة بالمحرك المحلي...', 'error');
+        var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, parseInt(document.getElementById('qCountSelect').value, 10));
         if (localQs.length) {
-          currentQuiz = { title: title + " (محلي)", questions: localQs, currentIndex: 0, userAnswers: {}, score: 0 };
-          document.getElementById('viewGenerator').style.display = 'none'; document.getElementById('viewQuiz').style.display = 'block';
-          renderCurrentQuestion();
-        } else { alert('النص غير كافي لتوليد أسئلة.'); }
-      } finally { btn.disabled = false; btn.innerHTML = '<i class="ti ti-rocket"></i> توليد الاختبار والبدء'; }
+          currentQuiz = {
+            title: title + ' (محلي)',
+            questions: localQs,
+            originalQuestions: localQs.slice(),
+            currentIndex: 0,
+            userAnswers: {},
+            score: 0,
+            timerSeconds: parseInt(document.getElementById('examTimerSelect').value, 10) * 60,
+            timerInterval: null
+          };
+          launchQuizView();
+        } else {
+          showToast('النص غير كافٍ لتوليد أسئلة محلياً.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ti ti-rocket"></i> ' + escapeHtml(t('generateBtn'));
+      }
     }
 
     function updateTimerDisplay() {
-      var m = String(Math.floor(currentQuiz.timerSeconds / 60)).padStart(2, '0'), s = String(currentQuiz.timerSeconds % 60).padStart(2, '0');
+      var m = String(Math.floor(currentQuiz.timerSeconds / 60)).padStart(2, '0');
+      var s = String(currentQuiz.timerSeconds % 60).padStart(2, '0');
       document.getElementById('examTimerBadge').innerHTML = '<i class="ti ti-clock"></i> ' + m + ':' + s;
     }
 
     function renderCurrentQuestion() {
       var q = currentQuiz.questions[currentQuiz.currentIndex];
-      document.getElementById('qCounterText').textContent = t('qCounter', {n: currentQuiz.currentIndex + 1, t: currentQuiz.questions.length});
-      document.getElementById('liveScoreText').textContent = t('liveScore', {s: currentQuiz.score});
+      if (!q) return;
+      document.getElementById('qCounterText').textContent = t('qCounter', { n: currentQuiz.currentIndex + 1, t: currentQuiz.questions.length });
+      document.getElementById('liveScoreText').textContent = t('liveScore', { s: currentQuiz.score });
       document.getElementById('quizProgressFill').style.width = ((currentQuiz.currentIndex + 1) / currentQuiz.questions.length * 100) + '%';
+
+      var badgeMap = { mcq: t('qTypeMcq'), tf: t('qTypeTf'), fill: t('qTypeFill') };
+      document.getElementById('qTypeBadge').textContent = badgeMap[q.type] || String(q.type || 'MCQ').toUpperCase();
 
       var promptEl = document.getElementById('questionPromptText');
       renderContent(promptEl, q.prompt);
 
-      var area = document.getElementById('answerInteractionArea'), fb = document.getElementById('instantFeedbackBox');
+      var area = document.getElementById('answerInteractionArea');
+      var fb = document.getElementById('instantFeedbackBox');
+      var checkBtn = document.getElementById('checkFillBtn');
       area.innerHTML = ''; fb.className = 'feedback-box'; fb.innerHTML = '';
-      var prev = currentQuiz.userAnswers[currentQuiz.currentIndex];
+      checkBtn.style.display = 'none';
 
-      if (q.type === 'mcq' || q.type === 'tf') {
-        q.options.forEach(opt => {
-          var b = document.createElement('button'); b.className = 'option-btn';
-          if (prev !== undefined) { b.disabled = true; if (opt === q.answer) b.classList.add('correct'); else if (opt === prev) b.classList.add('wrong'); }
-          b.innerHTML = '<span>' + escapeHtml(opt) + '</span>';
-          b.onclick = () => selectAns(opt); area.appendChild(b);
+      var prev = currentQuiz.userAnswers[currentQuiz.currentIndex];
+      var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      if ((q.type === 'mcq' || q.type === 'tf') && Array.isArray(q.options)) {
+        q.options.forEach(function (opt, idx) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'option-btn';
+          if (prev !== undefined) {
+            b.disabled = true;
+            if (String(opt).trim().toLowerCase() === String(q.answer).trim().toLowerCase()) b.classList.add('correct');
+            else if (opt === prev) b.classList.add('wrong');
+          }
+          b.innerHTML = '<span class="option-letter">' + (letters[idx] || (idx + 1)) + '</span><span>' + escapeHtml(opt) + '</span>';
+          b.onclick = function () { selectAns(opt); };
+          area.appendChild(b);
         });
       } else {
-        var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'اكتب الكلمة الناقصة...';
+        var box = document.createElement('div');
+        box.className = 'fill-blank-box';
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.id = 'fillBlankInput';
+        inp.placeholder = 'اكتب الكلمة الناقصة...';
         if (prev !== undefined) { inp.value = prev; inp.disabled = true; }
-        area.appendChild(inp);
-        if (prev === undefined) {
-          var cbtn = document.getElementById('checkFillBtn'); cbtn.style.display = 'inline-flex';
-          cbtn.onclick = () => selectAns(inp.value);
-        } else { document.getElementById('checkFillBtn').style.display = 'none'; }
+        else {
+          inp.onkeydown = function (ev) { if (ev.key === 'Enter') submitFillAnswer(); };
+          checkBtn.style.display = 'inline-flex';
+        }
+        box.appendChild(inp);
+        area.appendChild(box);
       }
+
       if (prev !== undefined) showFeedback(q, prev);
       document.getElementById('prevQBtn').disabled = currentQuiz.currentIndex === 0;
-      document.getElementById('nextQBtn').textContent = currentQuiz.currentIndex === currentQuiz.questions.length - 1 ? t('finishQuiz') : t('next');
+      var nextBtn = document.getElementById('nextQBtn');
+      if (currentQuiz.currentIndex === currentQuiz.questions.length - 1) {
+        nextBtn.innerHTML = escapeHtml(t('finishQuiz')) + ' <i class="ti ti-trophy"></i>';
+      } else {
+        nextBtn.innerHTML = escapeHtml(t('next')) + ' <i class="ti ti-chevron-left"></i>';
+      }
+    }
+
+    function submitFillAnswer() {
+      var inp = document.getElementById('fillBlankInput');
+      if (!inp) return;
+      if (!inp.value.trim()) { showToast('اكتب إجابتك أولاً', 'info'); return; }
+      selectAns(inp.value);
     }
 
     function selectAns(val) {
-      if (currentQuiz.userAnswers[currentQuiz.currentIndex] !== undefined || !val.trim()) return;
-      currentQuiz.userAnswers[currentQuiz.currentIndex] = val;
-      if (val.trim().toLowerCase() === currentQuiz.questions[currentQuiz.currentIndex].answer.toLowerCase()) currentQuiz.score++;
+      if (currentQuiz.userAnswers[currentQuiz.currentIndex] !== undefined) return;
+      var cleaned = String(val || '').trim();
+      if (!cleaned) return;
+      currentQuiz.userAnswers[currentQuiz.currentIndex] = cleaned;
+      if (cleaned.toLowerCase() === String(currentQuiz.questions[currentQuiz.currentIndex].answer || '').trim().toLowerCase()) {
+        currentQuiz.score++;
+      }
       renderCurrentQuestion();
     }
 
     function showFeedback(q, ans) {
-      var isOk = ans.trim().toLowerCase() === q.answer.toLowerCase();
+      var isOk = String(ans || '').trim().toLowerCase() === String(q.answer || '').trim().toLowerCase();
       var fb = document.getElementById('instantFeedbackBox');
       fb.className = 'feedback-box show ' + (isOk ? 'ok' : 'err');
-      fb.innerHTML = '<strong>' + (isOk ? '✅ إجابة صحيحة!' : '❌ خطأ! الإجابة: ' + q.answer) + '</strong><div class="expl-text"></div>';
-      renderContent(fb.querySelector('.expl-text'), q.explanation);
+      fb.innerHTML = '<strong>' + (isOk ? '✅ إجابة صحيحة!' : '❌ خطأ! الإجابة الصحيحة: ' + escapeHtml(q.answer)) + '</strong><div class="expl-text md-body" style="margin-top:6px;"></div>';
+      renderContent(fb.querySelector('.expl-text'), q.explanation || '');
     }
 
     function prevQuestion() { if (currentQuiz.currentIndex > 0) { currentQuiz.currentIndex--; renderCurrentQuestion(); } }
@@ -855,70 +1719,639 @@
 
     function finishQuiz() {
       clearInterval(currentQuiz.timerInterval);
-      var pct = Math.round(currentQuiz.score / currentQuiz.questions.length * 100);
-      appData.history.unshift({ title: currentQuiz.title, pct: pct, date: new Date().toLocaleDateString() });
-      saveData(); updateDashboardStats();
-      document.getElementById('viewQuiz').style.display = 'none'; document.getElementById('viewResults').style.display = 'block';
+      currentQuiz.timerInterval = null;
+      var total = currentQuiz.questions.length || 1;
+      var pct = Math.round(currentQuiz.score / total * 100);
+      appData.history.unshift({
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: currentQuiz.title,
+        pct: pct,
+        score: currentQuiz.score,
+        total: currentQuiz.questions.length,
+        date: new Date().toLocaleDateString()
+      });
+      saveData();
+      updateDashboardStats();
+
+      document.getElementById('viewQuiz').style.display = 'none';
+      document.getElementById('viewResults').style.display = 'block';
+      document.getElementById('exportResultPngBtn').style.display = 'inline-flex';
       document.getElementById('finalPctText').textContent = pct + '%';
       document.getElementById('finalFracText').textContent = currentQuiz.score + ' / ' + currentQuiz.questions.length;
       document.getElementById('resultHeadline').textContent = pct >= 80 ? 'أداء عبقري! 🌟' : (pct >= 50 ? 'أداء جيد جداً! 💪' : 'بداية طيبة، راجع المحاضرة 📚');
+      document.getElementById('resultSubline').textContent = currentQuiz.title;
 
-      document.getElementById('detailedReviewList').innerHTML = currentQuiz.questions.map((q, i) => {
+      var wrongCount = currentQuiz.questions.filter(function (q, i) {
+        var ua = currentQuiz.userAnswers[i] || '';
+        return ua.trim().toLowerCase() !== String(q.answer || '').trim().toLowerCase();
+      }).length;
+      document.getElementById('retryWrongBtn').style.display = wrongCount > 0 ? 'inline-flex' : 'none';
+
+      var reviewContainer = document.getElementById('detailedReviewList');
+      reviewContainer.innerHTML = '';
+      currentQuiz.questions.forEach(function (q, i) {
         var ua = currentQuiz.userAnswers[i] || '—';
-        var isOk = ua.trim().toLowerCase() === q.answer.toLowerCase();
-        return `<div class="review-item ${isOk ? 'is-correct' : 'is-wrong'}">
-          <strong>${i+1}. ${q.prompt}</strong><br>
-          <small>${isOk ? '✅' : '❌'} إجابتك: ${ua}</small> ${!isOk ? `<br><small>✔️ الصحيح: ${q.answer}</small>` : ''}
-        </div>`;
-      }).join('');
-    }
-
-    async function sendOnlineChatMessage() {
-      var inp = document.getElementById('onlineAiChatInput'), txt = inp.value.trim(); if (!txt) return;
-      inp.value = ''; appendBubble('user', txt);
-      var ab = appendBubble('assistant', '⏳ جاري التفكير...');
-      var lecture = document.getElementById('lectureTextInput').value.slice(0, 8000);
-      try {
-        var res = await fetchProxyWithFallback({ action: 'chat', messages: [
-          { role: 'system', content: 'You are a helpful Pharmacy Tutor. Use Markdown for lists/tables. Use LaTeX ($..$) for chemical formulas. Answer in Arabic mainly.' },
-          { role: 'user', content: `Lecture: ${lecture}\n\nQuestion: ${txt}` }
-        ] });
-        var data = await res.json(); renderContent(ab, data.reply || data.content);
-      } catch (e) { ab.textContent = 'خطأ في الاتصال.'; }
-    }
-
-    function appendBubble(role, text) {
-      var b = document.getElementById('onlineAiChatBox'), d = document.createElement('div');
-      d.className = 'online-chat-msg ' + role;
-      if (role === 'user') d.textContent = text; else d.innerHTML = text;
-      b.appendChild(d); b.scrollTop = b.scrollHeight; return d;
-    }
-
-    function runOnlineChatAction(act) {
-      var ps = { summarize: 'لخص المحاضرة في جداول ونقاط واضحة.', explain: 'اشرح الميكانيزمات الصعبة في المحاضرة.', keypoints: 'أهم الأدوية والجرعات والآثار الجانبية.', traps: 'تريكات الامتحان والتحذيرات.', flashcards: '6 أسئلة مراجعة سريعة مع الإجابة.' };
-      document.getElementById('onlineAiChatInput').value = ps[act]; sendOnlineChatMessage();
-    }
-
-    function generateSmartQuestions(text, mode, count) {
-      var sents = text.split(/[.!\?]/).filter(s => s.trim().length > 30);
-      if (sents.length < count) return [];
-      return sents.slice(0, count).map((s, i) => {
-        var words = s.trim().split(' ');
-        var target = words[Math.floor(words.length/2)];
-        return { type: 'fill', prompt: s.replace(target, '_______'), answer: target, explanation: "Generated locally based on lecture content." };
+        var isOk = ua.trim().toLowerCase() === String(q.answer || '').trim().toLowerCase();
+        var item = document.createElement('div');
+        item.className = 'review-item ' + (isOk ? 'is-correct' : 'is-wrong');
+        var explHtml = q.explanation ? '<div class="review-expl md-body" style="margin-top:6px; font-size:0.9rem; color:var(--text-muted);"></div>' : '';
+        item.innerHTML = '<strong>' + (i + 1) + '. ' + escapeHtml(q.prompt) + '</strong><br>' +
+          '<small>' + (isOk ? '✅' : '❌') + ' إجابتك: ' + escapeHtml(ua) + '</small>' +
+          (!isOk ? '<br><small>✔️ الصحيح: ' + escapeHtml(q.answer) + '</small>' : '') +
+          explHtml;
+        if (q.explanation) renderContent(item.querySelector('.review-expl'), q.explanation);
+        reviewContainer.appendChild(item);
       });
     }
 
-    function selectAiMode() { document.getElementById('viewQuiz').style.display = 'none'; document.getElementById('viewResults').style.display = 'none'; document.getElementById('viewGenerator').style.display = 'block'; }
+    function retrySameQuiz() {
+      currentQuiz.questions = (currentQuiz.originalQuestions && currentQuiz.originalQuestions.length)
+        ? currentQuiz.originalQuestions.slice()
+        : currentQuiz.questions.slice();
+      currentQuiz.currentIndex = 0;
+      currentQuiz.userAnswers = {};
+      currentQuiz.score = 0;
+      currentQuiz.timerSeconds = parseInt(document.getElementById('examTimerSelect').value, 10) * 60;
+      launchQuizView();
+    }
+
+    function retryWrongOnly() {
+      var wrongs = currentQuiz.questions.filter(function (q, i) {
+        var ua = currentQuiz.userAnswers[i] || '';
+        return ua.trim().toLowerCase() !== String(q.answer || '').trim().toLowerCase();
+      });
+      if (!wrongs.length) return;
+      currentQuiz.questions = wrongs;
+      currentQuiz.currentIndex = 0;
+      currentQuiz.userAnswers = {};
+      currentQuiz.score = 0;
+      currentQuiz.timerSeconds = 0;
+      launchQuizView();
+    }
+
+    function generateSmartQuestions(text, mode, count) {
+      var sents = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 30; });
+      if (!sents.length) return [];
+      var targetCount = Math.min(count, sents.length);
+      return sents.slice(0, targetCount).map(function (s) {
+        var words = s.split(/\s+/).filter(function (w) { return w.length > 3; });
+        var target = words[Math.floor(words.length / 2)] || s.split(/\s+/)[0];
+        return {
+          type: 'fill',
+          prompt: s.replace(target, '_______'),
+          answer: target.replace(/[,.;:()]/g, ''),
+          explanation: 'Generated locally based on lecture content.'
+        };
+      });
+    }
+
+    /* Chat & Persistent Sessions (FIXED) */
+    function renderChatBox() {
+      var box = document.getElementById('onlineAiChatBox');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!currentChat.messages.length) {
+        var welcome = document.createElement('div');
+        welcome.className = 'online-chat-msg assistant';
+        welcome.textContent = t('welcomeMsg');
+        box.appendChild(welcome);
+        return;
+      }
+      currentChat.messages.forEach(function (msg, idx) {
+        appendBubbleElement(msg.role, msg.content, idx);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendBubbleElement(role, content, msgIndex) {
+      var box = document.getElementById('onlineAiChatBox');
+      var d = document.createElement('div');
+      d.className = 'online-chat-msg ' + role;
+      if (role === 'user' || role === 'error') {
+        d.textContent = content;
+      } else {
+        var body = document.createElement('div');
+        body.className = 'md-body';
+        renderContent(body, content);
+        d.appendChild(body);
+
+        if (typeof msgIndex === 'number' && content && content.indexOf('⏳') !== 0) {
+          var actions = document.createElement('div');
+          actions.className = 'msg-actions';
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'msg-action-btn';
+          copyBtn.innerHTML = '<i class="ti ti-copy"></i> ' + escapeHtml(t('copy'));
+          copyBtn.onclick = async function () {
+            var ok = await copyTextToClipboard(content);
+            showToast(ok ? t('copiedOk') : 'تعذر النسخ', ok ? 'success' : 'error');
+          };
+
+          var pdfBtn = document.createElement('button');
+          pdfBtn.type = 'button';
+          pdfBtn.className = 'msg-action-btn pdf';
+          pdfBtn.innerHTML = '<i class="ti ti-file-type-pdf"></i> PDF';
+          pdfBtn.onclick = function () {
+            openPdfExportModal('single', content);
+          };
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(pdfBtn);
+          d.appendChild(actions);
+        }
+      }
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      return d;
+    }
+
+    function persistCurrentSessionSnapshot() {
+      if (!currentChat.messages.length) return;
+      if (!currentChat.id) currentChat.id = 'chat_' + Date.now();
+      var title = document.getElementById('quizTitleInput').value.trim()
+        || currentChat.title
+        || (currentChat.messages[0] ? currentChat.messages[0].content.slice(0, 42) : 'محادثة');
+      currentChat.title = title;
+      var existingIdx = chatSessions.findIndex(function (s) { return s.id === currentChat.id; });
+      var snapshot = {
+        id: currentChat.id,
+        title: currentChat.title,
+        updatedAt: new Date().toLocaleString(),
+        messages: currentChat.messages.slice(),
+        lastSummary: currentChat.lastSummary || ''
+      };
+      if (existingIdx >= 0) chatSessions[existingIdx] = snapshot;
+      else chatSessions.unshift(snapshot);
+      saveChatSessions();
+      saveCurrentChat();
+    }
+
+    function startNewChatSession() {
+      if (currentChat.messages.length) {
+        persistCurrentSessionSnapshot();
+      }
+      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      saveCurrentChat();
+      renderChatBox();
+      showToast('تم فتح شات جديد وحفظ السابق في السجل', 'success');
+    }
+
+    function clearOnlineAiChat() {
+      if (!currentChat.messages.length) {
+        showToast('المحادثة فارغة بالفعل', 'info');
+        return;
+      }
+      if (!confirm(t('clearChatConfirm'))) return;
+      if (currentChat.id) {
+        chatSessions = chatSessions.filter(function (s) { return s.id !== currentChat.id; });
+        saveChatSessions();
+      }
+      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      saveCurrentChat();
+      renderChatBox();
+      showToast(t('chatCleared'), 'success');
+    }
+
+    async function sendOnlineChatMessage(overridePrompt, actionType, autoOpenPdf) {
+      var inp = document.getElementById('onlineAiChatInput');
+      var txt = (typeof overridePrompt === 'string' ? overridePrompt : inp.value).trim();
+      if (!txt) return;
+      if (typeof overridePrompt !== 'string') inp.value = '';
+
+      if (!currentChat.id) currentChat.id = 'chat_' + Date.now();
+      currentChat.messages.push({ role: 'user', content: txt, action: actionType || 'chat' });
+      renderChatBox();
+
+      var loadingEl = appendBubbleElement('assistant', '⏳ جاري التفكير...');
+      var lecture = document.getElementById('lectureTextInput').value.slice(0, 12000);
+      var sysPrompt = actionType === 'summarize'
+        ? 'You are an expert Pharmacy Professor. Create a clear, well-structured, comprehensive lecture summary ideal for printing to PDF. Use Markdown headings (##), bullet points, bold key terms, comparison tables when appropriate, and LaTeX ($...$) for formulas/chemical notations. Respond in Arabic while keeping scientific/medical terms in English.'
+        : 'You are a helpful Pharmacy Tutor. Use Markdown for lists/tables and LaTeX ($...$) for chemical formulas. Answer clearly in Arabic while keeping scientific terms in English.';
+
+      try {
+        var res = await fetchProxyWithFallback({
+          action: 'chat',
+          messages: [
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: (lecture ? 'Lecture:\n' + lecture + '\n\n' : '') + 'Request: ' + txt }
+          ]
+        }, 35000);
+        var data = await res.json();
+        var reply = data.reply || data.content || 'لم يصل رد.';
+        currentChat.messages.push({ role: 'assistant', content: reply, action: actionType || 'chat' });
+        if (actionType === 'summarize') {
+          currentChat.lastSummary = reply;
+        }
+        persistCurrentSessionSnapshot();
+        renderChatBox();
+        if (autoOpenPdf) {
+          openPdfExportModal('summary');
+        }
+      } catch (e) {
+        if (loadingEl && loadingEl.parentNode) loadingEl.parentNode.removeChild(loadingEl);
+        appendBubbleElement('error', 'خطأ في الاتصال بالـ AI. حاول مرة أخرى.');
+        showToast('فشل الاتصال بخادم الـ AI', 'error');
+      }
+    }
+
+    function runOnlineChatAction(act, autoOpenPdf) {
+      var prompts = {
+        summarize: 'لخص المحاضرة بالكامل بشكل منظم يصلح للطباعة والمذاكرة، مع عناوين واضحة وجداول مقارنة وأهم النقاط والملاحظات الإكلينيكية.',
+        explain: 'اشرح الميكانيزمات والمفاهيم الصعبة في المحاضرة بأسلوب مبسط مع أمثلة.',
+        keypoints: 'استخرج أهم المصطلحات والأدوية والجرعات والآثار الجانبية في جدول واضح.',
+        traps: 'استخرج تريكات الامتحان والتحذيرات والتداخلات الدوائية المهمة.',
+        flashcards: 'أنشئ 6 أسئلة مراجعة سريعة (Flashcards) مع الإجابة النموذجية لكل سؤال.'
+      };
+      sendOnlineChatMessage(prompts[act] || act, act, !!autoOpenPdf);
+    }
+
+    /* PDF Export Feature (NEW) */
+    var pdfExportState = { mode: 'summary', singleContent: '', customChatMessages: null };
+
+    function getLatestSummaryOrAssistant() {
+      if (currentChat.lastSummary) return currentChat.lastSummary;
+      for (var i = currentChat.messages.length - 1; i >= 0; i--) {
+        if (currentChat.messages[i].role === 'assistant') return currentChat.messages[i].content;
+      }
+      return '';
+    }
+
+    function exportLectureSummaryPDF(forceFreshSummary) {
+      var lectureText = document.getElementById('lectureTextInput').value.trim();
+      var existingSummary = currentChat.lastSummary || '';
+
+      if (forceFreshSummary) {
+        if (lectureText.length < 30) {
+          if (getLatestSummaryOrAssistant()) {
+            openPdfExportModal('summary');
+          } else {
+            showToast(t('noLectureForSummary'), 'error');
+          }
+          return;
+        }
+        showToast(t('generatingSummaryPdf'), 'info');
+        runOnlineChatAction('summarize', true);
+        return;
+      }
+
+      if (existingSummary || getLatestSummaryOrAssistant()) {
+        openPdfExportModal('summary');
+      } else if (lectureText.length >= 30) {
+        showToast(t('generatingSummaryPdf'), 'info');
+        runOnlineChatAction('summarize', true);
+      } else {
+        showToast(t('noLectureForSummary'), 'error');
+      }
+    }
+
+    function openPdfExportModal(mode, singleContent, customMessages, customTitle) {
+      pdfExportState.mode = mode || 'summary';
+      pdfExportState.singleContent = singleContent || '';
+      pdfExportState.customChatMessages = customMessages || null;
+
+      var titleInput = document.getElementById('pdfExportTitleInput');
+      var defaultTitle = customTitle || document.getElementById('quizTitleInput').value.trim() || currentChat.title || 'ملخص المحاضرة';
+      titleInput.value = defaultTitle;
+
+      var sel = document.getElementById('pdfExportSourceSelect');
+      var singleOpt = sel.querySelector('option[value="single"]');
+      if (mode === 'single') {
+        if (!singleOpt) {
+          singleOpt = document.createElement('option');
+          singleOpt.value = 'single';
+          sel.appendChild(singleOpt);
+        }
+        singleOpt.textContent = t('pdfSrcSingle');
+        sel.value = 'single';
+      } else {
+        if (singleOpt) singleOpt.remove();
+        sel.value = mode === 'full_chat' ? 'full_chat' : 'summary';
+      }
+
+      refreshPdfPreview();
+      document.getElementById('pdfExportModal').classList.add('open');
+    }
+
+    function closePdfExportModal() {
+      document.getElementById('pdfExportModal').classList.remove('open');
+    }
+
+    function buildPdfDocumentHtml(targetContainer) {
+      var title = document.getElementById('pdfExportTitleInput').value.trim() || 'ملخص المحاضرة';
+      var mode = document.getElementById('pdfExportSourceSelect').value;
+      var dateStr = new Date().toLocaleDateString((prefs.lang === 'ar' ? 'ar-EG' : (prefs.lang === 'fr' ? 'fr-FR' : 'en-US')), {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      var msgs = pdfExportState.customChatMessages || currentChat.messages;
+      var bodyEl = document.createElement('div');
+      bodyEl.className = 'pdf-doc-body md-body';
+
+      var hasContent = false;
+      if (mode === 'single' && pdfExportState.singleContent) {
+        renderContent(bodyEl, pdfExportState.singleContent);
+        hasContent = true;
+      } else if (mode === 'full_chat') {
+        if (msgs && msgs.length) {
+          hasContent = true;
+          msgs.forEach(function (m) {
+            if (m.role === 'user') {
+              var qDiv = document.createElement('div');
+              qDiv.className = 'pdf-doc-q-block';
+              qDiv.textContent = '❓ ' + m.content;
+              bodyEl.appendChild(qDiv);
+            } else if (m.role === 'assistant') {
+              var aDiv = document.createElement('div');
+              aDiv.className = 'md-body';
+              aDiv.style.marginBottom = '14px';
+              renderContent(aDiv, m.content);
+              bodyEl.appendChild(aDiv);
+            }
+          });
+        }
+      } else {
+        var summary = '';
+        if (pdfExportState.customChatMessages) {
+          for (var i = pdfExportState.customChatMessages.length - 1; i >= 0; i--) {
+            if (pdfExportState.customChatMessages[i].role === 'assistant') { summary = pdfExportState.customChatMessages[i].content; break; }
+          }
+        } else {
+          summary = getLatestSummaryOrAssistant();
+        }
+        if (summary) {
+          renderContent(bodyEl, summary);
+          hasContent = true;
+        }
+      }
+
+      targetContainer.innerHTML = '';
+      var header = document.createElement('div');
+      header.className = 'pdf-doc-header';
+      header.innerHTML =
+        '<div>' +
+          '<span class="pdf-doc-brand">QuizMe — Smart Lecture Summary</span>' +
+          '<div class="pdf-doc-title">' + escapeHtml(title) + '</div>' +
+        '</div>' +
+        '<div class="pdf-doc-meta">' +
+          '<div>' + escapeHtml(dateStr) + '</div>' +
+          '<div>' + escapeHtml(mode === 'full_chat' ? t('pdfSrcChat') : t('pdfSrcSummary')) + '</div>' +
+        '</div>';
+
+      targetContainer.appendChild(header);
+      if (hasContent) {
+        targetContainer.appendChild(bodyEl);
+      } else {
+        var empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = t('noContentToExport');
+        targetContainer.appendChild(empty);
+      }
+
+      var footer = document.createElement('div');
+      footer.className = 'pdf-doc-footer';
+      footer.innerHTML = '<span>Generated by QuizMe AI</span><span dir="ltr">Created by Abu Bakr ElShaar</span>';
+      targetContainer.appendChild(footer);
+
+      return hasContent;
+    }
+
+    function refreshPdfPreview() {
+      var preview = document.getElementById('pdfPreviewBox');
+      if (preview) buildPdfDocumentHtml(preview);
+    }
+
+    function getCurrentPdfPlainText() {
+      var mode = document.getElementById('pdfExportSourceSelect').value;
+      var msgs = pdfExportState.customChatMessages || currentChat.messages;
+      if (mode === 'single') return pdfExportState.singleContent || '';
+      if (mode === 'full_chat') {
+        return msgs.map(function (m) {
+          return (m.role === 'user' ? '## سؤال: ' : '') + m.content;
+        }).join('\n\n---\n\n');
+      }
+      if (pdfExportState.customChatMessages) {
+        for (var j = pdfExportState.customChatMessages.length - 1; j >= 0; j--) {
+          if (pdfExportState.customChatMessages[j].role === 'assistant') return pdfExportState.customChatMessages[j].content;
+        }
+        return '';
+      }
+      return getLatestSummaryOrAssistant();
+    }
+
+    async function copyPdfMarkdown() {
+      var txt = getCurrentPdfPlainText();
+      if (!txt) { showToast(t('noContentToExport'), 'error'); return; }
+      var ok = await copyTextToClipboard(txt);
+      showToast(ok ? t('copiedOk') : 'تعذر النسخ', ok ? 'success' : 'error');
+    }
+
+    async function executePrintPdf() {
+      var printable = document.getElementById('printableSummaryArea');
+      var hasContent = buildPdfDocumentHtml(printable);
+      if (!hasContent) {
+        showToast(t('noContentToExport'), 'error');
+        return;
+      }
+
+      var originalTitle = document.title;
+      var pdfTitle = sanitizeFilename(document.getElementById('pdfExportTitleInput').value.trim() || 'QuizMe-Summary');
+      document.title = pdfTitle;
+
+      var restoreTitle = function () {
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      setTimeout(function () {
+        window.print();
+        setTimeout(restoreTitle, 1500);
+      }, 150);
+    }
+
+    /* History Modal (Chats + Quizzes with working Delete buttons!) */
+    var activeHistoryTab = 'chats';
+
+    function openChatHistoryModal() {
+      activeHistoryTab = 'chats';
+      renderHistoryModalContent();
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeChatHistoryModal() {
+      document.getElementById('historyModal').classList.remove('open');
+    }
+
+    function switchHistoryTab(tab) {
+      activeHistoryTab = tab;
+      renderHistoryModalContent();
+    }
+
+    function renderHistoryModalContent() {
+      document.getElementById('tabChatsBtn').classList.toggle('active', activeHistoryTab === 'chats');
+      document.getElementById('tabQuizzesBtn').classList.toggle('active', activeHistoryTab === 'quizzes');
+      var list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      if (activeHistoryTab === 'chats') {
+        if (!chatSessions.length) {
+          list.innerHTML = '<div class="empty-state"><i class="ti ti-messages-off" style="font-size:2rem; display:block; margin-bottom:8px;"></i>' + escapeHtml(t('noChatsYet')) + '</div>';
+          return;
+        }
+        chatSessions.forEach(function (sess) {
+          var card = document.createElement('div');
+          card.className = 'history-item-card';
+          card.innerHTML =
+            '<div class="history-item-info">' +
+              '<div class="history-item-title">' + escapeHtml(sess.title || 'محادثة') + '</div>' +
+              '<div class="history-item-meta">' + escapeHtml(sess.updatedAt || '') + ' • ' + (sess.messages ? sess.messages.length : 0) + ' رسالة</div>' +
+            '</div>' +
+            '<div class="history-item-actions"></div>';
+
+          var actBox = card.querySelector('.history-item-actions');
+
+          var openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'pomo-btn start';
+          openBtn.innerHTML = '<i class="ti ti-folder-open"></i> فتح';
+          openBtn.onclick = function () { loadChatSession(sess.id); };
+
+          var pdfBtn = document.createElement('button');
+          pdfBtn.type = 'button';
+          pdfBtn.className = 'pomo-btn pdf-btn';
+          pdfBtn.innerHTML = '<i class="ti ti-file-type-pdf"></i> PDF';
+          pdfBtn.onclick = function () {
+            closeChatHistoryModal();
+            openPdfExportModal('full_chat', '', sess.messages || [], sess.title || 'ملخص المحادثة');
+          };
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger-soft';
+          delBtn.innerHTML = '<i class="ti ti-trash"></i> حذف';
+          delBtn.onclick = function () { deleteChatSession(sess.id); };
+
+          actBox.appendChild(openBtn);
+          actBox.appendChild(pdfBtn);
+          actBox.appendChild(delBtn);
+          list.appendChild(card);
+        });
+      } else {
+        if (!appData.history.length) {
+          list.innerHTML = '<div class="empty-state"><i class="ti ti-clipboard-off" style="font-size:2rem; display:block; margin-bottom:8px;"></i>' + escapeHtml(t('noQuizzesYet')) + '</div>';
+          return;
+        }
+        appData.history.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'history-item-card';
+          card.innerHTML =
+            '<div class="history-item-info">' +
+              '<div class="history-item-title">' + escapeHtml(item.title || 'اختبار') + '</div>' +
+              '<div class="history-item-meta">' + escapeHtml(item.date || '') + ' • النتيجة: <strong>' + (item.pct || 0) + '%</strong>' + (item.total ? ' (' + item.score + '/' + item.total + ')' : '') + '</div>' +
+            '</div>' +
+            '<div class="history-item-actions"></div>';
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger-soft';
+          delBtn.innerHTML = '<i class="ti ti-trash"></i> حذف';
+          delBtn.onclick = function () { deleteQuizHistoryItem(idx); };
+          card.querySelector('.history-item-actions').appendChild(delBtn);
+          list.appendChild(card);
+        });
+      }
+    }
+
+    function loadChatSession(sessionId) {
+      var found = chatSessions.find(function (s) { return s.id === sessionId; });
+      if (!found) return;
+      currentChat = {
+        id: found.id,
+        title: found.title,
+        messages: (found.messages || []).slice(),
+        lastSummary: found.lastSummary || ''
+      };
+      saveCurrentChat();
+      renderChatBox();
+      closeChatHistoryModal();
+      showToast('تم فتح المحادثة', 'success');
+    }
+
+    function deleteChatSession(sessionId) {
+      if (!confirm(t('deleteSessionConfirm'))) return;
+      chatSessions = chatSessions.filter(function (s) { return s.id !== sessionId; });
+      saveChatSessions();
+      if (currentChat.id === sessionId) {
+        currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+        saveCurrentChat();
+        renderChatBox();
+      }
+      renderHistoryModalContent();
+      showToast(t('deletedOk'), 'success');
+    }
+
+    function deleteQuizHistoryItem(index) {
+      if (!confirm(t('deleteQuizConfirm'))) return;
+      appData.history.splice(index, 1);
+      saveData();
+      updateDashboardStats();
+      renderHistoryModalContent();
+      showToast(t('deletedOk'), 'success');
+    }
+
+    function handleHistoryDeleteAll() {
+      if (activeHistoryTab === 'quizzes') {
+        resetLevelProgress();
+      } else {
+        purgeAllChatHistoryFromDevice();
+      }
+    }
+
+    function purgeAllChatHistoryFromDevice() {
+      if (!chatSessions.length && !currentChat.messages.length) {
+        showToast('لا توجد محادثات لحذفها', 'info');
+        return;
+      }
+      if (!confirm(t('purgeChatsConfirm'))) return;
+      chatSessions = [];
+      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      saveChatSessions();
+      saveCurrentChat();
+      renderChatBox();
+      renderHistoryModalContent();
+      showToast(t('allChatsDeleted'), 'success');
+    }
+
+    function selectAiMode() {
+      clearInterval(currentQuiz.timerInterval);
+      currentQuiz.timerInterval = null;
+      document.getElementById('viewQuiz').style.display = 'none';
+      document.getElementById('viewResults').style.display = 'none';
+      document.getElementById('viewGenerator').style.display = 'block';
+      document.getElementById('exportResultPngBtn').style.display = 'none';
+    }
+
     function openGuideModal() { document.getElementById('guideModalBackdrop').classList.add('open'); }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('open'); }
-    function openChatHistoryModal() { alert('سيتم عرض السجل هنا!'); }
+
     function updateDashboardStats() {
-      var h = appData.history || []; var count = h.length;
-      var avg = count ? Math.round(h.reduce((a, b) => a + b.pct, 0) / count) : 0;
+      var h = appData.history || [];
+      var count = h.length;
+      var avg = count ? Math.round(h.reduce(function (a, b) { return a + (Number(b.pct) || 0); }, 0) / count) : 0;
       document.getElementById('avgScoreDisplay').textContent = avg + '%';
-      document.getElementById('totalQuizzesDisplay').textContent = count + ' اختبارات مكتملة';
-      document.getElementById('bestStreakBadge').innerHTML = (count ? Math.max(...h.map(x => x.pct)) : 0) + '% <i class="ti ti-star"></i>';
+      document.getElementById('totalQuizzesDisplay').textContent = t('quizzesDone', { n: count });
+      var best = count ? Math.max.apply(null, h.map(function (x) { return Number(x.pct) || 0; })) : 0;
+      document.getElementById('bestStreakBadge').innerHTML = best + '% <i class="ti ti-star"></i>';
+    }
+
+    /* Register Service Worker safely */
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
     }
 
     applyPreferences();
