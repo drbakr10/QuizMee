@@ -43,6 +43,12 @@
       --radius: 12px;
       --radius-lg: 16px;
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --brand-header-bg: #5c3a21;
+      --brand-toast-bg: #5c3a21;
+      --brand-toast-border: #bae6fd;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
     }
     body.dark-mode {
       --cream-bg: #17100b;
@@ -63,8 +69,13 @@
       --danger: #f87171;
       --danger-bg: #3b1719;
       --danger-border: #ef4444;
+      --brand-header-bg: #17100b;
+      --warning: #fbbf24;
+      --warning-bg: #33250c;
+      --warning-border: #b45309;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--baby-blue-deep); outline-offset: 2px; }
     body { background: var(--cream-bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
 
     #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #5c3a21; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0f9ff; transition: opacity 0.45s ease, visibility 0.45s ease; }
@@ -87,7 +98,7 @@
       left: 50%;
       transform: translate3d(-50%, -180%, 0);
       z-index: 12000;
-      background: #5c3a21;
+      background: var(--brand-toast-bg);
       color: #fff;
       padding: 10px 20px;
       border-radius: 999px;
@@ -99,7 +110,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      border: 1.5px solid #bae6fd;
+      border: 1.5px solid var(--brand-toast-border);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -109,11 +120,10 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s ease;
     }
     .celebration-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; visibility: visible; }
-    .celebration-toast.toast-error { background: #c92a2a; border-color: #ffc9c9; }
-    .celebration-toast.toast-success { background: #2b8a3e; border-color: #b2f2bb; }
+    .celebration-toast.toast-error { background: var(--danger); border-color: var(--danger-border); }
+    .celebration-toast.toast-success { background: var(--success); border-color: var(--success-border); }
 
-    .header { background: #5c3a21; color: #faf6ef; padding: 16px 24px 24px; border-bottom: 3px solid var(--baby-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    body.dark-mode .header { background: #17100b; }
+    .header { background: var(--brand-header-bg); color: #faf6ef; padding: 16px 24px 24px; border-bottom: 3px solid var(--baby-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     .header-toolbar { max-width: 1120px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .toolbar-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tool-select, .tool-btn { background: rgba(255,255,255,0.1); color: #faf6ef; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
@@ -224,12 +234,22 @@
     .score-circle { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 16px; background: var(--baby-blue-soft); border: 6px solid var(--baby-blue-deep); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; color: var(--brown-main); }
     .score-circle .pct { font-size: 2.2rem; line-height: 1; }
     .score-circle .frac { font-size: 1rem; color: var(--text-muted); margin-top: 4px; }
-    .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; line-height: 1.7; }
-    .review-item.is-correct { border-right: 6px solid var(--success); }
-    .review-item.is-wrong { border-right: 6px solid var(--danger); }
-    html[dir="ltr"] .review-item.is-correct { border-right: 1px solid var(--border); border-left: 6px solid var(--success); }
-    html[dir="ltr"] .review-item.is-wrong { border-right: 1px solid var(--border); border-left: 6px solid var(--danger); }
+    .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; line-height: 1.7; text-align: start; }
+    .review-item.is-correct { border-inline-start: 6px solid var(--success); }
+    .review-item.is-wrong { border-inline-start: 6px solid var(--danger); }
     .footer-note { text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 32px; }
+
+    .study-rules-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--cream-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; }
+    .study-checkbox-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .study-checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--baby-blue-deep); cursor: pointer; flex-shrink: 0; }
+    .study-lang-select { width: auto; min-width: 210px; max-width: 100%; padding: 8px 12px; font-size: 0.88rem; font-weight: 700; }
+    .chat-mode-tabs { display: inline-flex; gap: 6px; background: var(--cream-alt); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .chat-mode-hint { font-size: 0.84rem; color: var(--text-muted); background: var(--cream-alt); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; line-height: 1.6; }
+    .rate-limit-banner { display: none; align-items: center; gap: 8px; background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
+    .rate-limit-banner.show { display: flex; }
+    .strict-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .pdf-export-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-bottom: 10px; }
+    @media (max-width: 600px) { .pdf-export-grid { grid-template-columns: 1fr; } .study-lang-select { width: 100%; } }
 
     .online-chat-panel { margin-top: 24px; padding-top: 24px; border-top: 1px dashed var(--border); }
     .online-chat-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -565,11 +585,29 @@
         </div>
       </div>
 
+      <div class="study-rules-row">
+        <label class="study-checkbox-label">
+          <input type="checkbox" id="activeIngredientsOnlyChk" onchange="saveStudyRulePrefs()" />
+          <span data-i18n="activeOnlyLabel">المواد الفعالة فقط (بدون أسماء تجارية أو جرعات حسابية)</span>
+        </label>
+        <select id="outputLangPref" class="study-lang-select" onchange="saveStudyRulePrefs()" aria-label="Output language">
+          <option value="auto" data-i18n="outputLangAuto">اللغة: تلقائي (حسب المحاضرة والطلب)</option>
+          <option value="en_only" data-i18n="outputLangEn">إنجليزي فقط (English Only)</option>
+          <option value="ar_terms" data-i18n="outputLangAr">عربي + مصطلحات إنجليزي</option>
+        </select>
+      </div>
+
       <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()"><i class="ti ti-rocket"></i> <span data-i18n="generateBtn">توليد الاختبار والبدء</span></button>
 
       <div class="online-chat-panel" id="onlineAiChatPanel">
         <div class="online-chat-header">
-          <div class="section-heading" style="margin-bottom:0;"><i class="ti ti-messages"></i> <span data-i18n="chatTitle">شات AI مع المحاضرة</span></div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="section-heading" style="margin-bottom:0;"><i class="ti ti-messages"></i> <span id="chatPanelTitle" data-i18n="chatTitle">شات AI مع المحاضرة</span></div>
+            <div class="chat-mode-tabs" role="tablist" aria-label="Chat mode">
+              <button type="button" class="pomo-tab active" id="chatModeLectureBtn" role="tab" aria-selected="true" onclick="setChatMode('lecture')"><i class="ti ti-book-2"></i> <span data-i18n="chatModeLecture">شات المحاضرة</span></button>
+              <button type="button" class="pomo-tab" id="chatModeOpenBtn" role="tab" aria-selected="false" onclick="setChatMode('open')"><i class="ti ti-world"></i> <span data-i18n="chatModeOpen">شات مفتوح</span></button>
+            </div>
+          </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="engine-status-pill" id="onlineChatStatusPill">🌐 Groq Proxy</span>
             <button type="button" class="pomo-btn pdf-btn" id="exportSummaryPdfBtn" onclick="exportLectureSummaryPDF()"><i class="ti ti-file-type-pdf"></i> <span data-i18n="exportSummaryPdf">ملخص PDF</span></button>
@@ -577,7 +615,8 @@
             <button type="button" class="btn-danger-soft" onclick="clearOnlineAiChat()"><i class="ti ti-trash"></i> <span data-i18n="clearChat">مسح</span></button>
           </div>
         </div>
-        <div class="online-quick-actions">
+        <div class="chat-mode-hint" id="chatModeHint"><i class="ti ti-shield-check"></i> <span id="chatModeHintText">الأزرار السريعة تلتزم بنص المحاضرة فقط. الأسئلة المفتوحة و«اشرح» تفصل بين «من المحاضرة» و«إضافة خارجية».</span></div>
+        <div class="online-quick-actions" id="lectureQuickActionsRow">
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('summarize')"><i class="ti ti-notes"></i> <span data-i18n="actSummarize">لخص</span></button>
           <button type="button" class="online-quick-btn pdf-action" onclick="exportLectureSummaryPDF(true)"><i class="ti ti-file-download"></i> <span data-i18n="actSummarizePdf">لخص واستخرج PDF</span></button>
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('explain')"><i class="ti ti-bulb"></i> <span data-i18n="actExplain">اشرح</span></button>
@@ -585,9 +624,10 @@
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('traps')"><i class="ti ti-alert-triangle"></i> <span data-i18n="actTraps">تريكات</span></button>
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('flashcards')"><i class="ti ti-cards"></i> <span data-i18n="actFlashcards">مراجعة</span></button>
         </div>
+        <div class="rate-limit-banner" id="rateLimitBanner" role="status" aria-live="polite"><i class="ti ti-hourglass-low"></i> <span id="rateLimitBannerText"></span></div>
         <div class="online-chat-box" id="onlineAiChatBox"></div>
         <div class="online-chat-input-row">
-          <input type="text" id="onlineAiChatInput" data-i18n-placeholder="chatInputPh" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
+          <input type="text" id="onlineAiChatInput" data-i18n-placeholder="chatInputPh" placeholder="اكتب سؤالك هنا..." aria-label="Chat message" onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
           <button type="button" class="btn-nav primary" id="sendOnlineChatBtn" onclick="sendOnlineChatMessage()"><span data-i18n="send">إرسال</span> <i class="ti ti-send"></i></button>
         </div>
       </div>
@@ -597,7 +637,10 @@
       <div class="quiz-top-bar">
         <div>
           <strong id="activeQuizTitle" style="font-size:1.15rem; color:var(--brown-main); display:block;"></strong>
-          <span class="engine-status-pill" id="activeEnginePill">🌐 Online AI</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+            <span class="engine-status-pill" id="activeEnginePill">🌐 Online AI</span>
+            <span class="strict-pill" id="strictQuizPill"><i class="ti ti-shield-check"></i> <span data-i18n="strictBadge">التزام صارم بالمحاضرة</span></span>
+          </div>
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
           <span class="baby-badge" id="examTimerBadge" style="display:none; font-size:1rem; padding:6px 16px;"><i class="ti ti-clock"></i> 10:00</span>
@@ -640,7 +683,7 @@
           <button class="btn-nav" onclick="selectAiMode('online')"><i class="ti ti-plus"></i> <span data-i18n="newQuiz">اختبار جديد</span></button>
         </div>
       </div>
-      <div class="section-heading" style="margin-top:16px;"><i class="ti ti-clipboard-list"></i> <span data-i18n="reviewTitle">مراجعة الإجابات</span></div>
+      <div class="section-heading" style="margin-top:16px; flex-wrap:wrap;"><i class="ti ti-clipboard-list"></i> <span data-i18n="reviewTitle">مراجعة الإجابات</span> <span class="strict-pill" style="margin-inline-start:auto;"><i class="ti ti-shield-check"></i> <span data-i18n="strictBadge">التزام صارم بالمحاضرة</span></span></div>
       <div id="detailedReviewList"></div>
     </div>
 
@@ -651,7 +694,7 @@
           <strong style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-history"></i> <span data-i18n="historyTitle">السجل</span></strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-danger-soft" id="modalPurgeHistoryBtn" onclick="handleHistoryDeleteAll()"><i class="ti ti-trash"></i> <span data-i18n="deleteAll">حذف الكل</span></button>
-            <button type="button" class="pomo-btn" onclick="closeChatHistoryModal()"><i class="ti ti-x"></i></button>
+            <button type="button" class="pomo-btn" onclick="closeChatHistoryModal()" aria-label="Close history modal"><i class="ti ti-x"></i></button>
           </div>
         </div>
         <div class="modal-tabs">
@@ -667,9 +710,9 @@
       <div class="guide-modal-card" role="dialog" aria-modal="true" style="max-width:860px;">
         <div class="guide-modal-header">
           <strong style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-file-type-pdf"></i> <span data-i18n="pdfModalTitle">استخراج الملخص كـ PDF</span></strong>
-          <button type="button" class="pomo-btn" onclick="closePdfExportModal()"><i class="ti ti-x"></i></button>
+          <button type="button" class="pomo-btn" onclick="closePdfExportModal()" aria-label="Close PDF modal"><i class="ti ti-x"></i></button>
         </div>
-        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:12px; margin-bottom:10px;">
+        <div class="pdf-export-grid">
           <div class="field-group">
             <label data-i18n="pdfDocTitleLabel">عنوان الملف</label>
             <input type="text" id="pdfExportTitleInput" oninput="refreshPdfPreview()" placeholder="ملخص المحاضرة" />
@@ -699,7 +742,7 @@
       <div class="guide-modal-card" role="dialog" aria-modal="true">
         <div class="guide-modal-header">
           <strong id="guideModalTitle" style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-book"></i> <span data-i18n="guideTitle">دليل الاستخدام</span></strong>
-          <button type="button" class="pomo-btn" onclick="closeGuideModal()"><i class="ti ti-x"></i></button>
+          <button type="button" class="pomo-btn" onclick="closeGuideModal()" aria-label="Close guide modal"><i class="ti ti-x"></i></button>
         </div>
         <div class="guide-section-box">
           <h4><i class="ti ti-info-circle"></i> <span data-i18n="guideHowTitle">كيف تستخدم QuizMe؟</span></h4>
@@ -942,7 +985,21 @@
         noContentToExport: 'لا يوجد محتوى للتصدير حالياً.',
         noChatsYet: 'لا توجد محادثات محفوظة بعد.',
         noQuizzesYet: 'لا توجد اختبارات محفوظة بعد.',
-        generatingSummaryPdf: 'جاري تلخيص المحاضرة وتجهيز ملف PDF...'
+        generatingSummaryPdf: 'جاري تلخيص المحاضرة وتجهيز ملف PDF...',
+        activeOnlyLabel: 'المواد الفعالة فقط (بدون أسماء تجارية أو جرعات حسابية)',
+        outputLangAuto: 'اللغة: تلقائي (حسب المحاضرة والطلب)',
+        outputLangEn: 'إنجليزي فقط (English Only)',
+        outputLangAr: 'عربي + مصطلحات إنجليزي',
+        chatModeLecture: 'شات المحاضرة',
+        chatModeOpen: 'شات مفتوح',
+        openChatTitle: 'شات مفتوح (خارج المحاضرة)',
+        strictBadge: 'التزام صارم بالمحاضرة',
+        lectureHint: 'الأزرار السريعة تلتزم بنص المحاضرة فقط. الأسئلة المفتوحة و«اشرح» تفصل بوضوح بين «من المحاضرة» و«إضافة خارجية».',
+        openHint: 'شات مستقل تماماً عن المحاضرة — اسأل أي سؤال عام أو دراسي بحرية ولن يختلط بالكويز أو ملخص المحاضرة.',
+        openWelcomeMsg: 'أهلاً بك في الشات المفتوح! اسألني أي سؤال عام أو دراسي بحرية (لا يرتبط بأي محاضرة).',
+        lectureNeededForStrict: 'ارفع أو الصق نص المحاضرة أولاً لتشغيل هذا الأمر بدقة بدون اختراع معلومات.',
+        rateLimitMsg: 'وصلت للحد المسموح مؤقتاً — استنى {s} ثانية قبل ما تبعت طلب جديد 😊',
+        rateLimitBtnWait: 'انتظر {s}ث'
       },
       en: {
         appName: 'QuizMe',
@@ -1050,7 +1107,21 @@
         noContentToExport: 'No content available to export.',
         noChatsYet: 'No saved chats yet.',
         noQuizzesYet: 'No saved quizzes yet.',
-        generatingSummaryPdf: 'Summarizing lecture & preparing PDF...'
+        generatingSummaryPdf: 'Summarizing lecture & preparing PDF...',
+        activeOnlyLabel: 'Active ingredients only (exclude brand names & dosage calculations)',
+        outputLangAuto: 'Language: Auto (lecture & request)',
+        outputLangEn: 'English Only',
+        outputLangAr: 'Arabic + English terms',
+        chatModeLecture: 'Lecture Chat',
+        chatModeOpen: 'Open Chat',
+        openChatTitle: 'Open Chat (General)',
+        strictBadge: 'Strict Lecture-Only',
+        lectureHint: 'Quick actions stay strictly inside the lecture. Open questions & "Explain" clearly separate "From the lecture" vs "External addition".',
+        openHint: 'Completely independent from your lecture — ask any general or study question freely without affecting quizzes or summaries.',
+        openWelcomeMsg: 'Welcome to Open Chat! Ask any general or study question freely (not tied to a lecture).',
+        lectureNeededForStrict: 'Upload or paste lecture text first to run this strict lecture-only action.',
+        rateLimitMsg: 'Temporary limit reached — please wait {s} seconds before sending another request 😊',
+        rateLimitBtnWait: 'Wait {s}s'
       },
       fr: {
         appName: 'QuizMe',
@@ -1158,7 +1229,21 @@
         noContentToExport: 'Aucun contenu à exporter.',
         noChatsYet: 'Aucune discussion enregistrée.',
         noQuizzesYet: 'Aucun quiz enregistré.',
-        generatingSummaryPdf: 'Résumé du cours et préparation du PDF...'
+        generatingSummaryPdf: 'Résumé du cours et préparation du PDF...',
+        activeOnlyLabel: 'Principes actifs uniquement (sans noms commerciaux ni calculs de doses)',
+        outputLangAuto: 'Langue : Auto (cours & demande)',
+        outputLangEn: 'Anglais uniquement',
+        outputLangAr: 'Arabe + termes anglais',
+        chatModeLecture: 'Chat du cours',
+        chatModeOpen: 'Chat libre',
+        openChatTitle: 'Chat libre (Général)',
+        strictBadge: 'Strictement lié au cours',
+        lectureHint: 'Les actions rapides suivent strictement le cours. Les questions ouvertes séparent « Du cours » et « Ajout externe ».',
+        openHint: 'Indépendant du cours — posez toute question générale librement sans modifier les quiz ni les résumés.',
+        openWelcomeMsg: 'Bienvenue dans le chat libre ! Posez toute question générale ou d’étude.',
+        lectureNeededForStrict: 'Importez ou collez d’abord un cours pour cette action stricte.',
+        rateLimitMsg: 'Limite temporaire atteinte — attendez {s} secondes avant un nouvel envoi 😊',
+        rateLimitBtnWait: 'Attendez {s}s'
       }
     };
 
@@ -1193,8 +1278,10 @@
     var PREFS_KEY = 'quizme_prefs_v1';
     var CHAT_HISTORY_KEY = 'quizme_chat_history_v1';
     var CURRENT_CHAT_KEY = 'quizme_current_chat_v1';
+    var OPEN_CHAT_KEY = 'quizme_open_chat_v1';
+    var RATE_LIMIT_KEY = 'quizme_rl_timestamps_v1';
 
-    var prefs = safeJsonParse(localStorage.getItem(PREFS_KEY), { lang: 'ar', dark: false, focusMin: 25, breakMin: 5, aiDifficulty: 'college', aiMode: 'online' });
+    var prefs = safeJsonParse(localStorage.getItem(PREFS_KEY), { lang: 'ar', dark: false, focusMin: 25, breakMin: 5, aiDifficulty: 'college', aiMode: 'online', activeIngredientsOnly: false, outputLang: 'auto' });
     var appData = safeJsonParse(localStorage.getItem(STORAGE_KEY), { history: [] });
     if (!Array.isArray(appData.history)) appData.history = [];
 
@@ -1204,10 +1291,56 @@
     var currentChat = safeJsonParse(localStorage.getItem(CURRENT_CHAT_KEY), { id: null, title: '', messages: [], lastSummary: '' });
     if (!Array.isArray(currentChat.messages)) currentChat.messages = [];
 
+    var openChat = safeJsonParse(localStorage.getItem(OPEN_CHAT_KEY), { messages: [] });
+    if (!Array.isArray(openChat.messages)) openChat.messages = [];
+
+    var chatMode = 'lecture'; // 'lecture' | 'open'
+    var isChatSending = false;
+
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
     function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
     function saveChatSessions() { localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatSessions)); }
     function saveCurrentChat() { localStorage.setItem(CURRENT_CHAT_KEY, JSON.stringify(currentChat)); }
+    function saveOpenChat() { localStorage.setItem(OPEN_CHAT_KEY, JSON.stringify(openChat)); }
+
+    function saveStudyRulePrefs() {
+      var chk = document.getElementById('activeIngredientsOnlyChk');
+      var sel = document.getElementById('outputLangPref');
+      if (chk) prefs.activeIngredientsOnly = !!chk.checked;
+      if (sel) prefs.outputLang = sel.value || 'auto';
+      savePrefs();
+    }
+
+    function detectEnglishOnlyOverride(text) {
+      var s = String(text || '').toLowerCase();
+      return /(انجليزي\s*بس|إنجليزي\s*بس|بالانجليزي|بالإنجليزية|اشرح\s*بالانجليزي|اشرح\s*بالإنجليزية|لخص\s*بالانجليزي|لخّص\s*بالانجليزي|لخص\s*بالإنجليزية|كويز\s*بالانجليزي|كويز\s*بالإنجليزية|english\s*only|only\s*english|\bin\s+english\b)/.test(s);
+    }
+
+    function resolveOutputLanguage(userText) {
+      // Explicit request in current message/title ALWAYS wins
+      if (detectEnglishOnlyOverride(userText)) return 'en_only';
+      var sel = document.getElementById('outputLangPref');
+      var pref = (sel && sel.value) || prefs.outputLang || 'auto';
+      return pref;
+    }
+
+    function buildLanguageRule(langMode, isQuiz) {
+      if (langMode === 'en_only') {
+        return 'HIGHEST PRIORITY LANGUAGE OVERRIDE: Respond 100% in English ONLY. Do NOT include any Arabic text, Arabic headings, or Arabic translation anywhere.';
+      }
+      if (langMode === 'ar_terms') {
+        return 'Respond in clear Arabic while keeping scientific/medical terms in English.';
+      }
+      return isQuiz
+        ? 'Language: If the lecture is Arabic, generate questions and explanations in Arabic while keeping scientific terms in English. If the lecture is English, keep English.'
+        : 'Language: Respond in clear Arabic while keeping scientific/medical terms in English, unless the user explicitly asks for English.';
+    }
+
+    function isActiveIngredientsOnly(userText) {
+      var chk = document.getElementById('activeIngredientsOnlyChk');
+      var mentioned = /(المواد\s*الفعالة\s*فقط|مواد\s*فعالة\s*بس|مادة\s*فعالة\s*فقط|بدون\s*أسماء\s*تجارية|بدون\s*اسماء\s*تجارية|active\s*ingredients?\s*only)/i.test(String(userText || ''));
+      return !!((chk && chk.checked) || mentioned);
+    }
 
     function applyPreferences() {
       document.body.classList.toggle('dark-mode', !!prefs.dark);
@@ -1215,7 +1348,12 @@
       if (meta) meta.setAttribute('content', prefs.dark ? '#17100b' : '#5c3a21');
       document.getElementById('customFocusInput').value = prefs.focusMin || 25;
       document.getElementById('customBreakInput').value = prefs.breakMin || 5;
+      var activeChk = document.getElementById('activeIngredientsOnlyChk');
+      if (activeChk) activeChk.checked = !!prefs.activeIngredientsOnly;
+      var langPrefSel = document.getElementById('outputLangPref');
+      if (langPrefSel) langPrefSel.value = prefs.outputLang || 'auto';
       applyI18n();
+      updateChatModeUI();
       updatePomoUI();
       updateDashboardStats();
     }
@@ -1392,14 +1530,91 @@
       showToast('تم حفظ مدة المؤقت', 'success');
     }
 
-    /* AI Proxy */
+    /* AI Proxy + Client Rate Limiting */
     var WORKER_PROXY_URLS = [
       { url: 'https://quizme-groq-proxy.bakrelshaar.workers.dev', label: 'Groq Proxy' },
       { url: 'https://icy-wood-6e59.bakrelshaar.workers.dev', label: 'OpenRouter' }
     ];
     var lastUsedProviderLabel = 'Groq Proxy';
 
+    var RL_MAX_PER_MIN = 6;
+    var RL_MIN_GAP_MS = 2000;
+    var rlCountdownTimer = null;
+    var rlUntilMs = 0;
+
+    function checkClientRateLimit() {
+      var now = Date.now();
+      if (rlUntilMs > now) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((rlUntilMs - now) / 1000)) };
+      }
+      var list = safeJsonParse(localStorage.getItem(RATE_LIMIT_KEY), []);
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (ts) { return typeof ts === 'number' && (now - ts) < 60000; });
+      if (list.length && (now - list[list.length - 1]) < RL_MIN_GAP_MS) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((RL_MIN_GAP_MS - (now - list[list.length - 1])) / 1000)) };
+      }
+      if (list.length >= RL_MAX_PER_MIN) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((60000 - (now - list[0])) / 1000)) };
+      }
+      list.push(now);
+      localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(list));
+      return { ok: true, retryAfter: 0 };
+    }
+
+    function startRateLimitCountdown(seconds) {
+      var waitSec = Math.max(1, Math.ceil(Number(seconds) || 15));
+      rlUntilMs = Date.now() + waitSec * 1000;
+      var banner = document.getElementById('rateLimitBanner');
+      var bannerText = document.getElementById('rateLimitBannerText');
+      var sendBtn = document.getElementById('sendOnlineChatBtn');
+      var genBtn = document.getElementById('generateStartBtn');
+
+      function tick() {
+        var left = Math.max(0, Math.ceil((rlUntilMs - Date.now()) / 1000));
+        if (left > 0) {
+          if (banner && bannerText) {
+            bannerText.textContent = t('rateLimitMsg', { s: left });
+            banner.classList.add('show');
+          }
+          if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="ti ti-hourglass-low"></i> ' + escapeHtml(t('rateLimitBtnWait', { s: left }));
+          }
+          if (genBtn) {
+            genBtn.disabled = true;
+            genBtn.innerHTML = '<i class="ti ti-hourglass-low"></i> ' + escapeHtml(t('rateLimitBtnWait', { s: left }));
+          }
+        } else {
+          clearInterval(rlCountdownTimer);
+          rlCountdownTimer = null;
+          rlUntilMs = 0;
+          if (banner) banner.classList.remove('show');
+          if (sendBtn && !isChatSending) {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>' + escapeHtml(t('send')) + '</span> <i class="ti ti-send"></i>';
+          }
+          if (genBtn) {
+            genBtn.disabled = false;
+            genBtn.innerHTML = '<i class="ti ti-rocket"></i> <span>' + escapeHtml(t('generateBtn')) + '</span>';
+          }
+        }
+      }
+
+      clearInterval(rlCountdownTimer);
+      tick();
+      rlCountdownTimer = setInterval(tick, 1000);
+      showToast(t('rateLimitMsg', { s: waitSec }), 'error');
+    }
+
     async function fetchProxyWithFallback(payload, timeoutMs) {
+      var rl = checkClientRateLimit();
+      if (!rl.ok) {
+        var rlErr = new Error('RATE_LIMITED');
+        rlErr.retryAfter = rl.retryAfter;
+        startRateLimitCountdown(rl.retryAfter);
+        throw rlErr;
+      }
+
       var lastErr = null;
       var ms = timeoutMs || 25000;
       for (var i = 0; i < WORKER_PROXY_URLS.length; i++) {
@@ -1414,6 +1629,15 @@
             body: JSON.stringify(payload)
           });
           clearTimeout(timer);
+          if (res.status === 429) {
+            var retryAfterHdr = parseInt(res.headers.get('Retry-After') || '0', 10);
+            var body429 = await res.clone().json().catch(function () { return {}; });
+            var waitSec = body429.retryAfter || retryAfterHdr || 20;
+            var wErr = new Error('RATE_LIMITED');
+            wErr.retryAfter = waitSec;
+            startRateLimitCountdown(waitSec);
+            throw wErr;
+          }
           if (res.ok) {
             lastUsedProviderLabel = entry.label;
             var pill = document.getElementById('onlineChatStatusPill');
@@ -1421,7 +1645,11 @@
             return res;
           }
           lastErr = new Error('HTTP ' + res.status);
-        } catch (err) { clearTimeout(timer); lastErr = err; }
+        } catch (err) {
+          clearTimeout(timer);
+          if (err && err.message === 'RATE_LIMITED') throw err;
+          lastErr = err;
+        }
       }
       throw lastErr || new Error('Fail');
     }
@@ -1480,8 +1708,12 @@
           showToast('لم يتم العثور على نص قابل للقراءة', 'error');
         }
       } catch (err) {
-        statusEl.textContent = 'خطأ في المعالجة.';
-        showToast('حدث خطأ أثناء معالجة الملف', 'error');
+        if (err && err.message === 'RATE_LIMITED') {
+          statusEl.textContent = t('rateLimitMsg', { s: err.retryAfter || 15 });
+        } else {
+          statusEl.textContent = 'خطأ في المعالجة.';
+          showToast('حدث خطأ أثناء معالجة الملف', 'error');
+        }
       } finally {
         event.target.value = '';
       }
@@ -1516,19 +1748,29 @@
     var currentQuiz = { title: '', questions: [], originalQuestions: [], currentIndex: 0, userAnswers: {}, score: 0, timerSeconds: 0, timerInterval: null };
 
     function getQuestionPrompt(mode, count, difficulty) {
+      var titleCtx = document.getElementById('quizTitleInput').value || '';
+      var langMode = resolveOutputLanguage(titleCtx);
+      var activeOnly = isActiveIngredientsOnly(titleCtx);
+      var notMentionedPhrase = langMode === 'en_only' ? 'Not mentioned in the lecture' : 'غير مذكور في المحاضرة';
       var diffDesc = {
-        easy: 'Basics and recall questions',
-        college: 'Standard university level, mix of concept and application',
-        traps: 'Hard, focusing on clinical cases, drug-drug interactions, and contraindications'
+        easy: 'Basics and recall questions directly from the lecture text',
+        college: 'Standard university level, mix of concept and application strictly from the lecture text',
+        traps: 'Hard, focusing on clinical cases, interactions, and contraindications ONLY if stated in the lecture text'
       };
-      return 'You are a professional Pharmacy Professor. Create ' + count + ' high-quality questions of type "' + mode + '" based ONLY on the provided lecture text.\n' +
+      var activeRule = activeOnly
+        ? '\n- ACTIVE INGREDIENTS ONLY: Strictly exclude ALL brand/trade names and ALL dosage calculations from prompts, options, answers, and explanations.'
+        : '';
+
+      return 'You are a professional Pharmacy Professor operating in STRICT LECTURE-ONLY MODE.\n' +
+        'Create ' + count + ' high-quality questions of type "' + mode + '" based EXCLUSIVELY on the provided lecture text.\n' +
         'Difficulty level: ' + (diffDesc[difficulty] || diffDesc.college) + '.\n\n' +
-        'RULES:\n' +
-        '1. Output MUST be a valid JSON array of objects.\n' +
-        '2. Each object: { "type": "mcq"|"tf"|"fill", "prompt": "...", "options": ["A", "B", "C", "D"] (only for mcq/tf), "answer": "correct string", "explanation": "Explain WHY this is correct and use Markdown/LaTeX for scientific formulas if needed." }\n' +
-        '3. For clinical cases (difficulty: traps), provide a scenario then ask a question.\n' +
-        '4. Language: If the lecture is Arabic, generate questions in Arabic but keep scientific terms in English. If English, keep English.\n' +
-        '5. Do NOT include anything else but the JSON array.';
+        'MANDATORY STRICT RULES:\n' +
+        '1. Output MUST be a valid JSON array of objects ONLY (no markdown fences, no extra prose).\n' +
+        '2. Each object: { "type": "mcq"|"tf"|"fill", "prompt": "...", "options": ["...", "...", "...", "..."] (only for mcq/tf), "answer": "exact correct option or word", "explanation": "Explain WHY using ONLY facts explicitly present in the lecture text. Use Markdown/LaTeX if needed." }\n' +
+        '3. STRICT LECTURE-ONLY: NEVER add drugs, doses, mechanisms, rules, or exceptions from outside the lecture text. If a detail is absent from the text, write "' + notMentionedPhrase + '" (do not invent or guess).' +
+        activeRule + '\n' +
+        '4. ' + buildLanguageRule(langMode, true) + '\n' +
+        '5. NEVER mix external knowledge into quiz questions, options, or explanations.';
     }
 
     async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
@@ -1597,6 +1839,9 @@
         };
         launchQuizView();
       } catch (e) {
+        if (e && e.message === 'RATE_LIMITED') {
+          return;
+        }
         showToast('تعذر الاتصال بالـ AI، جاري المحاولة بالمحرك المحلي...', 'error');
         var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, parseInt(document.getElementById('qCountSelect').value, 10));
         if (localQs.length) {
@@ -1615,8 +1860,10 @@
           showToast('النص غير كافٍ لتوليد أسئلة محلياً.', 'error');
         }
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="ti ti-rocket"></i> ' + escapeHtml(t('generateBtn'));
+        if (rlUntilMs <= Date.now()) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="ti ti-rocket"></i> <span>' + escapeHtml(t('generateBtn')) + '</span>';
+        }
       }
     }
 
@@ -1805,19 +2052,49 @@
       });
     }
 
-    /* Chat & Persistent Sessions (FIXED) */
+    /* Chat Modes (Lecture vs Open) & Persistent Sessions */
+    function getActiveChatObj() {
+      return chatMode === 'open' ? openChat : currentChat;
+    }
+
+    function updateChatModeUI() {
+      var lecBtn = document.getElementById('chatModeLectureBtn');
+      var openBtn = document.getElementById('chatModeOpenBtn');
+      var quickRow = document.getElementById('lectureQuickActionsRow');
+      var hintText = document.getElementById('chatModeHintText');
+      var panelTitle = document.getElementById('chatPanelTitle');
+      if (lecBtn) {
+        lecBtn.classList.toggle('active', chatMode === 'lecture');
+        lecBtn.setAttribute('aria-selected', chatMode === 'lecture' ? 'true' : 'false');
+      }
+      if (openBtn) {
+        openBtn.classList.toggle('active', chatMode === 'open');
+        openBtn.setAttribute('aria-selected', chatMode === 'open' ? 'true' : 'false');
+      }
+      if (quickRow) quickRow.style.display = chatMode === 'open' ? 'none' : 'flex';
+      if (hintText) hintText.textContent = chatMode === 'open' ? t('openHint') : t('lectureHint');
+      if (panelTitle) panelTitle.textContent = chatMode === 'open' ? t('openChatTitle') : t('chatTitle');
+    }
+
+    function setChatMode(mode) {
+      chatMode = mode === 'open' ? 'open' : 'lecture';
+      updateChatModeUI();
+      renderChatBox();
+    }
+
     function renderChatBox() {
       var box = document.getElementById('onlineAiChatBox');
       if (!box) return;
       box.innerHTML = '';
-      if (!currentChat.messages.length) {
+      var activeChat = getActiveChatObj();
+      if (!activeChat.messages.length) {
         var welcome = document.createElement('div');
         welcome.className = 'online-chat-msg assistant';
-        welcome.textContent = t('welcomeMsg');
+        welcome.textContent = chatMode === 'open' ? t('openWelcomeMsg') : t('welcomeMsg');
         box.appendChild(welcome);
         return;
       }
-      currentChat.messages.forEach(function (msg, idx) {
+      activeChat.messages.forEach(function (msg, idx) {
         appendBubbleElement(msg.role, msg.content, idx);
       });
       box.scrollTop = box.scrollHeight;
@@ -1888,6 +2165,14 @@
     }
 
     function startNewChatSession() {
+      if (chatMode === 'open') {
+        if (!openChat.messages.length) { showToast('الشات المفتوح فارغ بالفعل', 'info'); return; }
+        openChat = { messages: [] };
+        saveOpenChat();
+        renderChatBox();
+        showToast('تم فتح شات مفتوح جديد', 'success');
+        return;
+      }
       if (currentChat.messages.length) {
         persistCurrentSessionSnapshot();
       }
@@ -1898,6 +2183,18 @@
     }
 
     function clearOnlineAiChat() {
+      if (chatMode === 'open') {
+        if (!openChat.messages.length) {
+          showToast('المحادثة فارغة بالفعل', 'info');
+          return;
+        }
+        if (!confirm(t('clearChatConfirm'))) return;
+        openChat = { messages: [] };
+        saveOpenChat();
+        renderChatBox();
+        showToast(t('chatCleared'), 'success');
+        return;
+      }
       if (!currentChat.messages.length) {
         showToast('المحادثة فارغة بالفعل', 'info');
         return;
@@ -1913,55 +2210,139 @@
       showToast(t('chatCleared'), 'success');
     }
 
+    function buildChatSystemPrompt(actionType, isOpenMode, userText) {
+      var langMode = resolveOutputLanguage(userText);
+      var langRule = buildLanguageRule(langMode, false);
+      var activeOnly = isActiveIngredientsOnly(userText);
+      var notMentioned = langMode === 'en_only' ? 'Not mentioned in the lecture' : 'غير مذكور في المحاضرة';
+      var activeRule = activeOnly
+        ? '\n- ACTIVE INGREDIENTS ONLY: Exclude ALL brand/trade names and ALL dosage calculations.'
+        : '';
+
+      if (isOpenMode) {
+        return 'You are a helpful, clear Study & General AI Tutor in OPEN CHAT mode.\n' +
+          '- You are NOT restricted to any lecture file; answer any general or study question freely and accurately.\n' +
+          '- Use clean Markdown (headings, bullets, tables) and LaTeX ($...$) for formulas when helpful.' +
+          activeRule + '\n' +
+          '- ' + langRule;
+      }
+
+      var isStrictAction = ['summarize', 'keypoints', 'traps', 'flashcards'].indexOf(actionType) !== -1;
+      if (isStrictAction) {
+        return 'You are an expert Pharmacy Professor operating in STRICT LECTURE-ONLY MODE.\n' +
+          'MANDATORY RULES:\n' +
+          '- Use ONLY facts explicitly written in the provided lecture text.\n' +
+          '- NEVER add drugs, doses, mechanisms, rules, or exceptions from outside the lecture.\n' +
+          '- If any requested detail is missing from the lecture, explicitly write: "' + notMentioned + '".' +
+          activeRule + '\n' +
+          '- Format cleanly with Markdown headings, bullets, bold terms, tables when useful, and LaTeX ($...$) for formulas.\n' +
+          '- ' + langRule;
+      }
+
+      // Controlled Out-of-Lecture Mode (typed open questions inside Lecture Chat or 'explain')
+      var fromHeader = langMode === 'en_only' ? 'From the lecture:' : 'من المحاضرة:';
+      var extHeader = langMode === 'en_only' ? 'External addition:' : 'إضافة خارجية:';
+      return 'You are a helpful Pharmacy Tutor answering inside LECTURE CHAT (Controlled Out-of-Lecture Mode).\n' +
+        'MANDATORY SEPARATION RULES:\n' +
+        '- Always split your answer clearly into two labeled sections:\n' +
+        '  1) **' + fromHeader + '** — strictly facts present in the provided lecture text (or write "' + notMentioned + '" if absent).\n' +
+        '  2) **' + extHeader + '** — helpful background explanation, mechanism intuition, or practical comparison ONLY when needed for understanding (clearly marked as outside the lecture).' +
+        activeRule + '\n' +
+        '- Use Markdown and LaTeX ($...$) for formulas.\n' +
+        '- ' + langRule;
+    }
+
     async function sendOnlineChatMessage(overridePrompt, actionType, autoOpenPdf) {
+      if (isChatSending) return;
+      if (rlUntilMs > Date.now()) {
+        startRateLimitCountdown(Math.ceil((rlUntilMs - Date.now()) / 1000));
+        return;
+      }
+
       var inp = document.getElementById('onlineAiChatInput');
       var txt = (typeof overridePrompt === 'string' ? overridePrompt : inp.value).trim();
       if (!txt) return;
+
+      var isOpenMode = (chatMode === 'open');
+      var isStrictAction = !isOpenMode && ['summarize', 'keypoints', 'traps', 'flashcards'].indexOf(actionType) !== -1;
+      var lecture = isOpenMode ? '' : document.getElementById('lectureTextInput').value.trim().slice(0, 12000);
+
+      if (isStrictAction && lecture.length < 30) {
+        showToast(t('lectureNeededForStrict'), 'error');
+        return;
+      }
+
       if (typeof overridePrompt !== 'string') inp.value = '';
 
-      if (!currentChat.id) currentChat.id = 'chat_' + Date.now();
-      currentChat.messages.push({ role: 'user', content: txt, action: actionType || 'chat' });
+      var activeChat = getActiveChatObj();
+      if (!isOpenMode && !currentChat.id) currentChat.id = 'chat_' + Date.now();
+      activeChat.messages.push({ role: 'user', content: txt, action: actionType || 'chat' });
+      if (isOpenMode) saveOpenChat();
       renderChatBox();
 
+      var sendBtn = document.getElementById('sendOnlineChatBtn');
+      isChatSending = true;
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="ti ti-loader animate-spin"></i>';
+      }
+
       var loadingEl = appendBubbleElement('assistant', '⏳ جاري التفكير...');
-      var lecture = document.getElementById('lectureTextInput').value.slice(0, 12000);
-      var sysPrompt = actionType === 'summarize'
-        ? 'You are an expert Pharmacy Professor. Create a clear, well-structured, comprehensive lecture summary ideal for printing to PDF. Use Markdown headings (##), bullet points, bold key terms, comparison tables when appropriate, and LaTeX ($...$) for formulas/chemical notations. Respond in Arabic while keeping scientific/medical terms in English.'
-        : 'You are a helpful Pharmacy Tutor. Use Markdown for lists/tables and LaTeX ($...$) for chemical formulas. Answer clearly in Arabic while keeping scientific terms in English.';
+      var sysPrompt = buildChatSystemPrompt(actionType, isOpenMode, txt);
+      var userPayload = (!isOpenMode && lecture)
+        ? 'Lecture Text:\n' + lecture + '\n\nUser Request: ' + txt
+        : txt;
 
       try {
         var res = await fetchProxyWithFallback({
           action: 'chat',
           messages: [
             { role: 'system', content: sysPrompt },
-            { role: 'user', content: (lecture ? 'Lecture:\n' + lecture + '\n\n' : '') + 'Request: ' + txt }
+            { role: 'user', content: userPayload }
           ]
         }, 35000);
         var data = await res.json();
         var reply = data.reply || data.content || 'لم يصل رد.';
-        currentChat.messages.push({ role: 'assistant', content: reply, action: actionType || 'chat' });
-        if (actionType === 'summarize') {
-          currentChat.lastSummary = reply;
+        activeChat.messages.push({ role: 'assistant', content: reply, action: actionType || 'chat' });
+        if (!isOpenMode) {
+          if (actionType === 'summarize') currentChat.lastSummary = reply;
+          persistCurrentSessionSnapshot();
+        } else {
+          saveOpenChat();
         }
-        persistCurrentSessionSnapshot();
         renderChatBox();
-        if (autoOpenPdf) {
+        if (autoOpenPdf && !isOpenMode) {
           openPdfExportModal('summary');
         }
       } catch (e) {
         if (loadingEl && loadingEl.parentNode) loadingEl.parentNode.removeChild(loadingEl);
-        appendBubbleElement('error', 'خطأ في الاتصال بالـ AI. حاول مرة أخرى.');
-        showToast('فشل الاتصال بخادم الـ AI', 'error');
+        if (e && e.message === 'RATE_LIMITED') {
+          appendBubbleElement('error', t('rateLimitMsg', { s: e.retryAfter || 15 }));
+        } else {
+          appendBubbleElement('error', 'خطأ في الاتصال بالـ AI. حاول مرة أخرى.');
+          showToast('فشل الاتصال بخادم الـ AI', 'error');
+        }
+      } finally {
+        isChatSending = false;
+        if (sendBtn && rlUntilMs <= Date.now()) {
+          sendBtn.disabled = false;
+          sendBtn.innerHTML = '<span>' + escapeHtml(t('send')) + '</span> <i class="ti ti-send"></i>';
+        }
       }
     }
 
     function runOnlineChatAction(act, autoOpenPdf) {
+      if (chatMode === 'open') {
+        setChatMode('lecture');
+      }
       var prompts = {
-        summarize: 'لخص المحاضرة بالكامل بشكل منظم يصلح للطباعة والمذاكرة، مع عناوين واضحة وجداول مقارنة وأهم النقاط والملاحظات الإكلينيكية.',
-        explain: 'اشرح الميكانيزمات والمفاهيم الصعبة في المحاضرة بأسلوب مبسط مع أمثلة.',
-        keypoints: 'استخرج أهم المصطلحات والأدوية والجرعات والآثار الجانبية في جدول واضح.',
-        traps: 'استخرج تريكات الامتحان والتحذيرات والتداخلات الدوائية المهمة.',
-        flashcards: 'أنشئ 6 أسئلة مراجعة سريعة (Flashcards) مع الإجابة النموذجية لكل سؤال.'
+        summarize: 'لخص المحاضرة بالكامل بشكل منظم يصلح للطباعة والمذاكرة، مع عناوين واضحة وجداول مقارنة وأهم النقاط المذكورة فقط في المحاضرة.',
+        explain: 'اشرح الميكانيزمات والمفاهيم الصعبة في المحاضرة بأسلوب مبسط مع الفصل الواضح بين «من المحاضرة:» و«إضافة خارجية:».',
+        keypoints: isActiveIngredientsOnly('')
+          ? 'استخرج أهم المصطلحات والمواد الفعالة والآثار الجانبية المذكورة فقط في المحاضرة في جدول واضح (بدون أسماء تجارية أو جرعات حسابية)، واكتب «غير مذكور في المحاضرة» لأي خانة غير موجودة.'
+          : 'استخرج أهم المصطلحات والأدوية والجرعات والآثار الجانبية المذكورة فقط في المحاضرة في جدول واضح، واكتب «غير مذكور في المحاضرة» لأي خانة غير موجودة.',
+        traps: 'استخرج تريكات الامتحان والتحذيرات والتداخلات الدوائية المذكورة فقط في المحاضرة.',
+        flashcards: 'أنشئ 6 أسئلة مراجعة سريعة (Flashcards) من نص المحاضرة فقط مع الإجابة النموذجية لكل سؤال.'
       };
       sendOnlineChatMessage(prompts[act] || act, act, !!autoOpenPdf);
     }
@@ -1978,6 +2359,14 @@
     }
 
     function exportLectureSummaryPDF(forceFreshSummary) {
+      if (chatMode === 'open') {
+        if (openChat.messages.length) {
+          openPdfExportModal('full_chat', '', openChat.messages, t('openChatTitle'));
+        } else {
+          showToast(t('noContentToExport'), 'error');
+        }
+        return;
+      }
       var lectureText = document.getElementById('lectureTextInput').value.trim();
       var existingSummary = currentChat.lastSummary || '';
 
@@ -2336,6 +2725,15 @@
 
     function openGuideModal() { document.getElementById('guideModalBackdrop').classList.add('open'); }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('open'); }
+
+    /* Close any open modal with Escape key (skill.md §4) */
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        closeChatHistoryModal();
+        closePdfExportModal();
+        closeGuideModal();
+      }
+    });
 
     function updateDashboardStats() {
       var h = appData.history || [];
