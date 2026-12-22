@@ -14,10 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <style>
@@ -432,6 +433,9 @@
         break-inside: avoid;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -803,7 +807,7 @@
         return token;
       });
 
-      var html = window.marked
+      var html = (window.marked && window.DOMPurify)
         ? marked.parse(text, { gfm: true, breaks: true })
         : escapeHtml(text).replace(/\n/g, '<br>');
 
@@ -813,7 +817,7 @@
         });
       });
 
-      el.innerHTML = html;
+      el.innerHTML = window.DOMPurify ? DOMPurify.sanitize(html) : html;
 
       if (window.renderMathInElement) {
         try {
@@ -1663,6 +1667,34 @@
       });
     }
 
+    var OCR_MAX_PAGES = 5;
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    async function ocrScannedPdf(pdf) {
+      var out = [];
+      var pages = Math.min(pdf.numPages, OCR_MAX_PAGES);
+      for (var i = 1; i <= pages; i++) {
+        var page = await pdf.getPage(i);
+        var viewport = page.getViewport({ scale: 1.5 });
+        var canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+        if (i > 1) await wait(2100);
+        try {
+          var res = await fetchProxyWithFallback({ action: 'ocr', images: [canvas.toDataURL('image/jpeg', 0.8)] }, 35000);
+          var data = await res.json();
+          if (data.text) out.push(data.text);
+        } catch (e) {
+          if (!out.length) throw e;
+          showToast('تم قراءة ' + out.length + ' صفحة فقط من الملف المصور', 'info');
+          return out.join('\n');
+        }
+      }
+      if (pdf.numPages > pages) showToast('ملف مصور: تمت قراءة أول ' + pages + ' صفحات فقط', 'info');
+      return out.join('\n');
+    }
+
     async function handleLectureFileUpload(event) {
       var files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -1683,26 +1715,38 @@
           } else if (nameLower.endsWith('.pdf')) {
             var ab = await file.arrayBuffer();
             if (!window.pdfjsLib) throw new Error('pdf.js not loaded');
-            var pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+            var pdf = await pdfjsLib.getDocument({ data: ab, isEvalSupported: false }).promise;
             var pdfText = '';
             for (var i = 1; i <= pdf.numPages; i++) {
               var page = await pdf.getPage(i);
               var content = await page.getTextContent();
               pdfText += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
             }
-            if (pdfText.trim()) collected.push(pdfText.trim());
+            if (pdfText.trim().length >= 50) {
+              collected.push(pdfText.trim());
+            } else {
+              var scanned = await ocrScannedPdf(pdf);
+              if (scanned) collected.push(scanned);
+            }
           } else {
             var txt = await file.text();
             if (txt.trim()) collected.push(txt.trim());
           }
         }
         if (collected.length) {
-          textEl.value = (textEl.value.trim() ? textEl.value.trim() + '\n\n' : '') + collected.join('\n\n');
-          if (!titleEl.value.trim() && files[0].name) {
+          if (typeof currentChat !== 'undefined' && currentChat.messages && currentChat.messages.length) {
+            persistCurrentSessionSnapshot();
+          }
+          currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+          saveCurrentChat();
+          if (chatMode === 'lecture') renderChatBox();
+
+          textEl.value = collected.join('\n\n');
+          if (files[0] && files[0].name) {
             titleEl.value = files[0].name.replace(/\.[^.]+$/, '');
           }
-          statusEl.textContent = 'تم استخراج النص من ' + files.length + ' ملف بنجاح!';
-          showToast('تم تحميل المحاضرة بنجاح', 'success');
+          statusEl.textContent = 'تم استبدال المحاضرة واستخراج النص من ' + files.length + ' ملف بنجاح!';
+          showToast('تم تحميل المحاضرة الجديدة وتحديث العنوان', 'success');
         } else {
           statusEl.textContent = 'لم يتم العثور على نص داخل الملف.';
           showToast('لم يتم العثور على نص قابل للقراءة', 'error');
@@ -1773,13 +1817,16 @@
         '5. NEVER mix external knowledge into quiz questions, options, or explanations.';
     }
 
-    async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
-      var prompt = getQuestionPrompt(mode, count, difficulty);
+    var CHUNK_SIZE = 12000;
+    var MAX_CHUNKS = 4;
+    var coverageWarning = '';
+
+    async function requestQuestions(prompt, chunk) {
       var res = await fetchProxyWithFallback({
         action: 'chat',
         messages: [
           { role: 'system', content: prompt },
-          { role: 'user', content: 'Lecture Text:\n' + rawText.slice(0, 12000) }
+          { role: 'user', content: 'Lecture Text:\n' + chunk }
         ]
       }, 30000);
       var data = await res.json();
@@ -1787,6 +1834,31 @@
       var jsonMatch = text.match(/\[[\s\S]*\]/);
       if (jsonMatch) return JSON.parse(jsonMatch[0]);
       throw new Error('Invalid AI format');
+    }
+
+    async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
+      var total = parseInt(count, 10);
+      var parts = Math.max(1, Math.min(Math.ceil(rawText.length / CHUNK_SIZE), total, MAX_CHUNKS));
+      var size = Math.ceil(rawText.length / parts);
+      var all = [];
+      var failed = 0;
+      coverageWarning = '';
+      for (var i = 0; i < parts; i++) {
+        var n = Math.floor(total / parts) + (i < total % parts ? 1 : 0);
+        var chunk = rawText.slice(i * size, (i + 1) * size).slice(0, CHUNK_SIZE);
+        if (i > 0) await wait(2100);
+        try {
+          var qs = await requestQuestions(getQuestionPrompt(mode, n, difficulty), chunk);
+          all = all.concat(qs.slice(0, n));
+        } catch (e) {
+          if (!all.length && i === parts - 1) throw e;
+          if (e && e.message === 'RATE_LIMITED' && !all.length) throw e;
+          failed++;
+        }
+      }
+      if (!all.length) throw new Error('Empty questions');
+      if (failed || size > CHUNK_SIZE) coverageWarning = 'تنبيه: الأسئلة لا تغطي المحاضرة كاملة';
+      return all;
     }
 
     function launchQuizView() {
@@ -1802,10 +1874,12 @@
       if (currentQuiz.timerSeconds > 0) {
         timerBadge.style.display = 'inline-flex';
         updateTimerDisplay();
+        var endAt = Date.now() + currentQuiz.timerSeconds * 1000;
         currentQuiz.timerInterval = setInterval(function () {
-          if (currentQuiz.timerSeconds > 0) { currentQuiz.timerSeconds--; updateTimerDisplay(); }
-          else { finishQuiz(); }
-        }, 1000);
+          currentQuiz.timerSeconds = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+          updateTimerDisplay();
+          if (currentQuiz.timerSeconds === 0) finishQuiz();
+        }, 500);
       } else {
         timerBadge.style.display = 'none';
       }
@@ -1838,11 +1912,12 @@
           timerInterval: null
         };
         launchQuizView();
+        if (coverageWarning) showToast(coverageWarning, 'info');
       } catch (e) {
         if (e && e.message === 'RATE_LIMITED') {
           return;
         }
-        showToast('تعذر الاتصال بالـ AI، جاري المحاولة بالمحرك المحلي...', 'error');
+        showToast('تعذر الاتصال بالـ AI، سيتم استخدام المحرك المحلي (أسئلة أكمل الفراغ فقط)', 'error');
         var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, parseInt(document.getElementById('qCountSelect').value, 10));
         if (localQs.length) {
           currentQuiz = {
@@ -1902,7 +1977,7 @@
           b.className = 'option-btn';
           if (prev !== undefined) {
             b.disabled = true;
-            if (String(opt).trim().toLowerCase() === String(q.answer).trim().toLowerCase()) b.classList.add('correct');
+            if (normalizeAnswer(opt) === normalizeAnswer(q.answer)) b.classList.add('correct');
             else if (opt === prev) b.classList.add('wrong');
           }
           b.innerHTML = '<span class="option-letter">' + (letters[idx] || (idx + 1)) + '</span><span>' + escapeHtml(opt) + '</span>';
@@ -1935,6 +2010,19 @@
       }
     }
 
+    function normalizeAnswer(v) {
+      return String(v || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[.،,؛;!؟?]+$/, '');
+    }
+
     function submitFillAnswer() {
       var inp = document.getElementById('fillBlankInput');
       if (!inp) return;
@@ -1947,14 +2035,14 @@
       var cleaned = String(val || '').trim();
       if (!cleaned) return;
       currentQuiz.userAnswers[currentQuiz.currentIndex] = cleaned;
-      if (cleaned.toLowerCase() === String(currentQuiz.questions[currentQuiz.currentIndex].answer || '').trim().toLowerCase()) {
+      if (normalizeAnswer(cleaned) === normalizeAnswer(currentQuiz.questions[currentQuiz.currentIndex].answer)) {
         currentQuiz.score++;
       }
       renderCurrentQuestion();
     }
 
     function showFeedback(q, ans) {
-      var isOk = String(ans || '').trim().toLowerCase() === String(q.answer || '').trim().toLowerCase();
+      var isOk = normalizeAnswer(ans) === normalizeAnswer(q.answer);
       var fb = document.getElementById('instantFeedbackBox');
       fb.className = 'feedback-box show ' + (isOk ? 'ok' : 'err');
       fb.innerHTML = '<strong>' + (isOk ? '✅ إجابة صحيحة!' : '❌ خطأ! الإجابة الصحيحة: ' + escapeHtml(q.answer)) + '</strong><div class="expl-text md-body" style="margin-top:6px;"></div>';
@@ -1990,7 +2078,7 @@
 
       var wrongCount = currentQuiz.questions.filter(function (q, i) {
         var ua = currentQuiz.userAnswers[i] || '';
-        return ua.trim().toLowerCase() !== String(q.answer || '').trim().toLowerCase();
+        return normalizeAnswer(ua) !== normalizeAnswer(q.answer);
       }).length;
       document.getElementById('retryWrongBtn').style.display = wrongCount > 0 ? 'inline-flex' : 'none';
 
@@ -1998,7 +2086,7 @@
       reviewContainer.innerHTML = '';
       currentQuiz.questions.forEach(function (q, i) {
         var ua = currentQuiz.userAnswers[i] || '—';
-        var isOk = ua.trim().toLowerCase() === String(q.answer || '').trim().toLowerCase();
+        var isOk = normalizeAnswer(ua) === normalizeAnswer(q.answer);
         var item = document.createElement('div');
         item.className = 'review-item ' + (isOk ? 'is-correct' : 'is-wrong');
         var explHtml = q.explanation ? '<div class="review-expl md-body" style="margin-top:6px; font-size:0.9rem; color:var(--text-muted);"></div>' : '';
@@ -2025,7 +2113,7 @@
     function retryWrongOnly() {
       var wrongs = currentQuiz.questions.filter(function (q, i) {
         var ua = currentQuiz.userAnswers[i] || '';
-        return ua.trim().toLowerCase() !== String(q.answer || '').trim().toLowerCase();
+        return normalizeAnswer(ua) !== normalizeAnswer(q.answer);
       });
       if (!wrongs.length) return;
       currentQuiz.questions = wrongs;
