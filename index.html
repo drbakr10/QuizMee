@@ -1818,7 +1818,7 @@
     }
 
     var CHUNK_SIZE = 12000;
-    var MAX_CHUNKS = 4;
+    var MAX_CHUNKS = 6;
     var coverageWarning = '';
 
     async function requestQuestions(prompt, chunk) {
@@ -1842,22 +1842,41 @@
       var size = Math.ceil(rawText.length / parts);
       var all = [];
       var failed = 0;
+      var covered = 0;
       coverageWarning = '';
       for (var i = 0; i < parts; i++) {
         var n = Math.floor(total / parts) + (i < total % parts ? 1 : 0);
         var chunk = rawText.slice(i * size, (i + 1) * size).slice(0, CHUNK_SIZE);
         if (i > 0) await wait(2100);
-        try {
-          var qs = await requestQuestions(getQuestionPrompt(mode, n, difficulty), chunk);
+        var qs = null;
+        var lastError = null;
+        for (var attempt = 0; attempt < 2 && !qs; attempt++) {
+          try {
+            qs = await requestQuestions(getQuestionPrompt(mode, n, difficulty), chunk);
+          } catch (e) {
+            lastError = e;
+            if (attempt === 0) {
+              var limited = e && e.message === 'RATE_LIMITED';
+              var pause = limited ? Math.min(e.retryAfter || 20, 60) + 1 : 3;
+              if (limited) showToast('انتظار ' + pause + ' ثانية ثم نكمل التوليد...', 'info');
+              await wait(pause * 1000);
+            }
+          }
+        }
+        if (qs) {
           all = all.concat(qs.slice(0, n));
-        } catch (e) {
-          if (!all.length && i === parts - 1) throw e;
-          if (e && e.message === 'RATE_LIMITED' && !all.length) throw e;
+          covered += chunk.length;
+        } else {
           failed++;
+          if (!all.length && (lastError.message === 'RATE_LIMITED' || i === parts - 1)) throw lastError;
         }
       }
       if (!all.length) throw new Error('Empty questions');
-      if (failed || size > CHUNK_SIZE) coverageWarning = 'تنبيه: الأسئلة لا تغطي المحاضرة كاملة';
+      if (covered < rawText.length) {
+        var pct = Math.floor(covered / rawText.length * 100);
+        coverageWarning = 'الأسئلة غطت ' + pct + '% من المحاضرة: ' +
+          (failed ? 'تعذر توليد بعض الأجزاء، حاول مرة أخرى' : 'المحاضرة طويلة، قسّمها على ملفين');
+      }
       return all;
     }
 
