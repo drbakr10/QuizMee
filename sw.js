@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quizme-offline-v8';
+const CACHE_NAME = 'quizme-offline-v9';
 const CORE_ASSETS = ['./index.html'];
 const STATIC_ASSETS = ['./manifest.json', './icon.png', './splash-exam.png'];
 const CDN_ASSETS = [

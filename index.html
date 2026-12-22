@@ -248,6 +248,8 @@
     .chat-mode-hint { font-size: 0.84rem; color: var(--text-muted); background: var(--cream-alt); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; line-height: 1.6; }
     .rate-limit-banner { display: none; align-items: center; gap: 8px; background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
     .rate-limit-banner.show { display: flex; }
+    .continue-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--baby-blue-soft); border: 1px solid var(--baby-blue); color: var(--baby-blue-deep); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; font-weight: 700; }
+    .continue-bar.show { display: flex; }
     .strict-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
     .pdf-export-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-bottom: 10px; }
     @media (max-width: 600px) { .pdf-export-grid { grid-template-columns: 1fr; } .study-lang-select { width: 100%; } }
@@ -292,7 +294,6 @@
     .history-item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 0.95rem; }
 
-    /* Markdown styling for chat & preview */
     .md-body h1, .md-body h2, .md-body h3, .md-body h4 { color: var(--brown-main); margin: 12px 0 6px; line-height: 1.4; }
     .md-body p { margin: 6px 0; }
     .md-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.92rem; display: block; overflow-x: auto; }
@@ -307,48 +308,11 @@
     .md-body pre { background: #1e293b; color: #f8fafc; padding: 12px; border-radius: 10px; overflow-x: auto; direction: ltr; text-align: left; margin: 10px 0; }
     .md-body pre code { background: transparent; border: none; color: inherit; padding: 0; }
 
-    /* PDF Preview Box inside Modal */
-    .pdf-preview-frame {
-      background: #ffffff;
-      color: #1f2937;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      max-height: 440px;
-      overflow-y: auto;
-      margin: 14px 0;
-    }
-    .pdf-doc-header {
-      border-bottom: 3px solid #7dd3fc;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .pdf-doc-brand {
-      display: inline-block;
-      background: #5c3a21;
-      color: #faf6ef;
-      padding: 3px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .pdf-doc-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #362214;
-      line-height: 1.35;
-    }
-    .pdf-doc-meta {
-      font-size: 0.82rem;
-      color: #6b7280;
-      text-align: left;
-    }
+    .pdf-preview-frame { background: #ffffff; color: #1f2937; border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; max-height: 440px; overflow-y: auto; margin: 14px 0; }
+    .pdf-doc-header { border-bottom: 3px solid #7dd3fc; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .pdf-doc-brand { display: inline-block; background: #5c3a21; color: #faf6ef; padding: 3px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
+    .pdf-doc-title { font-size: 1.35rem; font-weight: 800; color: #362214; line-height: 1.35; }
+    .pdf-doc-meta { font-size: 0.82rem; color: #6b7280; text-align: left; }
     html[dir="ltr"] .pdf-doc-meta { text-align: right; }
     .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.8; }
     .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { color: #5c3a21; margin: 14px 0 6px; }
@@ -360,78 +324,22 @@
     html[dir="ltr"] .pdf-doc-body blockquote { border-right: none; border-left: 4px solid #0284c7; }
     .pdf-doc-body code { background: #f3f4f6; border: 1px solid #e5e7eb; color: #362214; padding: 1px 5px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
     .pdf-doc-q-block { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; font-weight: 700; color: #0c4a6e; margin: 14px 0 8px; }
-    .pdf-doc-footer {
-      margin-top: 22px;
-      padding-top: 10px;
-      border-top: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: #6b7280;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .pdf-doc-footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7280; flex-wrap: wrap; gap: 8px; }
 
     #printableSummaryArea { display: none; }
 
-    /* Print / Save as PDF styling — crisp vector Arabic, tables & KaTeX */
     @media print {
-      @page {
-        size: A4;
-        margin: 14mm 12mm 16mm 12mm;
-      }
-      html, body {
-        background: #ffffff !important;
-        color: #111827 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        min-height: 0 !important;
-        height: auto !important;
-        overflow: visible !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      body > *:not(#printableSummaryArea) {
-        display: none !important;
-      }
-      #printableSummaryArea {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        background: #ffffff !important;
-        color: #111827 !important;
-        font-family: 'Cairo', sans-serif !important;
-        font-size: 10.5pt !important;
-        line-height: 1.75 !important;
-      }
-      .pdf-doc-header {
-        border-bottom: 3px solid #7dd3fc !important;
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 {
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .pdf-doc-body table {
-        display: table !important;
-        width: 100% !important;
-        overflow: visible !important;
-        page-break-inside: auto;
-      }
+      @page { size: A4; margin: 14mm 12mm 16mm 12mm; }
+      html, body { background: #ffffff !important; color: #111827 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body > *:not(#printableSummaryArea) { display: none !important; }
+      #printableSummaryArea { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
+      .pdf-doc-header { border-bottom: 3px solid #7dd3fc !important; page-break-after: avoid; break-after: avoid; }
+      .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { page-break-after: avoid; break-after: avoid; }
+      .pdf-doc-body table { display: table !important; width: 100% !important; overflow: visible !important; page-break-inside: auto; }
       .pdf-doc-body thead { display: table-header-group; }
-      .pdf-doc-body tr, .pdf-doc-body blockquote, .pdf-doc-body pre, .pdf-doc-q-block {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .pdf-doc-body th, .pdf-doc-body td {
-        border: 1px solid #cbd5e1 !important;
-        word-break: break-word;
-      }
-      .pdf-doc-footer {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
+      .pdf-doc-body tr, .pdf-doc-body blockquote, .pdf-doc-body pre, .pdf-doc-q-block { page-break-inside: avoid; break-inside: avoid; }
+      .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1 !important; word-break: break-word; }
+      .pdf-doc-footer { page-break-inside: avoid; break-inside: avoid; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -628,6 +536,10 @@
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('traps')"><i class="ti ti-alert-triangle"></i> <span data-i18n="actTraps">تريكات</span></button>
           <button type="button" class="online-quick-btn" onclick="runOnlineChatAction('flashcards')"><i class="ti ti-cards"></i> <span data-i18n="actFlashcards">مراجعة</span></button>
         </div>
+        <div class="continue-bar" id="continueLectureBar" role="status" aria-live="polite">
+          <span id="continueLectureStatus"></span>
+          <button type="button" class="btn-nav primary" id="continueLectureBtn" onclick="continueLectureExplanation()"><i class="ti ti-player-track-next"></i> <span data-i18n="continueExplain">كمّل الشرح</span></button>
+        </div>
         <div class="rate-limit-banner" id="rateLimitBanner" role="status" aria-live="polite"><i class="ti ti-hourglass-low"></i> <span id="rateLimitBannerText"></span></div>
         <div class="online-chat-box" id="onlineAiChatBox"></div>
         <div class="online-chat-input-row">
@@ -766,7 +678,6 @@
     </div>
   </div>
 
-  <!-- Dedicated printable document area (hidden on screen, shown only during Print/PDF) -->
   <div id="printableSummaryArea" aria-hidden="true"></div>
 
   <script>
@@ -800,7 +711,6 @@
       if (!el) return;
       var text = String(rawText == null ? '' : rawText);
       var mathBlocks = [];
-      // Protect LaTeX formulas from Markdown underscore/asterisk mangling
       text = text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$([^\s$\n](?:\\.|[^$\\\n])*?[^\s$\n]|[^\s$\n])\$/g, function (match) {
         var token = '@@MATH_BLOCK_' + mathBlocks.length + '@@';
         mathBlocks.push(match);
@@ -941,6 +851,8 @@
         actKeypoints: 'المصطلحات',
         actTraps: 'تريكات',
         actFlashcards: 'مراجعة',
+        continueExplain: 'كمّل الشرح',
+        continueStatus: 'تم شرح الجزء {done} من {total} — باقي {rem} أجزاء',
         chatInputPh: 'اكتب سؤالك هنا...',
         send: 'إرسال',
         welcomeMsg: 'أهلاً بك! ارفع المحاضرة بالأعلى، ثم اسألني عن أي شيء فيها أو اضغط "لخص واستخرج PDF".',
@@ -998,7 +910,7 @@
         chatModeOpen: 'شات مفتوح',
         openChatTitle: 'شات مفتوح (خارج المحاضرة)',
         strictBadge: 'التزام صارم بالمحاضرة',
-        lectureHint: 'الأزرار السريعة تلتزم بنص المحاضرة فقط. الأسئلة المفتوحة و«اشرح» تفصل بوضوح بين «من المحاضرة» و«إضافة خارجية».',
+        lectureHint: 'الأزرار السريعة تلتزم بنص المحاضرة وتقسّم المحاضرات الطويلة مع زر «كمّل الشرح». الأسئلة المفتوحة تفصل بين «من المحاضرة» و«إضافة خارجية».',
         openHint: 'شات مستقل تماماً عن المحاضرة — اسأل أي سؤال عام أو دراسي بحرية ولن يختلط بالكويز أو ملخص المحاضرة.',
         openWelcomeMsg: 'أهلاً بك في الشات المفتوح! اسألني أي سؤال عام أو دراسي بحرية (لا يرتبط بأي محاضرة).',
         lectureNeededForStrict: 'ارفع أو الصق نص المحاضرة أولاً لتشغيل هذا الأمر بدقة بدون اختراع معلومات.',
@@ -1063,6 +975,8 @@
         actKeypoints: 'Key Terms',
         actTraps: 'Exam Traps',
         actFlashcards: 'Flashcards',
+        continueExplain: 'Continue Explanation',
+        continueStatus: 'Explained part {done} of {total} — {rem} left',
         chatInputPh: 'Type your question here...',
         send: 'Send',
         welcomeMsg: 'Welcome! Upload a lecture above, then ask anything or click "Summarize & PDF".',
@@ -1120,7 +1034,7 @@
         chatModeOpen: 'Open Chat',
         openChatTitle: 'Open Chat (General)',
         strictBadge: 'Strict Lecture-Only',
-        lectureHint: 'Quick actions stay strictly inside the lecture. Open questions & "Explain" clearly separate "From the lecture" vs "External addition".',
+        lectureHint: 'Quick actions stay strictly inside the lecture and chunk long lectures with a "Continue Explanation" button. Open questions separate "From the lecture" vs "External addition".',
         openHint: 'Completely independent from your lecture — ask any general or study question freely without affecting quizzes or summaries.',
         openWelcomeMsg: 'Welcome to Open Chat! Ask any general or study question freely (not tied to a lecture).',
         lectureNeededForStrict: 'Upload or paste lecture text first to run this strict lecture-only action.',
@@ -1185,6 +1099,8 @@
         actKeypoints: 'Termes clés',
         actTraps: 'Pièges',
         actFlashcards: 'Révision',
+        continueExplain: 'Continuer',
+        continueStatus: 'Partie {done} sur {total} expliquée — {rem} restantes',
         chatInputPh: 'Posez votre question...',
         send: 'Envoyer',
         welcomeMsg: 'Bienvenue ! Importez un cours ci-dessus puis cliquez sur "Résumer & PDF".',
@@ -1242,7 +1158,7 @@
         chatModeOpen: 'Chat libre',
         openChatTitle: 'Chat libre (Général)',
         strictBadge: 'Strictement lié au cours',
-        lectureHint: 'Les actions rapides suivent strictement le cours. Les questions ouvertes séparent « Du cours » et « Ajout externe ».',
+        lectureHint: 'Les actions rapides suivent le cours et découpent les cours longs avec « Continuer ». Les questions ouvertes séparent « Du cours » et « Ajout externe ».',
         openHint: 'Indépendant du cours — posez toute question générale librement sans modifier les quiz ni les résumés.',
         openWelcomeMsg: 'Bienvenue dans le chat libre ! Posez toute question générale ou d’étude.',
         lectureNeededForStrict: 'Importez ou collez d’abord un cours pour cette action stricte.',
@@ -1275,6 +1191,7 @@
       });
       document.getElementById('langSelect').value = lang;
       document.getElementById('aiDifficultySelect').value = prefs.aiDifficulty || 'college';
+      if (typeof updateContinueLectureBar === 'function') updateContinueLectureBar();
       if (typeof renderChatBox === 'function') renderChatBox();
     }
 
@@ -1292,13 +1209,13 @@
     var chatSessions = safeJsonParse(localStorage.getItem(CHAT_HISTORY_KEY), []);
     if (!Array.isArray(chatSessions)) chatSessions = [];
 
-    var currentChat = safeJsonParse(localStorage.getItem(CURRENT_CHAT_KEY), { id: null, title: '', messages: [], lastSummary: '' });
+    var currentChat = safeJsonParse(localStorage.getItem(CURRENT_CHAT_KEY), { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null });
     if (!Array.isArray(currentChat.messages)) currentChat.messages = [];
 
     var openChat = safeJsonParse(localStorage.getItem(OPEN_CHAT_KEY), { messages: [] });
     if (!Array.isArray(openChat.messages)) openChat.messages = [];
 
-    var chatMode = 'lecture'; // 'lecture' | 'open'
+    var chatMode = 'lecture';
     var isChatSending = false;
 
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
@@ -1321,11 +1238,9 @@
     }
 
     function resolveOutputLanguage(userText) {
-      // Explicit request in current message/title ALWAYS wins
       if (detectEnglishOnlyOverride(userText)) return 'en_only';
       var sel = document.getElementById('outputLangPref');
-      var pref = (sel && sel.value) || prefs.outputLang || 'auto';
-      return pref;
+      return (sel && sel.value) || prefs.outputLang || 'auto';
     }
 
     function buildLanguageRule(langMode, isQuiz) {
@@ -1358,6 +1273,7 @@
       if (langPrefSel) langPrefSel.value = prefs.outputLang || 'auto';
       applyI18n();
       updateChatModeUI();
+      updateContinueLectureBar();
       updatePomoUI();
       updateDashboardStats();
     }
@@ -1366,7 +1282,6 @@
     function changeLanguage(l) { prefs.lang = l; savePrefs(); applyPreferences(); }
     function saveGeminiDiffPref(val) { prefs.aiDifficulty = val; savePrefs(); }
 
-    /* PWA Install Prompt */
     var deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
@@ -1386,7 +1301,6 @@
       if (btn) btn.style.display = 'none';
     }
 
-    /* Level Reset (FIXED) */
     function resetLevelProgress() {
       if (!confirm(t('resetLevelConfirm'))) return;
       appData.history = [];
@@ -1398,7 +1312,6 @@
       showToast(t('levelResetDone'), 'success');
     }
 
-    /* Backup & Restore (FIXED) */
     function exportBackupJSON() {
       var payload = {
         exportedAt: new Date().toISOString(),
@@ -1441,7 +1354,6 @@
       event.target.value = '';
     }
 
-    /* Export Quiz Result as PNG (FIXED) */
     function exportQuizResultPNG() {
       var canvas = document.createElement('canvas');
       canvas.width = 900;
@@ -1491,7 +1403,6 @@
       showToast('تم حفظ صورة النتيجة', 'success');
     }
 
-    /* Pomodoro Timer */
     var pomoMode = 'focus', pomoSeconds = (prefs.focusMin || 25) * 60, pomoInterval = null;
     function updatePomoUI() {
       var focusTab = document.getElementById('pomoFocusTab'), breakTab = document.getElementById('pomoBreakTab');
@@ -1534,7 +1445,6 @@
       showToast('تم حفظ مدة المؤقت', 'success');
     }
 
-    /* AI Proxy + Client Rate Limiting */
     var WORKER_PROXY_URLS = [
       { url: 'https://quizme-groq-proxy.bakrelshaar.workers.dev', label: 'Groq Proxy' },
       { url: 'https://icy-wood-6e59.bakrelshaar.workers.dev', label: 'OpenRouter' }
@@ -1572,6 +1482,7 @@
       var bannerText = document.getElementById('rateLimitBannerText');
       var sendBtn = document.getElementById('sendOnlineChatBtn');
       var genBtn = document.getElementById('generateStartBtn');
+      var contBtn = document.getElementById('continueLectureBtn');
 
       function tick() {
         var left = Math.max(0, Math.ceil((rlUntilMs - Date.now()) / 1000));
@@ -1588,6 +1499,7 @@
             genBtn.disabled = true;
             genBtn.innerHTML = '<i class="ti ti-hourglass-low"></i> ' + escapeHtml(t('rateLimitBtnWait', { s: left }));
           }
+          if (contBtn) contBtn.disabled = true;
         } else {
           clearInterval(rlCountdownTimer);
           rlCountdownTimer = null;
@@ -1601,6 +1513,7 @@
             genBtn.disabled = false;
             genBtn.innerHTML = '<i class="ti ti-rocket"></i> <span>' + escapeHtml(t('generateBtn')) + '</span>';
           }
+          if (contBtn && !isChatSending) contBtn.disabled = false;
         }
       }
 
@@ -1737,8 +1650,9 @@
           if (typeof currentChat !== 'undefined' && currentChat.messages && currentChat.messages.length) {
             persistCurrentSessionSnapshot();
           }
-          currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+          currentChat = { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null };
           saveCurrentChat();
+          updateContinueLectureBar();
           if (chatMode === 'lecture') renderChatBox();
 
           textEl.value = collected.join('\n\n');
@@ -1770,7 +1684,6 @@
       showToast('تم تحميل النص التجريبي', 'success');
     }
 
-    /* Clear Lecture Text Button */
     function clearLectureInput() {
       var textEl = document.getElementById('lectureTextInput');
       var titleEl = document.getElementById('quizTitleInput');
@@ -1785,6 +1698,9 @@
       titleEl.value = '';
       if (fileEl) fileEl.value = '';
       if (statusEl) statusEl.textContent = t('uploadSub');
+      currentChat.lectureProgress = null;
+      saveCurrentChat();
+      updateContinueLectureBar();
       showToast(t('textCleared'), 'success');
     }
 
@@ -1856,8 +1772,8 @@
           } catch (e) {
             lastError = e;
             if (attempt === 0) {
-              var limited = e && e.message === 'RATE_LIMITED';
-              var pause = limited ? Math.min(e.retryAfter || 20, 60) + 1 : 3;
+              var limited = !!(e && e.message === 'RATE_LIMITED');
+              var pause = limited ? Math.min((e && e.retryAfter) || 20, 60) + 1 : 3;
               if (limited) showToast('انتظار ' + pause + ' ثانية ثم نكمل التوليد...', 'info');
               await wait(pause * 1000);
             }
@@ -1868,7 +1784,9 @@
           covered += chunk.length;
         } else {
           failed++;
-          if (!all.length && (lastError.message === 'RATE_LIMITED' || i === parts - 1)) throw lastError;
+          if (!all.length && ((lastError && lastError.message === 'RATE_LIMITED') || i === parts - 1)) {
+            throw lastError || new Error('Empty questions');
+          }
         }
       }
       if (!all.length) throw new Error('Empty questions');
@@ -1933,9 +1851,7 @@
         launchQuizView();
         if (coverageWarning) showToast(coverageWarning, 'info');
       } catch (e) {
-        if (e && e.message === 'RATE_LIMITED') {
-          return;
-        }
+        if (e && e.message === 'RATE_LIMITED') return;
         showToast('تعذر الاتصال بالـ AI، سيتم استخدام المحرك المحلي (أسئلة أكمل الفراغ فقط)', 'error');
         var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, parseInt(document.getElementById('qCountSelect').value, 10));
         if (localQs.length) {
@@ -2159,6 +2075,71 @@
       });
     }
 
+    /* Lecture Chunking & Continue Explanation */
+    var CHAT_CHUNK_SIZE = 11000;
+
+    function splitLectureIntoChunks(text, maxChars) {
+      var size = maxChars || CHAT_CHUNK_SIZE;
+      var src = String(text || '').trim();
+      if (!src) return [];
+      if (src.length <= size) return [src];
+      var chunks = [];
+      var start = 0;
+      while (start < src.length) {
+        var end = Math.min(src.length, start + size);
+        if (end < src.length) {
+          var paraBreak = src.lastIndexOf('\n\n', end);
+          var lineBreak = src.lastIndexOf('\n', end);
+          var sentBreak = Math.max(src.lastIndexOf('. ', end), src.lastIndexOf('! ', end), src.lastIndexOf('? ', end), src.lastIndexOf('۔ ', end));
+          var best = Math.max(paraBreak, lineBreak, sentBreak);
+          if (best > start + Math.floor(size * 0.55)) {
+            end = best + (best === paraBreak ? 2 : 1);
+          }
+        }
+        chunks.push(src.slice(start, end).trim());
+        start = end;
+      }
+      return chunks.filter(Boolean);
+    }
+
+    function updateContinueLectureBar() {
+      var bar = document.getElementById('continueLectureBar');
+      var statusEl = document.getElementById('continueLectureStatus');
+      var btn = document.getElementById('continueLectureBtn');
+      if (!bar || !statusEl) return;
+
+      var prog = currentChat && currentChat.lectureProgress;
+      var lectureLen = (document.getElementById('lectureTextInput') && document.getElementById('lectureTextInput').value.trim().length) || 0;
+      var hasRemaining = !!(chatMode === 'lecture' && prog && Array.isArray(prog.chunks) && prog.nextIndex < prog.chunks.length && lectureLen > 0);
+
+      bar.classList.toggle('show', hasRemaining);
+      if (hasRemaining) {
+        var total = prog.chunks.length;
+        var done = prog.nextIndex;
+        var rem = total - done;
+        statusEl.textContent = t('continueStatus', { done: done, total: total, rem: rem });
+        if (btn && rlUntilMs <= Date.now() && !isChatSending) btn.disabled = false;
+      }
+    }
+
+    async function continueLectureExplanation() {
+      var prog = currentChat && currentChat.lectureProgress;
+      if (!prog || !Array.isArray(prog.chunks) || prog.nextIndex >= prog.chunks.length) {
+        updateContinueLectureBar();
+        return;
+      }
+      var idx = prog.nextIndex;
+      var total = prog.chunks.length;
+      var label = prog.actionType === 'summarize' ? 'لخص' : 'اشرح';
+      var prompt = label + ' — الجزء ' + (idx + 1) + ' من ' + total;
+      await sendOnlineChatMessage(prompt, prog.actionType || 'explain', false, {
+        chunkText: prog.chunks[idx],
+        chunkIndex: idx,
+        totalChunks: total,
+        prevTail: prog.prevTail || ''
+      });
+    }
+
     /* Chat Modes (Lecture vs Open) & Persistent Sessions */
     function getActiveChatObj() {
       return chatMode === 'open' ? openChat : currentChat;
@@ -2181,6 +2162,7 @@
       if (quickRow) quickRow.style.display = chatMode === 'open' ? 'none' : 'flex';
       if (hintText) hintText.textContent = chatMode === 'open' ? t('openHint') : t('lectureHint');
       if (panelTitle) panelTitle.textContent = chatMode === 'open' ? t('openChatTitle') : t('chatTitle');
+      updateContinueLectureBar();
     }
 
     function setChatMode(mode) {
@@ -2263,7 +2245,8 @@
         title: currentChat.title,
         updatedAt: new Date().toLocaleString(),
         messages: currentChat.messages.slice(),
-        lastSummary: currentChat.lastSummary || ''
+        lastSummary: currentChat.lastSummary || '',
+        lectureProgress: currentChat.lectureProgress || null
       };
       if (existingIdx >= 0) chatSessions[existingIdx] = snapshot;
       else chatSessions.unshift(snapshot);
@@ -2283,18 +2266,16 @@
       if (currentChat.messages.length) {
         persistCurrentSessionSnapshot();
       }
-      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      currentChat = { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null };
       saveCurrentChat();
+      updateContinueLectureBar();
       renderChatBox();
       showToast('تم فتح شات جديد وحفظ السابق في السجل', 'success');
     }
 
     function clearOnlineAiChat() {
       if (chatMode === 'open') {
-        if (!openChat.messages.length) {
-          showToast('المحادثة فارغة بالفعل', 'info');
-          return;
-        }
+        if (!openChat.messages.length) { showToast('المحادثة فارغة بالفعل', 'info'); return; }
         if (!confirm(t('clearChatConfirm'))) return;
         openChat = { messages: [] };
         saveOpenChat();
@@ -2302,22 +2283,20 @@
         showToast(t('chatCleared'), 'success');
         return;
       }
-      if (!currentChat.messages.length) {
-        showToast('المحادثة فارغة بالفعل', 'info');
-        return;
-      }
+      if (!currentChat.messages.length) { showToast('المحادثة فارغة بالفعل', 'info'); return; }
       if (!confirm(t('clearChatConfirm'))) return;
       if (currentChat.id) {
         chatSessions = chatSessions.filter(function (s) { return s.id !== currentChat.id; });
         saveChatSessions();
       }
-      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      currentChat = { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null };
       saveCurrentChat();
+      updateContinueLectureBar();
       renderChatBox();
       showToast(t('chatCleared'), 'success');
     }
 
-    function buildChatSystemPrompt(actionType, isOpenMode, userText) {
+    function buildChatSystemPrompt(actionType, isOpenMode, userText, chunkMeta) {
       var langMode = resolveOutputLanguage(userText);
       var langRule = buildLanguageRule(langMode, false);
       var activeOnly = isActiveIngredientsOnly(userText);
@@ -2334,6 +2313,12 @@
           '- ' + langRule;
       }
 
+      var chunkNote = '';
+      if (chunkMeta && chunkMeta.totalChunks > 1) {
+        chunkNote = '\n- CHUNKED LECTURE MODE: You are processing Part ' + (chunkMeta.chunkIndex + 1) + ' of ' + chunkMeta.totalChunks +
+          '. Cover ONLY this part without repeating earlier sections. If prevTail is provided, use it only for continuity.';
+      }
+
       var isStrictAction = ['summarize', 'keypoints', 'traps', 'flashcards'].indexOf(actionType) !== -1;
       if (isStrictAction) {
         return 'You are an expert Pharmacy Professor operating in STRICT LECTURE-ONLY MODE.\n' +
@@ -2341,12 +2326,11 @@
           '- Use ONLY facts explicitly written in the provided lecture text.\n' +
           '- NEVER add drugs, doses, mechanisms, rules, or exceptions from outside the lecture.\n' +
           '- If any requested detail is missing from the lecture, explicitly write: "' + notMentioned + '".' +
-          activeRule + '\n' +
+          chunkNote + activeRule + '\n' +
           '- Format cleanly with Markdown headings, bullets, bold terms, tables when useful, and LaTeX ($...$) for formulas.\n' +
           '- ' + langRule;
       }
 
-      // Controlled Out-of-Lecture Mode (typed open questions inside Lecture Chat or 'explain')
       var fromHeader = langMode === 'en_only' ? 'From the lecture:' : 'من المحاضرة:';
       var extHeader = langMode === 'en_only' ? 'External addition:' : 'إضافة خارجية:';
       return 'You are a helpful Pharmacy Tutor answering inside LECTURE CHAT (Controlled Out-of-Lecture Mode).\n' +
@@ -2354,12 +2338,12 @@
         '- Always split your answer clearly into two labeled sections:\n' +
         '  1) **' + fromHeader + '** — strictly facts present in the provided lecture text (or write "' + notMentioned + '" if absent).\n' +
         '  2) **' + extHeader + '** — helpful background explanation, mechanism intuition, or practical comparison ONLY when needed for understanding (clearly marked as outside the lecture).' +
-        activeRule + '\n' +
+        chunkNote + activeRule + '\n' +
         '- Use Markdown and LaTeX ($...$) for formulas.\n' +
         '- ' + langRule;
     }
 
-    async function sendOnlineChatMessage(overridePrompt, actionType, autoOpenPdf) {
+    async function sendOnlineChatMessage(overridePrompt, actionType, autoOpenPdf, chunkMeta) {
       if (isChatSending) return;
       if (rlUntilMs > Date.now()) {
         startRateLimitCountdown(Math.ceil((rlUntilMs - Date.now()) / 1000));
@@ -2372,11 +2356,32 @@
 
       var isOpenMode = (chatMode === 'open');
       var isStrictAction = !isOpenMode && ['summarize', 'keypoints', 'traps', 'flashcards'].indexOf(actionType) !== -1;
-      var lecture = isOpenMode ? '' : document.getElementById('lectureTextInput').value.trim().slice(0, 12000);
+      var fullLecture = isOpenMode ? '' : document.getElementById('lectureTextInput').value.trim();
 
-      if (isStrictAction && lecture.length < 30) {
+      if (isStrictAction && fullLecture.length < 30) {
         showToast(t('lectureNeededForStrict'), 'error');
         return;
+      }
+
+      var activeChunkMeta = chunkMeta || null;
+      var lecturePayload = fullLecture;
+
+      if (!isOpenMode && !activeChunkMeta && fullLecture.length > CHAT_CHUNK_SIZE && (isStrictAction || actionType === 'explain')) {
+        var chunks = splitLectureIntoChunks(fullLecture, CHAT_CHUNK_SIZE);
+        if (chunks.length > 1) {
+          currentChat.lectureProgress = {
+            actionType: actionType || 'explain',
+            chunks: chunks,
+            nextIndex: 0,
+            prevTail: ''
+          };
+          activeChunkMeta = { chunkText: chunks[0], chunkIndex: 0, totalChunks: chunks.length, prevTail: '' };
+          txt = txt + ' (الجزء 1 من ' + chunks.length + ')';
+        }
+      }
+
+      if (activeChunkMeta) {
+        lecturePayload = activeChunkMeta.chunkText;
       }
 
       if (typeof overridePrompt !== 'string') inp.value = '';
@@ -2388,16 +2393,19 @@
       renderChatBox();
 
       var sendBtn = document.getElementById('sendOnlineChatBtn');
+      var contBtn = document.getElementById('continueLectureBtn');
       isChatSending = true;
       if (sendBtn) {
         sendBtn.disabled = true;
         sendBtn.innerHTML = '<i class="ti ti-loader animate-spin"></i>';
       }
+      if (contBtn) contBtn.disabled = true;
 
       var loadingEl = appendBubbleElement('assistant', '⏳ جاري التفكير...');
-      var sysPrompt = buildChatSystemPrompt(actionType, isOpenMode, txt);
-      var userPayload = (!isOpenMode && lecture)
-        ? 'Lecture Text:\n' + lecture + '\n\nUser Request: ' + txt
+      var sysPrompt = buildChatSystemPrompt(actionType, isOpenMode, txt, activeChunkMeta);
+      var userPayload = (!isOpenMode && lecturePayload)
+        ? (activeChunkMeta && activeChunkMeta.prevTail ? 'Previous context tail:\n' + activeChunkMeta.prevTail + '\n\n' : '') +
+          'Lecture Text:\n' + lecturePayload + '\n\nUser Request: ' + txt
         : txt;
 
       try {
@@ -2411,14 +2419,28 @@
         var data = await res.json();
         var reply = data.reply || data.content || 'لم يصل رد.';
         activeChat.messages.push({ role: 'assistant', content: reply, action: actionType || 'chat' });
+
         if (!isOpenMode) {
-          if (actionType === 'summarize') currentChat.lastSummary = reply;
+          if (activeChunkMeta && currentChat.lectureProgress) {
+            currentChat.lectureProgress.nextIndex = activeChunkMeta.chunkIndex + 1;
+            currentChat.lectureProgress.prevTail = reply.slice(-500);
+            if (currentChat.lectureProgress.actionType === 'summarize') {
+              currentChat.lastSummary = (currentChat.lastSummary ? currentChat.lastSummary + '\n\n---\n\n' : '') + reply;
+            }
+            if (currentChat.lectureProgress.nextIndex >= currentChat.lectureProgress.chunks.length) {
+              currentChat.lectureProgress = null;
+            }
+          } else if (actionType === 'summarize') {
+            currentChat.lastSummary = reply;
+          }
           persistCurrentSessionSnapshot();
+          updateContinueLectureBar();
         } else {
           saveOpenChat();
         }
+
         renderChatBox();
-        if (autoOpenPdf && !isOpenMode) {
+        if (autoOpenPdf && !isOpenMode && (!currentChat.lectureProgress || currentChat.lectureProgress.nextIndex >= currentChat.lectureProgress.chunks.length)) {
           openPdfExportModal('summary');
         }
       } catch (e) {
@@ -2429,19 +2451,19 @@
           appendBubbleElement('error', 'خطأ في الاتصال بالـ AI. حاول مرة أخرى.');
           showToast('فشل الاتصال بخادم الـ AI', 'error');
         }
+        updateContinueLectureBar();
       } finally {
         isChatSending = false;
         if (sendBtn && rlUntilMs <= Date.now()) {
           sendBtn.disabled = false;
           sendBtn.innerHTML = '<span>' + escapeHtml(t('send')) + '</span> <i class="ti ti-send"></i>';
         }
+        updateContinueLectureBar();
       }
     }
 
     function runOnlineChatAction(act, autoOpenPdf) {
-      if (chatMode === 'open') {
-        setChatMode('lecture');
-      }
+      if (chatMode === 'open') setChatMode('lecture');
       var prompts = {
         summarize: 'لخص المحاضرة بالكامل بشكل منظم يصلح للطباعة والمذاكرة، مع عناوين واضحة وجداول مقارنة وأهم النقاط المذكورة فقط في المحاضرة.',
         explain: 'اشرح الميكانيزمات والمفاهيم الصعبة في المحاضرة بأسلوب مبسط مع الفصل الواضح بين «من المحاضرة:» و«إضافة خارجية:».',
@@ -2454,7 +2476,7 @@
       sendOnlineChatMessage(prompts[act] || act, act, !!autoOpenPdf);
     }
 
-    /* PDF Export Feature (NEW) */
+    /* PDF Export Feature */
     var pdfExportState = { mode: 'summary', singleContent: '', customChatMessages: null };
 
     function getLatestSummaryOrAssistant() {
@@ -2467,11 +2489,8 @@
 
     function exportLectureSummaryPDF(forceFreshSummary) {
       if (chatMode === 'open') {
-        if (openChat.messages.length) {
-          openPdfExportModal('full_chat', '', openChat.messages, t('openChatTitle'));
-        } else {
-          showToast(t('noContentToExport'), 'error');
-        }
+        if (openChat.messages.length) openPdfExportModal('full_chat', '', openChat.messages, t('openChatTitle'));
+        else showToast(t('noContentToExport'), 'error');
         return;
       }
       var lectureText = document.getElementById('lectureTextInput').value.trim();
@@ -2479,11 +2498,8 @@
 
       if (forceFreshSummary) {
         if (lectureText.length < 30) {
-          if (getLatestSummaryOrAssistant()) {
-            openPdfExportModal('summary');
-          } else {
-            showToast(t('noLectureForSummary'), 'error');
-          }
+          if (getLatestSummaryOrAssistant()) openPdfExportModal('summary');
+          else showToast(t('noLectureForSummary'), 'error');
           return;
         }
         showToast(t('generatingSummaryPdf'), 'info');
@@ -2491,14 +2507,11 @@
         return;
       }
 
-      if (existingSummary || getLatestSummaryOrAssistant()) {
-        openPdfExportModal('summary');
-      } else if (lectureText.length >= 30) {
+      if (existingSummary || getLatestSummaryOrAssistant()) openPdfExportModal('summary');
+      else if (lectureText.length >= 30) {
         showToast(t('generatingSummaryPdf'), 'info');
         runOnlineChatAction('summarize', true);
-      } else {
-        showToast(t('noLectureForSummary'), 'error');
-      }
+      } else showToast(t('noLectureForSummary'), 'error');
     }
 
     function openPdfExportModal(mode, singleContent, customMessages, customTitle) {
@@ -2507,8 +2520,7 @@
       pdfExportState.customChatMessages = customMessages || null;
 
       var titleInput = document.getElementById('pdfExportTitleInput');
-      var defaultTitle = customTitle || document.getElementById('quizTitleInput').value.trim() || currentChat.title || 'ملخص المحاضرة';
-      titleInput.value = defaultTitle;
+      titleInput.value = customTitle || document.getElementById('quizTitleInput').value.trim() || currentChat.title || 'ملخص المحاضرة';
 
       var sel = document.getElementById('pdfExportSourceSelect');
       var singleOpt = sel.querySelector('option[value="single"]');
@@ -2529,9 +2541,7 @@
       document.getElementById('pdfExportModal').classList.add('open');
     }
 
-    function closePdfExportModal() {
-      document.getElementById('pdfExportModal').classList.remove('open');
-    }
+    function closePdfExportModal() { document.getElementById('pdfExportModal').classList.remove('open'); }
 
     function buildPdfDocumentHtml(targetContainer) {
       var title = document.getElementById('pdfExportTitleInput').value.trim() || 'ملخص المحاضرة';
@@ -2595,9 +2605,8 @@
         '</div>';
 
       targetContainer.appendChild(header);
-      if (hasContent) {
-        targetContainer.appendChild(bodyEl);
-      } else {
+      if (hasContent) targetContainer.appendChild(bodyEl);
+      else {
         var empty = document.createElement('div');
         empty.className = 'empty-state';
         empty.textContent = t('noContentToExport');
@@ -2622,9 +2631,7 @@
       var msgs = pdfExportState.customChatMessages || currentChat.messages;
       if (mode === 'single') return pdfExportState.singleContent || '';
       if (mode === 'full_chat') {
-        return msgs.map(function (m) {
-          return (m.role === 'user' ? '## سؤال: ' : '') + m.content;
-        }).join('\n\n---\n\n');
+        return msgs.map(function (m) { return (m.role === 'user' ? '## سؤال: ' : '') + m.content; }).join('\n\n---\n\n');
       }
       if (pdfExportState.customChatMessages) {
         for (var j = pdfExportState.customChatMessages.length - 1; j >= 0; j--) {
@@ -2645,10 +2652,7 @@
     async function executePrintPdf() {
       var printable = document.getElementById('printableSummaryArea');
       var hasContent = buildPdfDocumentHtml(printable);
-      if (!hasContent) {
-        showToast(t('noContentToExport'), 'error');
-        return;
-      }
+      if (!hasContent) { showToast(t('noContentToExport'), 'error'); return; }
 
       var originalTitle = document.title;
       var pdfTitle = sanitizeFilename(document.getElementById('pdfExportTitleInput').value.trim() || 'QuizMe-Summary');
@@ -2669,7 +2673,7 @@
       }, 150);
     }
 
-    /* History Modal (Chats + Quizzes with working Delete buttons!) */
+    /* History Modal */
     var activeHistoryTab = 'chats';
 
     function openChatHistoryModal() {
@@ -2677,15 +2681,8 @@
       renderHistoryModalContent();
       document.getElementById('historyModal').classList.add('open');
     }
-
-    function closeChatHistoryModal() {
-      document.getElementById('historyModal').classList.remove('open');
-    }
-
-    function switchHistoryTab(tab) {
-      activeHistoryTab = tab;
-      renderHistoryModalContent();
-    }
+    function closeChatHistoryModal() { document.getElementById('historyModal').classList.remove('open'); }
+    function switchHistoryTab(tab) { activeHistoryTab = tab; renderHistoryModalContent(); }
 
     function renderHistoryModalContent() {
       document.getElementById('tabChatsBtn').classList.toggle('active', activeHistoryTab === 'chats');
@@ -2768,9 +2765,11 @@
         id: found.id,
         title: found.title,
         messages: (found.messages || []).slice(),
-        lastSummary: found.lastSummary || ''
+        lastSummary: found.lastSummary || '',
+        lectureProgress: found.lectureProgress || null
       };
       saveCurrentChat();
+      updateContinueLectureBar();
       renderChatBox();
       closeChatHistoryModal();
       showToast('تم فتح المحادثة', 'success');
@@ -2781,8 +2780,9 @@
       chatSessions = chatSessions.filter(function (s) { return s.id !== sessionId; });
       saveChatSessions();
       if (currentChat.id === sessionId) {
-        currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+        currentChat = { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null };
         saveCurrentChat();
+        updateContinueLectureBar();
         renderChatBox();
       }
       renderHistoryModalContent();
@@ -2799,11 +2799,8 @@
     }
 
     function handleHistoryDeleteAll() {
-      if (activeHistoryTab === 'quizzes') {
-        resetLevelProgress();
-      } else {
-        purgeAllChatHistoryFromDevice();
-      }
+      if (activeHistoryTab === 'quizzes') resetLevelProgress();
+      else purgeAllChatHistoryFromDevice();
     }
 
     function purgeAllChatHistoryFromDevice() {
@@ -2813,9 +2810,10 @@
       }
       if (!confirm(t('purgeChatsConfirm'))) return;
       chatSessions = [];
-      currentChat = { id: null, title: '', messages: [], lastSummary: '' };
+      currentChat = { id: null, title: '', messages: [], lastSummary: '', lectureProgress: null };
       saveChatSessions();
       saveCurrentChat();
+      updateContinueLectureBar();
       renderChatBox();
       renderHistoryModalContent();
       showToast(t('allChatsDeleted'), 'success');
@@ -2833,7 +2831,6 @@
     function openGuideModal() { document.getElementById('guideModalBackdrop').classList.add('open'); }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('open'); }
 
-    /* Close any open modal with Escape key (skill.md §4) */
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         closeChatHistoryModal();
@@ -2852,7 +2849,6 @@
       document.getElementById('bestStreakBadge').innerHTML = best + '% <i class="ti ti-star"></i>';
     }
 
-    /* Register Service Worker safely */
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
