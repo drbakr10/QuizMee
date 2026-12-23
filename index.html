@@ -465,6 +465,34 @@
     .drawer-select-wrap select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-weight: 700; font-size: 0.9rem; }
     .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); text-align: center; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
 
+
+    /* Smart Floating Top Toolbar (hide on scroll down, reveal smoothly on scroll up) */
+    .sticky-top-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9000;
+      background: var(--brand-header-bg);
+      padding: 10px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+      will-change: transform;
+    }
+    .sticky-top-toolbar .header-toolbar {
+      margin-bottom: 0;
+    }
+    .sticky-top-toolbar.toolbar-hidden {
+      transform: translate3d(0, -110%, 0);
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .header {
+      padding: 76px 24px 24px;
+    }
+
   </style>
 </head>
 <body>
@@ -552,7 +580,7 @@
   <canvas id="celebrationCanvas"></canvas>
   <div id="celebrationToast" class="celebration-toast"><i class="ti ti-info-circle" id="celebrationToastIcon"></i> <span id="celebrationToastText"></span></div>
 
-  <div class="header">
+  <div class="sticky-top-toolbar" id="stickyTopToolbar">
     <div class="header-toolbar">
       <div class="toolbar-group">
         <button type="button" class="menu-toggle-btn" id="openDrawerBtn" onclick="openSideDrawer()" aria-label="Open Menu">
@@ -567,7 +595,9 @@
         </button>
       </div>
     </div>
+  </div>
 
+  <div class="header">
     <div class="header-main">
       <div>
         <h1 class="brand-title" data-i18n="appName">QuizMe</h1>
@@ -1552,7 +1582,79 @@
         if (parsed.appData && Array.isArray(parsed.appData.history)) { appData = parsed.appData; saveData(); }
         if (Array.isArray(parsed.chatSessions)) { chatSessions = parsed.chatSessions; saveChatSessions(); }
         if (parsed.currentChat && Array.isArray(parsed.currentChat.messages)) { currentChat = parsed.currentChat; saveCurrentChat(); }
-        applyPreferences();
+    
+    /* Smart Floating Toolbar: hide on scroll down, show immediately on scroll up (window + touch + nested containers) */
+    (function () {
+      var toolbar = document.getElementById('stickyTopToolbar');
+      if (!toolbar) return;
+
+      var lastY = 0;
+      var lastTouchY = null;
+      var ticking = false;
+
+      function getScrollY(el) {
+        if (el && el !== window && el !== document) {
+          return Math.max(0, el.scrollTop || 0);
+        }
+        return Math.max(
+          0,
+          window.scrollY ||
+          window.pageYOffset ||
+          (document.documentElement && document.documentElement.scrollTop) ||
+          (document.body && document.body.scrollTop) ||
+          0
+        );
+      }
+
+      function applyScrollDelta(y, delta) {
+        if (y <= 16) {
+          toolbar.classList.remove('toolbar-hidden');
+        } else if (delta > 5 && y > 64) {
+          toolbar.classList.add('toolbar-hidden');
+        } else if (delta < -3) {
+          toolbar.classList.remove('toolbar-hidden');
+        }
+      }
+
+      function onScrollEvent(ev) {
+        if (ticking) return;
+        ticking = true;
+        var target = ev && ev.target;
+        window.requestAnimationFrame(function () {
+          var y = getScrollY(target);
+          var delta = y - lastY;
+          applyScrollDelta(y, delta);
+          lastY = y;
+          ticking = false;
+        });
+      }
+
+      window.addEventListener('scroll', onScrollEvent, { passive: true, capture: true });
+
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length) {
+          lastTouchY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function (e) {
+        if (!e.touches || !e.touches.length || lastTouchY === null) return;
+        var currentTouchY = e.touches[0].clientY;
+        var touchDelta = lastTouchY - currentTouchY; // > 0 means scrolling down
+        var y = getScrollY(e.target);
+
+        if (y <= 16 && touchDelta < 0) {
+          toolbar.classList.remove('toolbar-hidden');
+        } else if (touchDelta > 8 && (y > 40 || e.target !== document)) {
+          toolbar.classList.add('toolbar-hidden');
+        } else if (touchDelta < -6) {
+          toolbar.classList.remove('toolbar-hidden');
+        }
+        lastTouchY = currentTouchY;
+      }, { passive: true });
+    })();
+
+    applyPreferences();
         showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
       };
       reader.readAsText(file);
