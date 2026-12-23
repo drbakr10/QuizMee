@@ -344,9 +344,203 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+
+    /* Side Drawer / Menu (Clean Header) */
+    .menu-toggle-btn {
+      background: rgba(255,255,255,0.12);
+      color: #faf6ef;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      width: 40px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .menu-toggle-btn:hover { background: rgba(255,255,255,0.2); border-color: var(--baby-blue); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 10500;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 300px;
+      max-width: 85vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--cream-card);
+      color: var(--text);
+      z-index: 10600;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.22);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+    html[dir="ltr"] .side-drawer {
+      right: auto;
+      left: 0;
+      border-left: none;
+      border-right: 1px solid var(--border);
+      box-shadow: 8px 0 32px rgba(0, 0, 0, 0.22);
+      transform: translateX(-100%);
+    }
+    .side-drawer.open { transform: translateX(0) !important; }
+
+    .drawer-header {
+      padding: 18px 20px;
+      background: var(--brand-header-bg);
+      color: #faf6ef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--baby-blue);
+    }
+    .drawer-brand { font-size: 1.25rem; font-weight: 800; color: var(--baby-blue); display: flex; align-items: center; gap: 8px; }
+    .drawer-close-btn {
+      background: rgba(255,255,255,0.12);
+      color: #faf6ef;
+      border: none;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+    .drawer-close-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .drawer-body { padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+    .drawer-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 8px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .drawer-group { display: flex; flex-direction: column; gap: 4px; }
+    .drawer-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: start;
+      transition: all 0.18s;
+    }
+    .drawer-item i { font-size: 1.15rem; color: var(--baby-blue-deep); width: 22px; text-align: center; }
+    .drawer-item:hover { background: var(--cream-alt); border-color: var(--border); }
+    .drawer-item.danger { color: var(--danger); }
+    .drawer-item.danger i { color: var(--danger); }
+    .drawer-item.danger:hover { background: var(--danger-bg); border-color: var(--danger-border); }
+    .drawer-item.primary-action { background: var(--baby-blue-soft); color: var(--baby-blue-deep); border-color: var(--baby-blue); }
+    .drawer-divider { height: 1px; background: var(--border); margin: 4px 8px; }
+    .drawer-select-wrap { padding: 4px 8px; }
+    .drawer-select-wrap select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-weight: 700; font-size: 0.9rem; }
+    .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); text-align: center; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+
   </style>
 </head>
 <body>
+
+  <!-- Side Drawer Navigation Menu -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeSideDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Menu" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-brand"><i class="ti ti-sparkles"></i> <span data-i18n="appName">QuizMe</span></div>
+      <button type="button" class="drawer-close-btn" onclick="closeSideDrawer()" aria-label="Close Menu"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-group">
+        <button type="button" class="drawer-item primary-action" onclick="closeSideDrawer(); startNewChatSession();">
+          <i class="ti ti-plus"></i> <span data-i18n="newChat">شات جديد</span>
+        </button>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div>
+        <div class="drawer-section-title" data-i18n="history">السجل</div>
+        <div class="drawer-group">
+          <button type="button" class="drawer-item" onclick="closeSideDrawer(); openChatHistoryModal();">
+            <i class="ti ti-history"></i> <span data-i18n="history">السجل</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="closeSideDrawer(); exportLectureSummaryPDF();">
+            <i class="ti ti-file-type-pdf"></i> <span data-i18n="exportSummaryPdf">ملخص PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div>
+        <div class="drawer-section-title" data-i18n="drawerDataSection">الكاش والبيانات</div>
+        <div class="drawer-group">
+          <button type="button" class="drawer-item" onclick="closeSideDrawer(); exportBackupJSON();">
+            <i class="ti ti-device-floppy"></i> <span data-i18n="backup">نسخة احتياطية</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="closeSideDrawer(); document.getElementById('importFileInput').click();">
+            <i class="ti ti-folder-open"></i> <span data-i18n="restore">استعادة نسخة</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="clearAppCacheOnly()">
+            <i class="ti ti-refresh"></i> <span data-i18n="clearCache">مسح الكاش (تحديث الواجهة)</span>
+          </button>
+          <button type="button" class="drawer-item danger" onclick="closeSideDrawer(); purgeAllChatHistoryFromDevice();">
+            <i class="ti ti-trash"></i> <span data-i18n="clearAllHistory">مسح السجل بالكامل</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div>
+        <div class="drawer-section-title" data-i18n="drawerSettingsSection">الإعدادات والدعم</div>
+        <div class="drawer-select-wrap">
+          <select id="langSelect" onchange="changeLanguage(this.value)" title="Language" aria-label="Language">
+            <option value="ar">🌐 العربية</option>
+            <option value="en">🌐 English</option>
+            <option value="fr">🌐 Français</option>
+          </select>
+        </div>
+        <div class="drawer-group" style="margin-top:4px;">
+          <button type="button" class="drawer-item" onclick="closeSideDrawer(); openGuideModal();">
+            <i class="ti ti-book"></i> <span data-i18n="guide">الدليل</span>
+          </button>
+          <button type="button" class="drawer-item" id="installPwaBtn" onclick="closeSideDrawer(); triggerInstallPWA();" style="display:none;">
+            <i class="ti ti-device-mobile"></i> <span data-i18n="installApp">تثبيت التطبيق</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer" dir="ltr">Created by Abu Bakr ElShaar</div>
+  </aside>
+
 
   <div id="splashScreen">
     <div class="splash-emblem"><img src="./splash-exam.png" alt="QuizMe" /></div>
@@ -361,13 +555,9 @@
   <div class="header">
     <div class="header-toolbar">
       <div class="toolbar-group">
-        <select class="tool-select" id="langSelect" onchange="changeLanguage(this.value)" title="Language">
-          <option value="ar">🌐 العربية</option>
-          <option value="en">🌐 English</option>
-          <option value="fr">🌐 Français</option>
-        </select>
-        <button type="button" class="tool-btn" id="guideModalBtn" onclick="openGuideModal()"><i class="ti ti-book"></i> <span data-i18n="guide">الدليل</span></button>
-        <button type="button" class="tool-btn" id="installPwaBtn" onclick="triggerInstallPWA()" style="display:none;"><i class="ti ti-device-mobile"></i> <span data-i18n="installApp">تثبيت التطبيق</span></button>
+        <button type="button" class="menu-toggle-btn" id="openDrawerBtn" onclick="openSideDrawer()" aria-label="Open Menu">
+          <i class="ti ti-menu-2"></i>
+        </button>
       </div>
       <div class="toolbar-group">
         <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
@@ -425,11 +615,8 @@
       </div>
     </div>
 
-    <div class="utility-bar" id="utilityBarSection">
-      <button class="util-btn" onclick="exportBackupJSON()"><i class="ti ti-device-floppy"></i> <span data-i18n="backup">نسخة احتياطية</span></button>
-      <button class="util-btn" onclick="document.getElementById('importFileInput').click()"><i class="ti ti-folder-open"></i> <span data-i18n="restore">استعادة نسخة</span></button>
+    <div class="utility-bar" id="utilityBarSection" style="margin-bottom: 12px;">
       <button class="util-btn" id="exportResultPngBtn" onclick="exportQuizResultPNG()" style="display:none;"><i class="ti ti-photo"></i> <span data-i18n="saveImage">حفظ كصورة</span></button>
-      <button type="button" class="util-btn" id="openHistoryBtn" onclick="openChatHistoryModal()"><i class="ti ti-history"></i> <span data-i18n="history">السجل</span></button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
     </div>
 
@@ -915,7 +1102,13 @@
         openWelcomeMsg: 'أهلاً بك في الشات المفتوح! اسألني أي سؤال عام أو دراسي بحرية (لا يرتبط بأي محاضرة).',
         lectureNeededForStrict: 'ارفع أو الصق نص المحاضرة أولاً لتشغيل هذا الأمر بدقة بدون اختراع معلومات.',
         rateLimitMsg: 'وصلت للحد المسموح مؤقتاً — استنى {s} ثانية قبل ما تبعت طلب جديد 😊',
-        rateLimitBtnWait: 'انتظر {s}ث'
+        rateLimitBtnWait: 'انتظر {s}ث',
+        drawerDataSection: 'الكاش والبيانات',
+        drawerSettingsSection: 'الإعدادات والدعم',
+        clearCache: 'مسح الكاش (تحديث الواجهة)',
+        clearAllHistory: 'مسح السجل بالكامل',
+        clearCacheConfirm: 'هل تريد مسح الكاش المؤقت وإعادة تحميل أحدث نسخة من التطبيق؟ (لن يتم حذف محاضراتك أو سجلك)',
+        cacheClearedReload: 'تم مسح الكاش بنجاح، جاري إعادة التحميل...'
       },
       en: {
         appName: 'QuizMe',
@@ -1039,7 +1232,13 @@
         openWelcomeMsg: 'Welcome to Open Chat! Ask any general or study question freely (not tied to a lecture).',
         lectureNeededForStrict: 'Upload or paste lecture text first to run this strict lecture-only action.',
         rateLimitMsg: 'Temporary limit reached — please wait {s} seconds before sending another request 😊',
-        rateLimitBtnWait: 'Wait {s}s'
+        rateLimitBtnWait: 'Wait {s}s',
+        drawerDataSection: 'Cache & Data',
+        drawerSettingsSection: 'Settings & Help',
+        clearCache: 'Clear Cache (Refresh UI)',
+        clearAllHistory: 'Clear All History',
+        clearCacheConfirm: 'Clear temporary cache and reload the latest version? (Your lectures and history will NOT be deleted)',
+        cacheClearedReload: 'Cache cleared, reloading...'
       },
       fr: {
         appName: 'QuizMe',
@@ -1163,7 +1362,13 @@
         openWelcomeMsg: 'Bienvenue dans le chat libre ! Posez toute question générale ou d’étude.',
         lectureNeededForStrict: 'Importez ou collez d’abord un cours pour cette action stricte.',
         rateLimitMsg: 'Limite temporaire atteinte — attendez {s} secondes avant un nouvel envoi 😊',
-        rateLimitBtnWait: 'Attendez {s}s'
+        rateLimitBtnWait: 'Attendez {s}s',
+        drawerDataSection: 'Cache et données',
+        drawerSettingsSection: 'Paramètres et aide',
+        clearCache: 'Vider le cache (Mise à jour)',
+        clearAllHistory: 'Effacer tout l’historique',
+        clearCacheConfirm: 'Vider le cache temporaire et recharger la dernière version ? (Vos cours et votre historique seront conservés)',
+        cacheClearedReload: 'Cache vidé, rechargement...'
       }
     };
 
@@ -2828,6 +3033,42 @@
       document.getElementById('exportResultPngBtn').style.display = 'none';
     }
 
+
+    /* Side Drawer Controls */
+    function openSideDrawer() {
+      var drawer = document.getElementById('sideDrawer');
+      var backdrop = document.getElementById('drawerBackdrop');
+      if (drawer) { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
+      if (backdrop) backdrop.classList.add('open');
+    }
+
+    function closeSideDrawer() {
+      var drawer = document.getElementById('sideDrawer');
+      var backdrop = document.getElementById('drawerBackdrop');
+      if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+      if (backdrop) backdrop.classList.remove('open');
+    }
+
+    async function clearAppCacheOnly() {
+      if (!confirm(t('clearCacheConfirm'))) return;
+      closeSideDrawer();
+      try {
+        if ('caches' in window) {
+          var keys = await caches.keys();
+          await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }
+        if ('serviceWorker' in navigator) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(function (r) { return r.unregister(); }));
+        }
+        showToast(t('cacheClearedReload'), 'success');
+        setTimeout(function () { window.location.reload(true); }, 700);
+      } catch (e) {
+        showToast('تعذر مسح الكاش بالكامل، جاري إعادة التحميل', 'info');
+        setTimeout(function () { window.location.reload(); }, 700);
+      }
+    }
+
     function openGuideModal() { document.getElementById('guideModalBackdrop').classList.add('open'); }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('open'); }
 
@@ -2836,6 +3077,7 @@
         closeChatHistoryModal();
         closePdfExportModal();
         closeGuideModal();
+        closeSideDrawer();
       }
     });
 
