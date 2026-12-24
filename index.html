@@ -77,7 +77,8 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--baby-blue-deep); outline-offset: 2px; }
-    body { background: var(--cream-bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+    html { overflow-x: clip; }
+    body { background: var(--cream-bg); color: var(--text); min-height: 100vh; overflow-x: clip; transition: background 0.3s, color 0.3s; }
 
     #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #5c3a21; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0f9ff; transition: opacity 0.45s ease, visibility 0.45s ease; }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -365,13 +366,14 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.48);
       z-index: 10500;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
     .drawer-backdrop.open { opacity: 1; visibility: visible; }
 
     .side-drawer {
@@ -389,10 +391,12 @@
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       overflow-y: auto;
+      overscroll-behavior: contain;
       touch-action: pan-y;
+      backface-visibility: hidden;
     }
     html[dir="ltr"] .side-drawer {
       right: auto;
@@ -400,9 +404,9 @@
       border-left: none;
       border-right: 1px solid var(--border);
       box-shadow: 8px 0 32px rgba(0, 0, 0, 0.22);
-      transform: translateX(-100%);
+      transform: translate3d(-100%, 0, 0);
     }
-    .side-drawer.open { transform: translateX(0); }
+    .side-drawer.open { transform: translate3d(0, 0, 0); }
 
     .drawer-header {
       padding: 18px 20px;
@@ -1566,20 +1570,37 @@
       return str;
     }
 
+    var isApplyingI18n = false;
     function applyI18n() {
-      var lang = (typeof prefs !== 'undefined' && prefs.lang) || 'ar';
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.querySelectorAll('[data-i18n]').forEach(function (el) {
-        el.textContent = t(el.getAttribute('data-i18n'));
-      });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
-      });
-      document.getElementById('langSelect').value = lang;
-      document.getElementById('aiDifficultySelect').value = prefs.aiDifficulty || 'college';
-      if (typeof updateContinueLectureBar === 'function') updateContinueLectureBar();
-      if (typeof renderChatBox === 'function') renderChatBox();
+      if (isApplyingI18n) return;
+      isApplyingI18n = true;
+      try {
+        var lang = (typeof prefs !== 'undefined' && prefs.lang) || 'ar';
+        var targetDir = lang === 'ar' ? 'rtl' : 'ltr';
+        var dirChanged = document.documentElement.dir !== targetDir;
+        var drawer = document.getElementById('sideDrawer');
+        var wasOpen = !!(drawer && drawer.classList.contains('open'));
+        if (dirChanged && wasOpen) {
+          closeSideDrawer();
+        }
+        document.documentElement.lang = lang;
+        document.documentElement.dir = targetDir;
+        document.title = t('appName');
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+        });
+        var langSel = document.getElementById('langSelect');
+        if (langSel && langSel.value !== lang) langSel.value = lang;
+        var diffSel = document.getElementById('aiDifficultySelect');
+        if (diffSel) diffSel.value = prefs.aiDifficulty || 'college';
+        if (typeof updateContinueLectureBar === 'function') updateContinueLectureBar();
+        if (typeof renderChatBox === 'function' && !isChatSending) renderChatBox();
+      } finally {
+        isApplyingI18n = false;
+      }
     }
 
     var STORAGE_KEY = 'quizme_data_v1';
@@ -1666,7 +1687,15 @@
     }
 
     function toggleDarkMode() { prefs.dark = !prefs.dark; savePrefs(); applyPreferences(); }
-    function changeLanguage(l) { prefs.lang = l; savePrefs(); applyPreferences(); }
+    function changeLanguage(l) {
+      if (!I18N[l]) l = 'ar';
+      prefs.lang = l;
+      savePrefs();
+      closeSideDrawer();
+      requestAnimationFrame(function () {
+        applyPreferences();
+      });
+    }
     function saveGeminiDiffPref(val) { prefs.aiDifficulty = val; savePrefs(); }
 
     var deferredInstallPrompt = null;
@@ -3231,11 +3260,15 @@
         backdrop.style.opacity = '';
         backdrop.classList.add('open');
       }
+      document.body.style.overflow = 'hidden';
     }
 
     function closeSideDrawer() {
       var drawer = document.getElementById('sideDrawer');
       var backdrop = document.getElementById('drawerBackdrop');
+      if (drawer && drawer.contains(document.activeElement)) {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
       if (drawer) {
         drawer.style.transition = '';
         drawer.style.transform = '';
@@ -3247,6 +3280,7 @@
         backdrop.style.opacity = '';
         backdrop.classList.remove('open');
       }
+      document.body.style.overflow = '';
     }
 
     async function clearAppCacheOnly() {
