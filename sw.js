@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quizme-offline-v16';
+const CACHE_NAME = 'quizme-offline-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,10 +33,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Don't cache API proxy calls
   if (url.hostname.includes('workers.dev')) return;
 
-  // Network-first for HTML / navigation so updates appear immediately
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(req)
@@ -50,7 +48,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

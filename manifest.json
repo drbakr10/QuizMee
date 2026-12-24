@@ -1,17 +1,20 @@
 {
-  "name": "QuizMe — Smart AI Tutor",
+  "name": "QuizMe",
   "short_name": "QuizMe",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#faf6ef",
+  "background_color": "#5c3a21",
   "theme_color": "#5c3a21",
-  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./splash-exam.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
