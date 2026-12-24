@@ -817,6 +817,187 @@
   }
 </style>
 
+
+<style id="qm-seasonal-styles">
+  /* Independent non-interactive seasonal overlay layer */
+  #qm-seasonal-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    overflow: hidden;
+  }
+  #qm-seasonal-layer * {
+    pointer-events: none;
+  }
+
+  /* Study quiet mode: soften decorative motion and opacity */
+  body.qm-study-quiet #qm-seasonal-layer {
+    opacity: 0.18;
+    filter: saturate(0.6);
+  }
+  body.qm-study-quiet #qm-seasonal-layer * {
+    animation-play-state: paused !important;
+  }
+
+  /* Respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    #qm-seasonal-layer * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .qm-snow-flake, .qm-sleigh, .qm-balloon, .qm-sheep {
+      display: none !important;
+    }
+  }
+
+  /* ===== Ramadan (theme-ramadan) ===== */
+  .qm-ramadan-wrap { position: fixed; inset: 0; }
+  .qm-lantern {
+    position: fixed; top: -4px; right: 24px; font-size: 38px;
+    transform-origin: top center;
+    animation: qm-sway 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(245, 197, 66, 0.55));
+  }
+  .qm-crescent {
+    position: fixed; top: 18px; left: 26px; font-size: 40px;
+    animation: qm-glow 3s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.75));
+  }
+  .qm-sparkle {
+    position: fixed; color: #ffe066; font-size: 16px; opacity: 0.7;
+    animation: qm-twinkle 2.8s ease-in-out infinite;
+  }
+  @keyframes qm-sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  @keyframes qm-glow {
+    0% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.5)); }
+    100% { transform: scale(1.06); filter: drop-shadow(0 0 20px rgba(255, 224, 102, 0.95)); }
+  }
+  @keyframes qm-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50% { opacity: 0.95; transform: scale(1.2); }
+  }
+
+  /* ===== Christmas (theme-christmas) ===== */
+  .qm-snow-flake {
+    position: fixed;
+    top: -12vh;
+    color: rgba(255, 255, 255, var(--qm-flake-opacity, 0.9));
+    font-size: 14px;
+    user-select: none;
+    will-change: transform, opacity;
+    pointer-events: none;
+    animation: qm-snow-fall var(--qm-fall-dur, 10s) linear var(--qm-fall-delay, 0s) infinite,
+               qm-snow-sway var(--qm-sway-dur, 3.6s) ease-in-out var(--qm-sway-delay, 0s) infinite;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  }
+  .qm-snow-flake.is-dot {
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(224,242,254,0.65) 70%, transparent 100%);
+    color: transparent;
+    text-shadow: none;
+  }
+  @keyframes qm-snow-fall {
+    0% {
+      top: -12vh;
+      opacity: 0;
+    }
+    8% {
+      opacity: var(--qm-flake-opacity, 0.9);
+    }
+    88% {
+      opacity: calc(var(--qm-flake-opacity, 0.9) * 0.85);
+    }
+    100% {
+      top: 112vh;
+      opacity: 0;
+    }
+  }
+  @keyframes qm-snow-sway {
+    0%, 100% {
+      transform: translateX(calc(var(--qm-sway, 24px) * -1)) rotate(-12deg);
+    }
+    50% {
+      transform: translateX(var(--qm-sway, 24px)) rotate(18deg);
+    }
+  }
+  .qm-sleigh {
+    position: fixed; top: 14%; left: -160px; font-size: 32px;
+    white-space: nowrap;
+    animation: qm-sleigh-ride 22s linear infinite;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.22));
+  }
+  @keyframes qm-sleigh-ride {
+    0% { transform: translateX(-160px) translateY(0); }
+    50% { transform: translateX(55vw) translateY(-16px); }
+    100% { transform: translateX(120vw) translateY(6px); }
+  }
+
+  /* ===== Eid al-Fitr (theme-eid-fitr) ===== */
+  .qm-bunting {
+    position: fixed; top: 0; left: 0; right: 0; text-align: center;
+    font-size: 20px; letter-spacing: 8px; opacity: 0.85;
+    animation: qm-sway-soft 4s ease-in-out infinite;
+  }
+  @keyframes qm-sway-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  .qm-balloon {
+    position: fixed; bottom: -60px; font-size: 34px;
+    animation: qm-float-up linear infinite;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.12));
+  }
+  @keyframes qm-float-up {
+    0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0.92; }
+    50% { transform: translateY(-55vh) translateX(18px) rotate(4deg); opacity: 0.85; }
+    100% { transform: translateY(-118vh) translateX(-12px) rotate(-4deg); opacity: 0; }
+  }
+
+  /* ===== Eid al-Adha (theme-eid-adha) ===== */
+  .qm-sheep {
+    position: fixed; bottom: 12px; left: -80px; font-size: 34px;
+    animation: qm-sheep-walk 18s linear infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.16));
+  }
+  @keyframes qm-sheep-walk {
+    0% { transform: translateX(-80px) translateY(0); }
+    12% { transform: translateX(14vw) translateY(-10px); }
+    25% { transform: translateX(28vw) translateY(0); }
+    37% { transform: translateX(42vw) translateY(-10px); }
+    50% { transform: translateX(56vw) translateY(0); }
+    62% { transform: translateX(70vw) translateY(-10px); }
+    75% { transform: translateX(84vw) translateY(0); }
+    100% { transform: translateX(115vw) translateY(0); }
+  }
+  .qm-adha-accent {
+    position: fixed; top: 14px; left: 20px; font-size: 24px; opacity: 0.82;
+    animation: qm-twinkle 3.2s ease-in-out infinite;
+  }
+
+  /* ===== Optional Theme Icon Banner ===== */
+  #qm-theme-icon-banner {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 9999; display: none; align-items: center; gap: 10px;
+    background: rgba(30, 24, 18, 0.94); color: #fff;
+    padding: 10px 14px; border-radius: 14px; font-size: 13px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    backdrop-filter: blur(8px);
+    max-width: calc(100vw - 24px);
+    font-family: inherit;
+  }
+  #qm-theme-icon-banner.show { display: flex; }
+  #qm-theme-icon-banner button {
+    border: none; border-radius: 9px; padding: 6px 12px;
+    font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  #qm-theme-icon-apply { background: #f5c542; color: #24190c; }
+  #qm-theme-icon-close { background: rgba(255,255,255,0.16); color: #fff; }
+</style>
+
 </head>
 <body>
 
@@ -3847,6 +4028,186 @@
       setStatus('تم تسجيل الخروج وحذف الرمز من الجلسة.', 'ok');
     });
   }
+})();
+</script>
+
+
+<script id="qm-seasonal-script">
+(function() {
+  const THEMES = {
+    'theme-ramadan': { label: 'رمضان كريم', icon: '🌙' },
+    'theme-christmas': { label: 'الكريسماس', icon: '🎄' },
+    'theme-eid-fitr': { label: 'عيد الفطر', icon: '🎈' },
+    'theme-eid-adha': { label: 'عيد الأضحى', icon: '🐑' }
+  };
+
+  let layer = document.getElementById('qm-seasonal-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'qm-seasonal-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+  }
+
+  let banner = document.getElementById('qm-theme-icon-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'qm-theme-icon-banner';
+    banner.setAttribute('dir', 'rtl');
+    banner.innerHTML =
+      '<span id="qm-theme-icon-text">هل تريد تطبيق أيقونة الثيم؟</span>' +
+      '<button type="button" id="qm-theme-icon-apply">تطبيق</button>' +
+      '<button type="button" id="qm-theme-icon-close">تجاهل</button>';
+    document.body.appendChild(banner);
+  }
+
+  let activeTheme = null;
+  let dismissedThemes = new Set();
+
+  function applyFaviconEmoji(emoji) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="86">' + emoji + '</text></svg>';
+    const href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+
+  function renderThemeLayer(themeKey) {
+    layer.innerHTML = '';
+    if (!themeKey) return;
+
+    if (themeKey === 'theme-ramadan') {
+      const wrap = document.createElement('div');
+      wrap.className = 'qm-ramadan-wrap';
+      wrap.innerHTML =
+        '<div class="qm-lantern">🏮</div>' +
+        '<div class="qm-crescent">🌙</div>' +
+        '<div class="qm-sparkle" style="top:18%;right:16%;animation-delay:0s">✨</div>' +
+        '<div class="qm-sparkle" style="top:28%;left:18%;animation-delay:0.9s">✦</div>' +
+        '<div class="qm-sparkle" style="top:12%;left:42%;animation-delay:1.6s">✨</div>' +
+        '<div class="qm-sparkle" style="top:38%;right:28%;animation-delay:2.1s">✦</div>';
+      layer.appendChild(wrap);
+    } else if (themeKey === 'theme-christmas') {
+      const sleigh = document.createElement('div');
+      sleigh.className = 'qm-sleigh';
+      sleigh.textContent = '🛷🎅';
+      layer.appendChild(sleigh);
+
+      const isMobile = window.innerWidth < 640;
+      const flakeCount = isMobile ? 28 : 44;
+      const glyphs = ['❄', '❅', '❆'];
+
+      for (let i = 0; i < flakeCount; i++) {
+        const flake = document.createElement('div');
+        const isDot = i % 3 !== 0;
+        flake.className = 'qm-snow-flake' + (isDot ? ' is-dot' : '');
+
+        const depth = Math.random(); // 0 = far/small, 1 = near/large
+        const size = isDot ? (4 + depth * 6) : (11 + depth * 12);
+        const fallDur = (13 - depth * 6) + Math.random() * 3;
+        const swayDur = 2.6 + Math.random() * 2.8;
+        const swayPx = 14 + depth * 26;
+        const opacity = 0.45 + depth * 0.5;
+        const delay = -(Math.random() * fallDur);
+
+        if (!isDot) {
+          flake.textContent = glyphs[i % glyphs.length];
+        } else {
+          flake.style.width = size + 'px';
+          flake.style.height = size + 'px';
+        }
+
+        flake.style.left = (Math.random() * 100) + 'vw';
+        flake.style.fontSize = size + 'px';
+        flake.style.setProperty('--qm-fall-dur', fallDur.toFixed(2) + 's');
+        flake.style.setProperty('--qm-fall-delay', delay.toFixed(2) + 's');
+        flake.style.setProperty('--qm-sway-dur', swayDur.toFixed(2) + 's');
+        flake.style.setProperty('--qm-sway-delay', (-(Math.random() * swayDur)).toFixed(2) + 's');
+        flake.style.setProperty('--qm-sway', swayPx.toFixed(1) + 'px');
+        flake.style.setProperty('--qm-flake-opacity', opacity.toFixed(2));
+        layer.appendChild(flake);
+      }
+    } else if (themeKey === 'theme-eid-fitr') {
+      const bunting = document.createElement('div');
+      bunting.className = 'qm-bunting';
+      bunting.textContent = '🎊 ✨ 🎉 ✨ 🎊';
+      layer.appendChild(bunting);
+
+      const icons = ['🎈', '🎈', '🎉', '🎈', '🎊', '🎈'];
+      icons.forEach((em, idx) => {
+        const b = document.createElement('div');
+        b.className = 'qm-balloon';
+        b.textContent = em;
+        b.style.left = (10 + idx * 15) + 'vw';
+        b.style.animationDuration = (11 + (idx % 3) * 3) + 's';
+        b.style.animationDelay = (-idx * 2.2) + 's';
+        layer.appendChild(b);
+      });
+    } else if (themeKey === 'theme-eid-adha') {
+      const accent = document.createElement('div');
+      accent.className = 'qm-adha-accent';
+      accent.textContent = '✨🌙';
+      layer.appendChild(accent);
+
+      const sheep = document.createElement('div');
+      sheep.className = 'qm-sheep';
+      sheep.textContent = '🐑';
+      layer.appendChild(sheep);
+    }
+  }
+
+  function detectTheme() {
+    const htmlCls = document.documentElement.classList;
+    const bodyCls = document.body.classList;
+    for (const key of Object.keys(THEMES)) {
+      if (htmlCls.contains(key) || bodyCls.contains(key)) return key;
+    }
+    return null;
+  }
+
+  function syncTheme() {
+    const current = detectTheme();
+    if (current === activeTheme) return;
+    activeTheme = current;
+    renderThemeLayer(current);
+
+    if (current && !dismissedThemes.has(current)) {
+      const info = THEMES[current];
+      const textEl = document.getElementById('qm-theme-icon-text');
+      if (textEl) textEl.textContent = info.icon + ' تطبيق أيقونة ثيم ' + info.label + '؟';
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  document.getElementById('qm-theme-icon-apply').addEventListener('click', function() {
+    if (activeTheme && THEMES[activeTheme]) {
+      applyFaviconEmoji(THEMES[activeTheme].icon);
+      dismissedThemes.add(activeTheme);
+    }
+    banner.classList.remove('show');
+  });
+
+  document.getElementById('qm-theme-icon-close').addEventListener('click', function() {
+    if (activeTheme) dismissedThemes.add(activeTheme);
+    banner.classList.remove('show');
+  });
+
+  const observer = new MutationObserver(syncTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // Public helper to toggle quiet mode during study sessions
+  window.qmSetStudyQuiet = function(enabled) {
+    document.body.classList.toggle('qm-study-quiet', Boolean(enabled));
+  };
+
+  syncTheme();
 })();
 </script>
 
