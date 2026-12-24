@@ -583,6 +583,240 @@
       transform: translateY(-1px);
     }
   </style>
+
+<!-- === QuizMe Dynamic Seasonal Themes (Cloudflare Worker) === -->
+<style id="quizme-worker-theme-styles">
+  :root {
+    --qm-theme-accent: #5c3a21;
+    --qm-theme-accent-2: #8c5a32;
+    --qm-theme-badge-bg: rgba(92, 58, 33, 0.12);
+    --qm-theme-badge-text: #5c3a21;
+    --qm-theme-border: rgba(92, 58, 33, 0.25);
+  }
+
+  /* 1) Ramadan Theme */
+  html.theme-ramadan {
+    --qm-theme-accent: #b8860b;
+    --qm-theme-accent-2: #0f5132;
+    --qm-theme-badge-bg: linear-gradient(135deg, #0f5132, #198754);
+    --qm-theme-badge-text: #ffd700;
+    --qm-theme-border: rgba(184, 134, 11, 0.45);
+  }
+  html.theme-ramadan body {
+    border-top: 4px solid #b8860b;
+  }
+
+  /* 2) Christmas Theme */
+  html.theme-christmas {
+    --qm-theme-accent: #b91c1c;
+    --qm-theme-accent-2: #166534;
+    --qm-theme-badge-bg: linear-gradient(135deg, #b91c1c, #166534);
+    --qm-theme-badge-text: #ffffff;
+    --qm-theme-border: rgba(185, 28, 28, 0.4);
+  }
+  html.theme-christmas body {
+    border-top: 4px solid #b91c1c;
+  }
+
+  /* 3) Eid Al-Fitr Theme */
+  html.theme-eid-fitr {
+    --qm-theme-accent: #0f766e;
+    --qm-theme-accent-2: #d97706;
+    --qm-theme-badge-bg: linear-gradient(135deg, #0f766e, #14b8a6);
+    --qm-theme-badge-text: #fef3c7;
+    --qm-theme-border: rgba(15, 118, 110, 0.45);
+  }
+  html.theme-eid-fitr body {
+    border-top: 4px solid #0f766e;
+  }
+
+  /* 4) Eid Al-Adha Theme */
+  html.theme-eid-adha {
+    --qm-theme-accent: #7c2d12;
+    --qm-theme-accent-2: #b45309;
+    --qm-theme-badge-bg: linear-gradient(135deg, #7c2d12, #b45309);
+    --qm-theme-badge-text: #fef3c7;
+    --qm-theme-border: rgba(180, 83, 9, 0.45);
+  }
+  html.theme-eid-adha body {
+    border-top: 4px solid #b45309;
+  }
+
+  /* Floating seasonal badge */
+  #qm-season-badge {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99980;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--qm-theme-badge-bg);
+    color: var(--qm-theme-badge-text);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--qm-theme-border);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #qm-season-badge.visible {
+    display: inline-flex;
+  }
+
+  /* Floating Theme Admin trigger button */
+  #qm-theme-admin-btn {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 99985;
+    border: 1px solid var(--qm-theme-border);
+    background: #ffffff;
+    color: #2c1e14;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  #qm-theme-admin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Modal backdrop */
+  #qm-theme-admin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #qm-theme-admin-modal.open {
+    display: flex;
+  }
+  .qm-admin-card {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    color: #1f2937;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    direction: rtl;
+    text-align: right;
+  }
+  .qm-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .qm-admin-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .qm-admin-close {
+    border: none;
+    background: #f3f4f6;
+    color: #111827;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .qm-admin-field {
+    margin-bottom: 12px;
+  }
+  .qm-admin-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .qm-admin-field input[type="password"],
+  .qm-admin-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 13px;
+    background: #ffffff;
+    color: #111827;
+  }
+  .qm-admin-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .qm-admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .qm-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    min-width: 100px;
+  }
+  .qm-btn-primary {
+    background: #5c3a21;
+    color: #ffffff;
+  }
+  .qm-btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  .qm-btn-secondary {
+    background: #f3f4f6;
+    color: #111827;
+  }
+  .qm-admin-status {
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .qm-admin-status.show { display: block; }
+  .qm-admin-status.ok { background: #dcfce7; color: #166534; }
+  .qm-admin-status.err { background: #fee2e2; color: #991b1b; }
+  .qm-admin-meta {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #6b7280;
+    text-align: center;
+  }
+</style>
+
 </head>
 <body>
 
@@ -3343,5 +3577,278 @@
 
     applyPreferences();
   </script>
+
+<!-- === QuizMe Dynamic Theme Badge & Admin Modal === -->
+<div id="qm-season-badge" aria-live="polite"></div>
+
+<button id="qm-theme-admin-btn" type="button" title="إدارة ثيم QuizMe">
+  🎨 <span>Theme Admin</span>
+</button>
+
+<div id="qm-theme-admin-modal" role="dialog" aria-modal="true" aria-labelledby="qm-admin-title">
+  <div class="qm-admin-card">
+    <div class="qm-admin-header">
+      <h3 id="qm-admin-title">🎨 Theme Admin</h3>
+      <button type="button" class="qm-admin-close" id="qm-admin-close" aria-label="إغلاق">×</button>
+    </div>
+
+    <div id="qm-admin-login-view">
+      <div class="qm-admin-field">
+        <label for="qm-admin-secret-input">ADMIN_SECRET</label>
+        <input id="qm-admin-secret-input" type="password" placeholder="أدخل رمز الأدمن" autocomplete="off" />
+      </div>
+      <div class="qm-admin-actions">
+        <button type="button" class="qm-btn qm-btn-primary" id="qm-admin-verify-btn">تحقق ودخول</button>
+      </div>
+    </div>
+
+    <div id="qm-admin-panel-view" style="display:none;">
+      <div class="qm-admin-field">
+        <label for="qm-theme-select">اختر الثيم</label>
+        <select id="qm-theme-select">
+          <option value="default">default — الافتراضي</option>
+          <option value="ramadan">ramadan — رمضان كريم</option>
+          <option value="christmas">christmas — عيد ميلاد مجيد</option>
+          <option value="eid-fitr">eid-fitr — عيد فطر مبارك</option>
+          <option value="eid-adha">eid-adha — عيد أضحى مبارك</option>
+        </select>
+      </div>
+      <label class="qm-admin-row">
+        <input id="qm-theme-published" type="checkbox" />
+        <span>نشر الثيم للجميع (published)</span>
+      </label>
+      <div class="qm-admin-actions">
+        <button type="button" class="qm-btn qm-btn-primary" id="qm-theme-save-btn">حفظ ونشر</button>
+        <button type="button" class="qm-btn qm-btn-danger" id="qm-admin-logout-btn">خروج</button>
+      </div>
+      <div class="qm-admin-meta" id="qm-theme-updated-at"></div>
+    </div>
+
+    <div class="qm-admin-status" id="qm-admin-status"></div>
+  </div>
+</div>
+
+<script id="quizme-worker-theme-script">
+(function () {
+  const WORKER_BASE = 'https://quizme-theme-worker.bakrelshaar.workers.dev';
+  const VALID_THEMES = ['default', 'ramadan', 'christmas', 'eid-fitr', 'eid-adha'];
+  const CACHE_KEY = 'quizme_active_theme_cache_v1';
+  const SESSION_SECRET_KEY = 'quizme_admin_secret_session';
+
+  const THEME_LABELS = {
+    'default': '',
+    'ramadan': '🌙 رمضان كريم',
+    'christmas': '🎄 Merry Christmas',
+    'eid-fitr': '✨ عيد فطر مبارك',
+    'eid-adha': '🐑 عيد أضحى مبارك'
+  };
+
+  function safeParse(raw) {
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  function applyTheme(record) {
+    const htmlEl = document.documentElement;
+    VALID_THEMES.forEach((t) => htmlEl.classList.remove('theme-' + t));
+
+    const theme = (record && VALID_THEMES.includes(record.theme)) ? record.theme : 'default';
+    const published = Boolean(record && record.published);
+    const activeTheme = published ? theme : 'default';
+
+    htmlEl.classList.add('theme-' + activeTheme);
+    htmlEl.dataset.quizmeTheme = activeTheme;
+    htmlEl.dataset.quizmePublished = String(published);
+
+    const badge = document.getElementById('qm-season-badge');
+    if (badge) {
+      const label = THEME_LABELS[activeTheme] || '';
+      if (published && activeTheme !== 'default' && label) {
+        badge.textContent = label;
+        badge.classList.add('visible');
+      } else {
+        badge.textContent = '';
+        badge.classList.remove('visible');
+      }
+    }
+
+    const select = document.getElementById('qm-theme-select');
+    const pubCheck = document.getElementById('qm-theme-published');
+    const updatedEl = document.getElementById('qm-theme-updated-at');
+    if (select) select.value = theme;
+    if (pubCheck) pubCheck.checked = published;
+    if (updatedEl) {
+      updatedEl.textContent = (record && record.updatedAt)
+        ? 'آخر تحديث: ' + new Date(record.updatedAt).toLocaleString('ar-EG')
+        : 'لا يوجد تحديث محفوظ بعد';
+    }
+  }
+
+  function readLocalTheme() {
+    const cached = safeParse(localStorage.getItem(CACHE_KEY));
+    return cached || { theme: 'default', published: false, updatedAt: null };
+  }
+
+  function saveLocalTheme(record) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(record));
+    } catch {}
+  }
+
+  async function fetchRemoteTheme() {
+    try {
+      const res = await fetch(WORKER_BASE + '/theme', {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const normalized = {
+        theme: VALID_THEMES.includes(data.theme) ? data.theme : 'default',
+        published: Boolean(data.published),
+        updatedAt: data.updatedAt || null
+      };
+      saveLocalTheme(normalized);
+      applyTheme(normalized);
+    } catch {
+      applyTheme(readLocalTheme());
+    }
+  }
+
+  function authHeaders(secret) {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + secret,
+      'X-Admin-Secret': secret
+    };
+  }
+
+  function setStatus(msg, type) {
+    const el = document.getElementById('qm-admin-status');
+    if (!el) return;
+    if (!msg) {
+      el.className = 'qm-admin-status';
+      el.textContent = '';
+      return;
+    }
+    el.textContent = msg;
+    el.className = 'qm-admin-status show ' + (type === 'ok' ? 'ok' : 'err');
+  }
+
+  function syncAuthView() {
+    const secret = sessionStorage.getItem(SESSION_SECRET_KEY) || '';
+    const loginView = document.getElementById('qm-admin-login-view');
+    const panelView = document.getElementById('qm-admin-panel-view');
+    if (!loginView || !panelView) return;
+    if (secret) {
+      loginView.style.display = 'none';
+      panelView.style.display = 'block';
+    } else {
+      loginView.style.display = 'block';
+      panelView.style.display = 'none';
+    }
+  }
+
+  // Initial load: apply local cache immediately, then refresh from Worker
+  applyTheme(readLocalTheme());
+  fetchRemoteTheme();
+
+  // Wire UI
+  const openBtn = document.getElementById('qm-theme-admin-btn');
+  const modal = document.getElementById('qm-theme-admin-modal');
+  const closeBtn = document.getElementById('qm-admin-close');
+  const verifyBtn = document.getElementById('qm-admin-verify-btn');
+  const secretInput = document.getElementById('qm-admin-secret-input');
+  const saveBtn = document.getElementById('qm-theme-save-btn');
+  const logoutBtn = document.getElementById('qm-admin-logout-btn');
+
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => {
+      setStatus('');
+      syncAuthView();
+      modal.classList.add('open');
+    });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  }
+
+  if (verifyBtn && secretInput) {
+    verifyBtn.addEventListener('click', async () => {
+      const secret = secretInput.value.trim();
+      if (!secret) {
+        setStatus('أدخل رمز الأدمن أولاً.', 'err');
+        return;
+      }
+      verifyBtn.disabled = true;
+      setStatus('جاري التحقق...', 'ok');
+      try {
+        const res = await fetch(WORKER_BASE + '/auth/verify', {
+          method: 'POST',
+          headers: authHeaders(secret)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Unauthorized');
+        }
+        sessionStorage.setItem(SESSION_SECRET_KEY, secret);
+        secretInput.value = '';
+        syncAuthView();
+        setStatus('تم التحقق بنجاح.', 'ok');
+      } catch (err) {
+        sessionStorage.removeItem(SESSION_SECRET_KEY);
+        setStatus('فشل التحقق: ' + (err.message || 'غير مصرح'), 'err');
+      } finally {
+        verifyBtn.disabled = false;
+      }
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const secret = sessionStorage.getItem(SESSION_SECRET_KEY) || '';
+      if (!secret) {
+        syncAuthView();
+        setStatus('انتهت الجلسة، سجل دخول مرة أخرى.', 'err');
+        return;
+      }
+      const theme = (document.getElementById('qm-theme-select') || {}).value || 'default';
+      const published = Boolean((document.getElementById('qm-theme-published') || {}).checked);
+      saveBtn.disabled = true;
+      setStatus('جاري الحفظ...', 'ok');
+      try {
+        const res = await fetch(WORKER_BASE + '/theme', {
+          method: 'POST',
+          headers: authHeaders(secret),
+          body: JSON.stringify({ theme, published })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || 'فشل الحفظ');
+        }
+        const saved = json.data || { theme, published, updatedAt: new Date().toISOString() };
+        saveLocalTheme(saved);
+        applyTheme(saved);
+        setStatus('تم حفظ الثيم وتطبيقه بنجاح.', 'ok');
+      } catch (err) {
+        setStatus('خطأ: ' + (err.message || 'تعذر الاتصال بالوركر'), 'err');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem(SESSION_SECRET_KEY);
+      syncAuthView();
+      setStatus('تم تسجيل الخروج وحذف الرمز من الجلسة.', 'ok');
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
