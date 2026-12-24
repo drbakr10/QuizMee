@@ -292,7 +292,6 @@
     .history-item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 0.95rem; }
 
-    /* Markdown styling for chat & preview */
     .md-body h1, .md-body h2, .md-body h3, .md-body h4 { color: var(--brown-main); margin: 12px 0 6px; line-height: 1.4; }
     .md-body p { margin: 6px 0; }
     .md-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.92rem; display: block; overflow-x: auto; }
@@ -307,7 +306,6 @@
     .md-body pre { background: #1e293b; color: #f8fafc; padding: 12px; border-radius: 10px; overflow-x: auto; direction: ltr; text-align: left; margin: 10px 0; }
     .md-body pre code { background: transparent; border: none; color: inherit; padding: 0; }
 
-    /* PDF Preview Box inside Modal */
     .pdf-preview-frame {
       background: #ffffff;
       color: #1f2937;
@@ -374,7 +372,6 @@
 
     #printableSummaryArea { display: none; }
 
-    /* Print / Save as PDF styling — crisp vector Arabic, tables & KaTeX */
     @media print {
       @page {
         size: A4;
@@ -692,7 +689,6 @@
       <div id="detailedReviewList"></div>
     </div>
 
-    <!-- History Modal (Chats + Quizzes) -->
     <div id="historyModal" class="guide-modal-backdrop" onclick="if(event.target===this) closeChatHistoryModal()">
       <div class="guide-modal-card" role="dialog" aria-modal="true">
         <div class="guide-modal-header">
@@ -710,7 +706,6 @@
       </div>
     </div>
 
-    <!-- PDF Export Preview Modal -->
     <div id="pdfExportModal" class="guide-modal-backdrop" onclick="if(event.target===this) closePdfExportModal()">
       <div class="guide-modal-card" role="dialog" aria-modal="true" style="max-width:860px;">
         <div class="guide-modal-header">
@@ -742,7 +737,6 @@
       </div>
     </div>
 
-    <!-- Guide Modal -->
     <div id="guideModalBackdrop" class="guide-modal-backdrop" onclick="if(event.target===this) closeGuideModal()">
       <div class="guide-modal-card" role="dialog" aria-modal="true">
         <div class="guide-modal-header">
@@ -767,7 +761,6 @@
     </div>
   </div>
 
-  <!-- Dedicated printable document area (hidden on screen, shown only during Print/PDF) -->
   <div id="printableSummaryArea" aria-hidden="true"></div>
 
   <script>
@@ -801,7 +794,6 @@
       if (!el) return;
       var text = String(rawText == null ? '' : rawText);
       var mathBlocks = [];
-      // Protect LaTeX formulas from Markdown underscore/asterisk mangling
       text = text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$([^\s$\n](?:\\.|[^$\\\n])*?[^\s$\n]|[^\s$\n])\$/g, function (match) {
         var token = '@@MATH_BLOCK_' + mathBlocks.length + '@@';
         mathBlocks.push(match);
@@ -1299,7 +1291,7 @@
     var openChat = safeJsonParse(localStorage.getItem(OPEN_CHAT_KEY), { messages: [] });
     if (!Array.isArray(openChat.messages)) openChat.messages = [];
 
-    var chatMode = 'lecture'; // 'lecture' | 'open'
+    var chatMode = 'lecture';
     var isChatSending = false;
 
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
@@ -1322,7 +1314,6 @@
     }
 
     function resolveOutputLanguage(userText) {
-      // Explicit request in current message/title ALWAYS wins
       if (detectEnglishOnlyOverride(userText)) return 'en_only';
       var sel = document.getElementById('outputLangPref');
       var pref = (sel && sel.value) || prefs.outputLang || 'auto';
@@ -1367,7 +1358,6 @@
     function changeLanguage(l) { prefs.lang = l; savePrefs(); applyPreferences(); }
     function saveGeminiDiffPref(val) { prefs.aiDifficulty = val; savePrefs(); }
 
-    /* PWA Install Prompt */
     var deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
@@ -1387,7 +1377,6 @@
       if (btn) btn.style.display = 'none';
     }
 
-    /* Level Reset (FIXED) */
     function resetLevelProgress() {
       if (!confirm(t('resetLevelConfirm'))) return;
       appData.history = [];
@@ -1399,7 +1388,6 @@
       showToast(t('levelResetDone'), 'success');
     }
 
-    /* Backup & Restore (FIXED) */
     function exportBackupJSON() {
       var payload = {
         exportedAt: new Date().toISOString(),
@@ -1442,7 +1430,6 @@
       event.target.value = '';
     }
 
-    /* Export Quiz Result as PNG (FIXED) */
     function exportQuizResultPNG() {
       var canvas = document.createElement('canvas');
       canvas.width = 900;
@@ -1492,7 +1479,6 @@
       showToast('تم حفظ صورة النتيجة', 'success');
     }
 
-    /* Pomodoro Timer */
     var pomoMode = 'focus', pomoSeconds = (prefs.focusMin || 25) * 60, pomoInterval = null;
     function updatePomoUI() {
       var focusTab = document.getElementById('pomoFocusTab'), breakTab = document.getElementById('pomoBreakTab');
@@ -1535,7 +1521,6 @@
       showToast('تم حفظ مدة المؤقت', 'success');
     }
 
-    /* AI Proxy + Client Rate Limiting */
     var WORKER_PROXY_URLS = [
       { url: 'https://quizme-groq-proxy.bakrelshaar.workers.dev', label: 'Groq Proxy' },
       { url: 'https://icy-wood-6e59.bakrelshaar.workers.dev', label: 'OpenRouter' }
@@ -1771,7 +1756,6 @@
       showToast('تم تحميل النص التجريبي', 'success');
     }
 
-    /* Clear Lecture Text Button */
     function clearLectureInput() {
       var textEl = document.getElementById('lectureTextInput');
       var titleEl = document.getElementById('quizTitleInput');
@@ -1789,7 +1773,6 @@
       showToast(t('textCleared'), 'success');
     }
 
-    /* Quiz Engine */
     var currentQuiz = { title: '', questions: [], originalQuestions: [], currentIndex: 0, userAnswers: {}, score: 0, timerSeconds: 0, timerInterval: null };
 
     function getQuestionPrompt(mode, count, difficulty) {
@@ -2160,7 +2143,6 @@
       });
     }
 
-    /* Chat Modes (Lecture vs Open) & Persistent Sessions */
     function getActiveChatObj() {
       return chatMode === 'open' ? openChat : currentChat;
     }
@@ -2347,7 +2329,6 @@
           '- ' + langRule;
       }
 
-      // Controlled Out-of-Lecture Mode (typed open questions inside Lecture Chat or 'explain')
       var fromHeader = langMode === 'en_only' ? 'From the lecture:' : 'من المحاضرة:';
       var extHeader = langMode === 'en_only' ? 'External addition:' : 'إضافة خارجية:';
       return 'You are a helpful Pharmacy Tutor answering inside LECTURE CHAT (Controlled Out-of-Lecture Mode).\n' +
@@ -2455,7 +2436,6 @@
       sendOnlineChatMessage(prompts[act] || act, act, !!autoOpenPdf);
     }
 
-    /* PDF Export Feature (NEW) */
     var pdfExportState = { mode: 'summary', singleContent: '', customChatMessages: null };
 
     function getLatestSummaryOrAssistant() {
@@ -2670,7 +2650,6 @@
       }, 150);
     }
 
-    /* History Modal (Chats + Quizzes with working Delete buttons!) */
     var activeHistoryTab = 'chats';
 
     function openChatHistoryModal() {
@@ -2834,7 +2813,6 @@
     function openGuideModal() { document.getElementById('guideModalBackdrop').classList.add('open'); }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('open'); }
 
-    /* Close any open modal with Escape key (skill.md §4) */
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         closeChatHistoryModal();
@@ -2853,7 +2831,6 @@
       document.getElementById('bestStreakBadge').innerHTML = best + '% <i class="ti ti-star"></i>';
     }
 
-    /* Register Service Worker safely */
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
@@ -2876,12 +2853,20 @@
     </div>
   </section>
 
-  <section id="qmAdminPanel" class="qm-card" hidden style="position:fixed;bottom:16px;right:16px;z-index:9998;width:min(92vw,320px);background:#111827;color:#f9fafb;padding:14px;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)">
+    <section id="qmAdminPanel" class="qm-card" hidden style="position:fixed;bottom:16px;right:16px;z-index:9998;width:min(92vw,320px);background:#111827;color:#f9fafb;padding:14px;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <strong style="font-size:14px">إدارة الثيمات (QuizMe)</strong>
       <button id="qmAdminLockBtn" type="button" style="padding:4px 8px;border-radius:6px;border:1px solid #4b5563;background:transparent;color:#fff;font-size:12px;cursor:pointer">قفل</button>
     </div>
     <input id="qmAdminKey" type="hidden" />
+    <label for="qmThemeSelect" style="display:block;font-size:12px;margin-bottom:4px">اختر الثيم</label>
+    <select id="qmThemeSelect" style="width:100%;padding:8px;margin-bottom:10px;border-radius:8px;border:1px solid #374151;background:#030712;color:#fff">
+      <option value="default">افتراضي (Default)</option>
+      <option value="ramadan">رمضان (Ramadan)</option>
+      <option value="eid-fitr">عيد الفطر (Eid Fitr)</option>
+      <option value="eid-adha">عيد الأضحى (Eid Adha)</option>
+      <option value="christmas">كريسماس (Christmas)</option>
+    </select>
     <div style="display:flex;gap:8px;margin-bottom:8px">
       <button id="qmPublishBtn" type="button" style="flex:1;padding:8px;border-radius:8px;border:0;background:#16a34a;color:#fff;cursor:pointer">نشر للجميع</button>
       <button id="qmDisableBtn" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#fca5a5;cursor:pointer">إلغاء النشر</button>
