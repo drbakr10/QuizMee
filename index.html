@@ -437,6 +437,7 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
   </style>
+  <link rel="stylesheet" href="./themes/seasonal.css" />
 </head>
 <body>
 
@@ -2861,5 +2862,32 @@
 
     applyPreferences();
   </script>
+
+  <section id="qmAdminGate" class="qm-card" hidden style="position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:9999;width:min(92vw,360px);background:#111827;color:#f9fafb;padding:18px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.45)">
+    <h3 style="margin:0 0 10px;font-size:16px">دخول الأدمن (QuizMe)</h3>
+    <label style="display:block;font-size:12px;margin-bottom:4px">Worker URL</label>
+    <input id="qmGateWorkerUrl" type="url" value="https://quizme-theme-worker.bakrelshaar.workers.dev" style="width:100%;padding:8px;margin-bottom:10px;border-radius:8px;border:1px solid #374151;background:#030712;color:#fff" />
+    <label style="display:block;font-size:12px;margin-bottom:4px">ADMIN_SECRET</label>
+    <input id="qmGateSecret" type="password" autocomplete="current-password" style="width:100%;padding:8px;margin-bottom:10px;border-radius:8px;border:1px solid #374151;background:#030712;color:#fff" />
+    <div id="qmGateMsg" style="font-size:12px;color:#fde68a;min-height:18px;margin-bottom:8px"></div>
+    <div style="display:flex;gap:8px">
+      <button id="qmGateVerifyBtn" type="button" style="flex:1;padding:8px;border-radius:8px;border:0;background:#2563eb;color:#fff;cursor:pointer">تحقق</button>
+      <button id="qmGateCloseBtn" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #4b5563;background:transparent;color:#fff;cursor:pointer">إغلاق</button>
+    </div>
+  </section>
+
+  <section id="qmAdminPanel" class="qm-card" hidden style="position:fixed;bottom:16px;right:16px;z-index:9998;width:min(92vw,320px);background:#111827;color:#f9fafb;padding:14px;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong style="font-size:14px">إدارة الثيمات (QuizMe)</strong>
+      <button id="qmAdminLockBtn" type="button" style="padding:4px 8px;border-radius:6px;border:1px solid #4b5563;background:transparent;color:#fff;font-size:12px;cursor:pointer">قفل</button>
+    </div>
+    <input id="qmAdminKey" type="hidden" />
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button id="qmPublishBtn" type="button" style="flex:1;padding:8px;border-radius:8px;border:0;background:#16a34a;color:#fff;cursor:pointer">نشر للجميع</button>
+      <button id="qmDisableBtn" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#fca5a5;cursor:pointer">إلغاء النشر</button>
+    </div>
+    <div id="qmAdminMsg" style="font-size:12px;color:#fde68a;min-height:18px"></div>
+  </section>
+  <script src="./quizme-theme.js" defer></script>
 </body>
 </html>

@@ -1,179 +1,212 @@
-(function () {
-  const STORAGE_KEY = 'quizme_theme';
-  const WORKER_URL_KEY = 'quizme_theme_worker_url';
-  const DEFAULT_WORKER_URL = 'https://quizme-theme-worker.bakrelshaar.workers.dev';
-  const VALID_THEMES = ['default', 'ramadan', 'christmas', 'eid-fitr', 'eid-adha'];
-  const ICONS = {
-    default: './assets/icons/icon-default.png',
-    ramadan: './assets/icons/icon-ramadan.png',
-    christmas: './assets/icons/icon-christmas.png',
-    'eid-fitr': './assets/icons/icon-eid-fitr.png',
-    'eid-adha': './assets/icons/icon-eid-adha.png'
+(() => {
+  const DEFAULT_WORKER_URL = "https://quizme-theme-worker.bakrelshaar.workers.dev";
+  const STORAGE_KEYS = {
+    workerUrl: "qm_theme_worker_url_v1",
+    localTheme: "qm_local_theme_v1",
+    adminSecret: "qm_admin_secret_v1"
   };
 
-  let state = {
-    theme: 'default',
-    published: false,
-    source: 'local',
-    workerUrl: DEFAULT_WORKER_URL
-  };
+  const VALID_THEMES = ["default", "ramadan", "christmas", "eid-fitr", "eid-adha"];
 
-  const normalize = (t) => (VALID_THEMES.includes(t) ? t : 'default');
+  function normalizeTheme(val) {
+    const t = String(val || "").trim().toLowerCase();
+    return VALID_THEMES.includes(t) ? t : "default";
+  }
 
   function getWorkerUrl() {
-    const el = document.getElementById('qmWorkerUrl') || document.getElementById('qmGateWorkerUrl');
-    const v = el && el.value.trim();
-    if (v) return v.replace(/\/+$/, '');
-    try {
-      const saved = (localStorage.getItem(WORKER_URL_KEY) || '').trim();
-      if (saved) return saved.replace(/\/+$/, '');
-    } catch {}
-    return DEFAULT_WORKER_URL;
+    const gateInput = document.getElementById("qmGateWorkerUrl");
+    const fromInput = gateInput && gateInput.value ? gateInput.value.trim() : "";
+    const fromStorage = localStorage.getItem(STORAGE_KEYS.workerUrl) || "";
+    const raw = fromInput || fromStorage || DEFAULT_WORKER_URL;
+    return raw.replace(/\/+$/, "");
   }
 
-  function applyTheme(theme, opts = {}) {
-    const t = normalize(theme);
-    state.theme = t;
-    if (opts.published !== undefined) state.published = !!opts.published;
-    if (opts.source) state.source = opts.source;
-
-    document.body.className = document.body.className.replace(/\btheme-[\w-]+\b/g, '').trim();
-    document.body.classList.add('theme-' + t);
-    document.body.dataset.quizmeTheme = t;
-
-    const icon = ICONS[t] || ICONS.default;
-    ['qmBrandIcon', 'qmFavicon', 'qmAppleIcon'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el[el.tagName === 'IMG' ? 'src' : 'href'] = icon;
-    });
-
-    document.querySelectorAll('[data-theme-btn]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.themeBtn === t);
-    });
-
-    const bar = document.getElementById('qmUserThemeBar');
-    if (bar) {
-      bar.hidden = false;
-      bar.classList.toggle('is-locked', state.published);
-    }
-
-    const st = document.getElementById('qmStatus');
-    if (st) {
-      st.textContent = state.published
-        ? 'الثيم منشور مركزياً من الأدمن: ' + t
-        : 'الثيم الحالي (محلي): ' + t;
-    }
-
-    if (!opts.skipSave) {
-      try { localStorage.setItem(STORAGE_KEY, t); } catch {}
-    }
-
-    window.dispatchEvent(new CustomEvent('quizme:theme-change', {
-      detail: { theme: t, published: state.published, source: state.source }
-    }));
+  function setWorkerUrl(url) {
+    const clean = String(url || "").trim().replace(/\/+$/, "");
+    if (clean) localStorage.setItem(STORAGE_KEYS.workerUrl, clean);
   }
 
-  async function fetchRemoteTheme() {
-    const base = getWorkerUrl();
-    for (const path of ['/theme', '/api/theme']) {
-      try {
-        const r = await fetch(base + path, { cache: 'no-store' });
-        if (!r.ok) continue;
-        const d = await r.json();
-        const pub = Boolean(d.published ?? d.enabled ?? false);
-        if (pub) {
-          applyTheme(normalize(d.theme), { published: true, source: 'worker', skipSave: true });
-          return d;
-        }
-        applyTheme(state.theme, { published: false, source: 'local' });
-        return d;
-      } catch {}
+  function applyThemeClass(theme, isCentral) {
+    const clean = normalizeTheme(theme);
+    const body = document.body;
+    if (!body) return;
+
+    VALID_THEMES.forEach((t) => body.classList.remove("theme-" + t));
+    body.classList.add("theme-" + clean);
+    body.dataset.theme = clean;
+    body.dataset.themeSource = isCentral ? "central" : "local";
+
+    const label = document.getElementById("qmThemeStatus") || document.querySelector("[data-theme-status]");
+    if (label) {
+      label.textContent = `${clean} :الثيم الحالي (${isCentral ? "مركزي" : "محلي"})`;
     }
-    return null;
   }
 
-  async function publishRemoteTheme(action) {
-    const base = getWorkerUrl();
-    const keyEl = document.getElementById('qmAdminKey') || document.getElementById('qmGateSecret');
-    const msgEl = document.getElementById('qmAdminMsg') || document.getElementById('qmGateMsg');
-    const secret = keyEl ? keyEl.value.trim() : '';
+  async function fetchCentralTheme() {
+    const baseUrl = getWorkerUrl();
+    const url = `${baseUrl}/theme?t=${Date.now()}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return {
+      published: Boolean(data && data.published),
+      theme: normalizeTheme(data && data.theme)
+    };
+  }
+
+  function setMsg(id, text, isError = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.style.color = isError ? "#fca5a5" : "#86efac";
+  }
+
+  function openGate() {
+    const gate = document.getElementById("qmAdminGate");
+    const urlInput = document.getElementById("qmGateWorkerUrl");
+    if (urlInput && !urlInput.value) {
+      urlInput.value = getWorkerUrl();
+    }
+    if (!gate) return;
+    gate.hidden = false;
+    gate.style.display = "block";
+    gate.style.visibility = "visible";
+    gate.style.opacity = "1";
+  }
+
+  function closeGate() {
+    const gate = document.getElementById("qmAdminGate");
+    if (!gate) return;
+    gate.hidden = true;
+    gate.style.display = "none";
+  }
+
+  function openPanel() {
+    closeGate();
+    const panel = document.getElementById("qmAdminPanel");
+    if (!panel) return;
+    panel.hidden = false;
+    panel.style.display = "block";
+  }
+
+  function closePanel() {
+    const panel = document.getElementById("qmAdminPanel");
+    if (!panel) return;
+    panel.hidden = true;
+    panel.style.display = "none";
+  }
+
+  async function publishTheme(published) {
+    const baseUrl = getWorkerUrl();
+    const secretInput = document.getElementById("qmGateSecret");
+    const keyInput = document.getElementById("qmAdminKey");
+    const secret = (secretInput && secretInput.value.trim()) || (keyInput && keyInput.value.trim()) || sessionStorage.getItem(STORAGE_KEYS.adminSecret) || "";
 
     if (!secret) {
-      if (msgEl) msgEl.textContent = 'أدخل ADMIN_SECRET أولاً.';
+      setMsg("qmAdminMsg", "اكتب ADMIN_SECRET أولاً.", true);
       return;
     }
 
-    try { localStorage.setItem(WORKER_URL_KEY, base); } catch {}
+    const selected = normalizeTheme(document.body.dataset.theme || localStorage.getItem(STORAGE_KEYS.localTheme) || "default");
+    setMsg("qmAdminMsg", "جاري الحفظ...");
 
-    const payload = {
-      theme: state.theme,
-      published: action === 'publish'
-    };
+    const res = await fetch(`${baseUrl}/theme`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Secret": secret
+      },
+      body: JSON.stringify({ theme: selected, published })
+    });
 
-    for (const path of ['/theme', '/api/theme']) {
-      try {
-        const r = await fetch(base + path, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + secret,
-            'X-Admin-Secret': secret
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!r.ok) continue;
-        applyTheme(state.theme, { published: action === 'publish', source: 'worker', skipSave: true });
-        if (msgEl) {
-          msgEl.textContent = action === 'publish'
-            ? 'تم نشر الثيم (' + state.theme + ') للجميع عبر Worker QuizMe.'
-            : 'تم إلغاء النشر المركزي وإرجاع التحكم للمستخدم.';
-        }
-        return;
-      } catch {}
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      setMsg("qmAdminMsg", `فشل النشر (${res.status}) ${txt}`, true);
+      return;
     }
 
-    if (msgEl) msgEl.textContent = 'تعذر الاتصال بالـ Worker أو المفتاح غير صحيح.';
+    setWorkerUrl(baseUrl);
+    sessionStorage.setItem(STORAGE_KEYS.adminSecret, secret);
+    applyThemeClass(selected, published);
+    setMsg("qmAdminMsg", published ? `تم النشر للجميع: ${selected}` : "تم إلغاء النشر المركزي.");
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    let saved = 'default';
-    try { saved = localStorage.getItem(STORAGE_KEY) || 'default'; } catch {}
-    applyTheme(saved, { published: false, source: 'local', skipSave: true });
-
-    const wInput = document.getElementById('qmWorkerUrl') || document.getElementById('qmGateWorkerUrl');
-    const activeWorker = getWorkerUrl();
-    if (wInput && !wInput.value) wInput.value = activeWorker;
-
-    document.querySelectorAll('[data-theme-btn]').forEach((b) => {
-      b.addEventListener('click', () => applyTheme(b.dataset.themeBtn, { published: false, source: 'local' }));
+  function bindUI() {
+    // Theme picker buttons if present
+    document.querySelectorAll("[data-theme-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = normalizeTheme(btn.dataset.themeSelect);
+        localStorage.setItem(STORAGE_KEYS.localTheme, chosen);
+        applyThemeClass(chosen, false);
+      });
     });
 
-    const gate = document.getElementById('qmAdminGate');
-    const panel = document.getElementById('qmAdminPanel');
-    document.getElementById('qmGateVerifyBtn')?.addEventListener('click', () => {
-      const w = document.getElementById('qmGateWorkerUrl');
-      const k = document.getElementById('qmGateSecret');
-      const ak = document.getElementById('qmAdminKey');
-      if (w && w.value.trim()) {
-        try { localStorage.setItem(WORKER_URL_KEY, w.value.trim().replace(/\/+$/, '')); } catch {}
+    document.getElementById("qmGateVerifyBtn")?.addEventListener("click", async () => {
+      const baseUrl = getWorkerUrl();
+      const secret = document.getElementById("qmGateSecret")?.value.trim() || "";
+      if (!secret) {
+        setMsg("qmGateMsg", "أدخل ADMIN_SECRET.", true);
+        return;
       }
-      if (k && ak) ak.value = k.value.trim();
-      if (gate) gate.hidden = true;
-      if (panel) panel.hidden = false;
-    });
-    document.getElementById('qmGateCloseBtn')?.addEventListener('click', () => { if (gate) gate.hidden = true; });
-    document.getElementById('qmAdminLockBtn')?.addEventListener('click', () => { if (panel) panel.hidden = true; });
-    document.getElementById('qmPublishBtn')?.addEventListener('click', () => publishRemoteTheme('publish'));
-    document.getElementById('qmDisableBtn')?.addEventListener('click', () => publishRemoteTheme('disable'));
-
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a' && gate) {
-        gate.hidden = !gate.hidden;
+      setMsg("qmGateMsg", "جاري التحقق...");
+      try {
+        const res = await fetch(`${baseUrl}/auth/verify`, {
+          method: "POST",
+          headers: { "X-Admin-Secret": secret }
+        });
+        if (!res.ok) {
+          setMsg("qmGateMsg", `مفتاح غير صحيح (${res.status}).`, true);
+          return;
+        }
+        setWorkerUrl(baseUrl);
+        sessionStorage.setItem(STORAGE_KEYS.adminSecret, secret);
+        const keyInput = document.getElementById("qmAdminKey");
+        if (keyInput) keyInput.value = secret;
+        setMsg("qmGateMsg", "");
+        openPanel();
+      } catch (err) {
+        setMsg("qmGateMsg", `تعذر الاتصال بالـ Worker: ${err.message}`, true);
       }
     });
 
-    fetchRemoteTheme();
-  });
+    document.getElementById("qmGateCloseBtn")?.addEventListener("click", closeGate);
+    document.getElementById("qmAdminLockBtn")?.addEventListener("click", () => {
+      sessionStorage.removeItem(STORAGE_KEYS.adminSecret);
+      closePanel();
+    });
+    document.getElementById("qmPublishBtn")?.addEventListener("click", () => publishTheme(true));
+    document.getElementById("qmDisableBtn")?.addEventListener("click", () => publishTheme(false));
 
-  window.QuizMeTheme = { applyTheme, fetchRemoteTheme, publishRemoteTheme, getState: () => ({ ...state }) };
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openGate();
+      }
+    });
+
+    if (new URLSearchParams(location.search).get("admin") === "1") {
+      openGate();
+    }
+  }
+
+  async function init() {
+    bindUI();
+    const localTheme = normalizeTheme(localStorage.getItem(STORAGE_KEYS.localTheme) || "christmas");
+    applyThemeClass(localTheme, false);
+
+    try {
+      const central = await fetchCentralTheme();
+      if (central.published) {
+        applyThemeClass(central.theme, true);
+      }
+    } catch {
+      // Keep local fallback silently when offline or unreachable
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

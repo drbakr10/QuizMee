@@ -1,16 +1,23 @@
-body.theme-default { --qm-accent: #5c3a21; --qm-bg: #0b1120; }
-body.theme-ramadan { --qm-accent: #eab308; --qm-bg: #062826; }
-body.theme-christmas { --qm-accent: #22c55e; --qm-bg: #0b2419; }
-body.theme-eid-fitr { --qm-accent: #a855f7; --qm-bg: #17112b; }
-body.theme-eid-adha { --qm-accent: #f59e0b; --qm-bg: #261608; }
-
-.qm-controls.is-locked { opacity: 0.65; }
-.qm-controls.is-locked::before {
-  content: '🔒 تحكم الأدمن مفعل';
-  align-self: center;
-  font-size: 0.82rem;
-  color: #fde68a;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(253, 230, 138, 0.35);
+body.theme-default {
+  --qm-accent: #2563eb;
+  --qm-bg-tint: transparent;
+}
+body.theme-ramadan {
+  --qm-accent: #0f766e;
+  --qm-bg-tint: rgba(15, 118, 110, 0.08);
+}
+body.theme-christmas {
+  --qm-accent: #b91c1c;
+  --qm-bg-tint: rgba(185, 28, 28, 0.08);
+}
+body.theme-eid-fitr {
+  --qm-accent: #15803d;
+  --qm-bg-tint: rgba(21, 128, 61, 0.08);
+}
+body.theme-eid-adha {
+  --qm-accent: #b45309;
+  --qm-bg-tint: rgba(180, 83, 9, 0.08);
+}
+body[class*="theme-"] {
+  background-image: linear-gradient(var(--qm-bg-tint), var(--qm-bg-tint));
 }
