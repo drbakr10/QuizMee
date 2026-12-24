@@ -670,6 +670,7 @@
 
   /* Floating Theme Admin trigger button */
   #qm-theme-admin-btn {
+    display: none !important;
     position: fixed;
     bottom: 16px;
     left: 16px;
@@ -1066,6 +1067,9 @@
           </button>
           <button type="button" class="drawer-item" id="installPwaBtn" onclick="closeSideDrawer(); triggerInstallPWA();" style="display:none;">
             <i class="ti ti-device-mobile"></i> <span data-i18n="installApp">تثبيت التطبيق</span>
+          </button>
+          <button type="button" class="drawer-item" id="drawerThemeAdminBtn" onclick="closeSideDrawer(); if (window.qmOpenThemeAdmin) window.qmOpenThemeAdmin();">
+            <i class="ti ti-palette"></i> <span>Theme Admin</span>
           </button>
         </div>
       </div>
@@ -3942,12 +3946,16 @@
   const saveBtn = document.getElementById('qm-theme-save-btn');
   const logoutBtn = document.getElementById('qm-admin-logout-btn');
 
+  function openThemeAdminModal() {
+    if (!modal) return;
+    setStatus('');
+    syncAuthView();
+    modal.classList.add('open');
+  }
+  window.qmOpenThemeAdmin = openThemeAdminModal;
+
   if (openBtn && modal) {
-    openBtn.addEventListener('click', () => {
-      setStatus('');
-      syncAuthView();
-      modal.classList.add('open');
-    });
+    openBtn.addEventListener('click', openThemeAdminModal);
   }
   if (closeBtn && modal) {
     closeBtn.addEventListener('click', () => modal.classList.remove('open'));
