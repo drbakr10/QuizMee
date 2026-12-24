@@ -1,0 +1,11 @@
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #f8fafc; }
+.qm-shell { max-width: 920px; margin: 24px auto; padding: 0 16px; position: relative; z-index: 1; }
+.qm-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.qm-brand { display: flex; align-items: center; gap: 12px; }
+.qm-icon-preview { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+.qm-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.qm-controls button { padding: 8px 14px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; cursor: pointer; }
+.qm-controls button.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 700; }
+.qm-card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.qm-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.qm-hint { color: #94a3b8; }

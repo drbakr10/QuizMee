@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMe — ثيمات المناسبات والأعياد</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta id="qmMetaThemeColor" name="theme-color" content="#0b1120" />
+  <link id="qmFavicon" rel="icon" type="image/png" href="./assets/icons/icon-default.png" />
+  <link id="qmAppleIcon" rel="apple-touch-icon" href="./assets/icons/icon-default.png" />
+  <link rel="stylesheet" href="./themes/seasonal.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="theme-default" data-quizme-theme="default">
+  <div class="qm-decor-layer" aria-hidden="true">
+    <div class="qm-ramadan-only qm-crescent"></div>
+    <div class="qm-ramadan-only qm-lantern">
+      <div class="qm-lantern-cord"></div><div class="qm-lantern-cap"></div><div class="qm-lantern-body"></div><div class="qm-lantern-base"></div>
+    </div>
+    <div class="qm-christmas-only qm-snow s1">❄</div>
+    <div class="qm-christmas-only qm-snow s2">❅</div>
+    <div class="qm-christmas-only qm-snow s3">❄</div>
+    <div class="qm-christmas-only qm-snow s4">❆</div>
+    <div class="qm-fitr-only qm-fitr-badge">عيد الفطر المبارك</div>
+    <div class="qm-adha-only qm-adha-badge">عيد الأضحى المبارك</div>
+  </div>
+
+  <div class="qm-shell">
+    <header class="qm-header">
+      <div class="qm-brand">
+        <img id="qmBrandIcon" class="qm-icon-preview" src="./assets/icons/icon-default.png" alt="أيقونة QuizMe" />
+        <div>
+          <h1 style="margin:0;font-size:1.25rem;">QuizMe</h1>
+          <p id="qmStatus" style="margin:3px 0 0;font-size:0.88rem;" class="qm-hint">جاري مزامنة الثيم المركزي...</p>
+        </div>
+      </div>
+      <div class="qm-controls" id="qmUserThemeBar" hidden>
+        <button type="button" data-theme-btn="ramadan">رمضان</button>
+        <button type="button" data-theme-btn="christmas">كريسماس</button>
+        <button type="button" data-theme-btn="eid-fitr">عيد الفطر</button>
+        <button type="button" data-theme-btn="eid-adha">عيد الأضحى</button>
+        <button type="button" data-theme-btn="default" class="active">افتراضي</button>
+      </div>
+    </header>
+
+    <section class="qm-card" id="qmAdminGate" hidden>
+      <h2 style="margin:0;">تحقق صلاحية الأدمن (QuizMe)</h2>
+      <div class="qm-row">
+        <input id="qmGateWorkerUrl" type="url" placeholder="https://quizme-theme-worker.xxx.workers.dev" style="flex:1;min-width:240px;" />
+        <input id="qmGateSecret" type="password" placeholder="ADMIN_SECRET" style="width:190px;" />
+        <button type="button" id="qmGateVerifyBtn" class="active">تحقق</button>
+        <button type="button" id="qmGateCloseBtn">إغلاق</button>
+      </div>
+      <p id="qmGateMsg" class="qm-hint"></p>
+    </section>
+
+    <section class="qm-card" id="qmAdminPanel" hidden>
+      <div class="qm-row" style="justify-content:space-between;margin-top:0;">
+        <h2 style="margin:0;">تحكم الأدمن المركزي (QuizMe)</h2>
+        <button type="button" id="qmAdminLockBtn">قفل</button>
+      </div>
+      <div class="qm-row">
+        <input id="qmWorkerUrl" type="url" placeholder="https://quizme-theme-worker.xxx.workers.dev" style="flex:1;min-width:240px;" />
+        <input id="qmAdminKey" type="password" placeholder="ADMIN_SECRET" style="width:180px;" />
+        <button type="button" id="qmPublishBtn" class="active">نشر للجميع</button>
+        <button type="button" id="qmDisableBtn">إلغاء للجميع</button>
+      </div>
+      <p id="qmAdminMsg" class="qm-hint"></p>
+    </section>
+  </div>
+
+  <script src="./quizme-theme.js"></script>
+</body>
+</html>

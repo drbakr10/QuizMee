@@ -1,14 +1,39 @@
 {
-  "name": "QuizMe — Smart AI Tutor",
+  "id": "./",
+  "name": "QuizMe — كويز مي",
   "short_name": "QuizMe",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#faf6ef",
+  "background_color": "#5c3a21",
   "theme_color": "#5c3a21",
-  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./assets/icons/icon-default.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-christmas.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-ramadan.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-eid-fitr.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-eid-adha.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
