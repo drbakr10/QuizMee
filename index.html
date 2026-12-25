@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#5c3a21" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -17,8 +17,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <style>
@@ -1035,6 +1033,8 @@
   #qm-theme-icon-close { background: rgba(255,255,255,0.16); color: #fff; }
 </style>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="./ios.css">
 </head>
 <body>
 
@@ -1042,7 +1042,7 @@
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeSideDrawer()"></div>
   <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Menu" aria-hidden="true">
     <div class="drawer-header">
-      <div class="drawer-brand"><i class="ti ti-sparkles"></i> <span data-i18n="appName">QuizMe</span></div>
+      <div class="drawer-brand"><i class="ti ti-cards"></i> <span data-i18n="appName">QuizMe</span></div>
       <button type="button" class="drawer-close-btn" onclick="closeSideDrawer()" aria-label="Close Menu"><i class="ti ti-x"></i></button>
     </div>
     <div class="drawer-body">
@@ -1092,9 +1092,9 @@
         <div class="drawer-section-title" data-i18n="drawerSettingsSection">الإعدادات والدعم</div>
         <div class="drawer-select-wrap">
           <select id="langSelect" onchange="changeLanguage(this.value)" title="Language" aria-label="Language">
-            <option value="ar">🌐 العربية</option>
-            <option value="en">🌐 English</option>
-            <option value="fr">🌐 Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
           </select>
         </div>
         <div class="drawer-group" style="margin-top:4px;">
@@ -1125,12 +1125,7 @@
   </aside>
 
 
-  <div id="splashScreen">
-    <div class="splash-emblem"><img src="./splash-exam.png" alt="QuizMe" /></div>
-    <div class="splash-title" id="splashTitle" data-i18n="appName">QuizMe</div>
-    <div class="splash-sub" id="splashSub" data-i18n="splashSub">ذكاء اصطناعي أونلاين مباشرة</div>
-    <div class="splash-loader"><div class="splash-loader-fill"></div></div>
-  </div>
+  <div id="splashScreen" aria-busy="true" aria-label="Loading"><div class="sk" style="height:56px"></div><div class="sk" style="height:44px"></div><div class="sk" style="height:300px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:130px"></div></div>
 
   <canvas id="celebrationCanvas"></canvas>
   <div id="celebrationToast" class="celebration-toast"><i class="ti ti-info-circle" id="celebrationToastIcon"></i> <span id="celebrationToastText"></span></div>
@@ -1224,7 +1219,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <label data-i18n="lectureText">نص المحاضرة</label>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()"><i class="ti ti-sparkles"></i> <span data-i18n="trySample">تجربة نص جاهز</span></button>
+            <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()"><i class="ti ti-cards"></i> <span data-i18n="trySample">تجربة نص جاهز</span></button>
             <button type="button" class="btn-danger-soft" style="padding:3px 10px; font-size:0.78rem;" onclick="clearLectureInput()"><i class="ti ti-trash"></i> <span data-i18n="clearText">مسح النص</span></button>
           </div>
         </div>
@@ -1293,7 +1288,7 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="engine-status-pill" id="onlineChatStatusPill">🌐 Groq Proxy</span>
+            <span class="engine-status-pill" id="onlineChatStatusPill">Groq Proxy</span>
             <button type="button" class="pomo-btn pdf-btn" id="exportSummaryPdfBtn" onclick="exportLectureSummaryPDF()"><i class="ti ti-file-type-pdf"></i> <span data-i18n="exportSummaryPdf">ملخص PDF</span></button>
             <button type="button" class="pomo-btn start" onclick="startNewChatSession()"><i class="ti ti-plus"></i> <span data-i18n="newChat">شات جديد</span></button>
             <button type="button" class="btn-danger-soft" onclick="clearOnlineAiChat()"><i class="ti ti-trash"></i> <span data-i18n="clearChat">مسح</span></button>
@@ -1326,7 +1321,7 @@
         <div>
           <strong id="activeQuizTitle" style="font-size:1.15rem; color:var(--brown-main); display:block;"></strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-            <span class="engine-status-pill" id="activeEnginePill">🌐 Online AI</span>
+            <span class="engine-status-pill" id="activeEnginePill">Online AI</span>
             <span class="strict-pill" id="strictQuizPill"><i class="ti ti-shield-check"></i> <span data-i18n="strictBadge">التزام صارم بالمحاضرة</span></span>
           </div>
         </div>
@@ -1471,7 +1466,7 @@
             <div class="site-card-main">
               <div class="site-icon-box">
                 <img src="data:image/webp;base64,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" alt="كويز مي" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
-                <i class="ti ti-sparkles" style="display:none;"></i>
+                <i class="ti ti-cards" style="display:none;"></i>
               </div>
               <div>
                 <div class="site-info-title">كويز مي (QuizMe)</div>
@@ -1493,6 +1488,9 @@
   </div>
 
   <div id="printableSummaryArea" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
 
   <script>
     if (window.pdfjsLib) {
@@ -1603,7 +1601,7 @@
       var splash = document.getElementById('splashScreen');
       if (splash) splash.classList.add('hide');
     }
-    window.addEventListener('load', function () { setTimeout(hideSplash, 320); }, { once: true });
+    document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
     setTimeout(hideSplash, 6000); // Failsafe for slow or unavailable external resources.
 
     var I18N = {
@@ -2399,7 +2397,7 @@
           if (res.ok) {
             lastUsedProviderLabel = entry.label;
             var pill = document.getElementById('onlineChatStatusPill');
-            if (pill) pill.textContent = '🌐 ' + entry.label;
+            if (pill) pill.textContent = '' + entry.label;
             return res;
           }
           lastErr = new Error('HTTP ' + res.status);
@@ -2647,7 +2645,7 @@
       document.getElementById('viewQuiz').style.display = 'block';
       document.getElementById('exportResultPngBtn').style.display = 'none';
       document.getElementById('activeQuizTitle').textContent = currentQuiz.title;
-      document.getElementById('activeEnginePill').textContent = '🌐 ' + lastUsedProviderLabel;
+      document.getElementById('activeEnginePill').textContent = '' + lastUsedProviderLabel;
       var timerBadge = document.getElementById('examTimerBadge');
       if (currentQuiz.timerSeconds > 0) {
         timerBadge.style.display = 'inline-flex';
@@ -2849,7 +2847,7 @@
       document.getElementById('exportResultPngBtn').style.display = 'inline-flex';
       document.getElementById('finalPctText').textContent = pct + '%';
       document.getElementById('finalFracText').textContent = currentQuiz.score + ' / ' + currentQuiz.questions.length;
-      document.getElementById('resultHeadline').textContent = pct >= 80 ? 'أداء عبقري! 🌟' : (pct >= 50 ? 'أداء جيد جداً! 💪' : 'بداية طيبة، راجع المحاضرة 📚');
+      document.getElementById('resultHeadline').textContent = pct >= 80 ? 'أداء عبقري! ' : (pct >= 50 ? 'أداء جيد جداً! ' : 'بداية طيبة، راجع المحاضرة 📚');
       document.getElementById('resultSubline').textContent = currentQuiz.title;
 
       var wrongCount = currentQuiz.questions.filter(function (q, i) {
@@ -3860,7 +3858,7 @@
     'default': '',
     'ramadan': '🌙 رمضان كريم',
     'christmas': '🎄 Merry Christmas',
-    'eid-fitr': '✨ عيد فطر مبارك',
+    'eid-fitr': ' عيد فطر مبارك',
     'eid-adha': '🐑 عيد أضحى مبارك'
   };
 
@@ -4130,9 +4128,9 @@
       wrap.innerHTML =
         '<div class="qm-lantern">🏮</div>' +
         '<div class="qm-crescent">🌙</div>' +
-        '<div class="qm-sparkle" style="top:18%;right:16%;animation-delay:0s">✨</div>' +
+        '<div class="qm-sparkle" style="top:18%;right:16%;animation-delay:0s"></div>' +
         '<div class="qm-sparkle" style="top:28%;left:18%;animation-delay:0.9s">✦</div>' +
-        '<div class="qm-sparkle" style="top:12%;left:42%;animation-delay:1.6s">✨</div>' +
+        '<div class="qm-sparkle" style="top:12%;left:42%;animation-delay:1.6s"></div>' +
         '<div class="qm-sparkle" style="top:38%;right:28%;animation-delay:2.1s">✦</div>';
       layer.appendChild(wrap);
     } else if (themeKey === 'theme-christmas') {
@@ -4178,7 +4176,7 @@
     } else if (themeKey === 'theme-eid-fitr') {
       const bunting = document.createElement('div');
       bunting.className = 'qm-bunting';
-      bunting.textContent = '🎊 ✨ 🎉 ✨ 🎊';
+      bunting.textContent = '🎊  🎉  🎊';
       layer.appendChild(bunting);
 
       const icons = ['🎈', '🎈', '🎉', '🎈', '🎊', '🎈'];
@@ -4194,7 +4192,7 @@
     } else if (themeKey === 'theme-eid-adha') {
       const accent = document.createElement('div');
       accent.className = 'qm-adha-accent';
-      accent.textContent = '✨🌙';
+      accent.textContent = '🌙';
       layer.appendChild(accent);
 
       const sheep = document.createElement('div');
@@ -4255,5 +4253,35 @@
 })();
 </script>
 
+<nav class="dock"><button type="button" onclick="startNewChatSession()"><i class="ti ti-plus"></i><span>جديد</span></button><button type="button" onclick="openChatHistoryModal()"><i class="ti ti-history"></i><span>السجل</span></button><button type="button" onclick="openGuideModal()"><i class="ti ti-book"></i><span>الدليل</span></button><button type="button" onclick="openSideDrawer()"><i class="ti ti-menu-2"></i><span>المزيد</span></button></nav>
+<script>
+(function(){
+  var toggle=window.toggleDarkMode, busy=false, root=document.documentElement;
+  if(!toggle||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  window.toggleDarkMode=function(){
+    if(busy) return; busy=true;
+    var r=document.getElementById('darkModeSwitch').getBoundingClientRect();
+    var x=r.left+r.width/2, y=r.top+r.height/2;
+    var R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    var toLight=document.body.classList.contains('dark-mode');
+    root.classList.add('switching'); root.classList.toggle('to-light',toLight);
+    var vt=document.startViewTransition(toggle);
+    vt.ready.then(function(){
+      var clip=['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)'];
+      if(toLight) clip.reverse();
+      root.animate({clipPath:clip},{duration:toLight?560:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'both',
+        pseudoElement:toLight?'::view-transition-old(root)':'::view-transition-new(root)'});
+    }).catch(function(){});
+    vt.finished.finally(function(){busy=false;root.classList.remove('switching','to-light');});
+  };
+})();
+</script>
+<script>
+(function(){
+  var d=document.getElementById('sideDrawer'), wide=matchMedia('(min-width:1024px)');
+  function sync(){ if(wide.matches && d.getAttribute('aria-hidden')!=='false') d.setAttribute('aria-hidden','false'); }
+  new MutationObserver(sync).observe(d,{attributes:true}); wide.addEventListener('change',function(){ window.closeSideDrawer(); sync(); }); sync();
+})();
+</script>
 </body>
 </html>
