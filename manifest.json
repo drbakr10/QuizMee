@@ -3,15 +3,15 @@
   "short_name": "QuizMe",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#faf6ef",
-  "theme_color": "#5c3a21",
+  "background_color": "#f4f5f7",
+  "theme_color": "#20242b",
   "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

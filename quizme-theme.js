@@ -36,10 +36,16 @@
     body.dataset.theme = clean;
     body.dataset.themeSource = isCentral ? "central" : "local";
 
-    const label = document.getElementById("qmThemeStatus") || document.querySelector("[data-theme-status]");
+    const label = document.getElementById("qmThemeStatus") || document.getElementById("qmStatus") || document.querySelector("[data-theme-status]");
     if (label) {
-      label.textContent = `${clean} :الثيم الحالي (${isCentral ? "مركزي" : "محلي"})`;
+      const names = { default: "الافتراضي", ramadan: "رمضان", christmas: "الكريسماس", "eid-fitr": "عيد الفطر", "eid-adha": "عيد الأضحى" };
+      label.textContent = `المظهر الحالي: ${names[clean]} · ${isCentral ? "مزامن مركزياً" : "محفوظ على جهازك"}`;
     }
+    document.querySelectorAll("[data-theme-select]").forEach((button) => {
+      const active = normalizeTheme(button.dataset.themeSelect) === clean;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
 
   async function fetchCentralTheme() {
@@ -191,7 +197,7 @@
 
   async function init() {
     bindUI();
-    const localTheme = normalizeTheme(localStorage.getItem(STORAGE_KEYS.localTheme) || "christmas");
+    const localTheme = normalizeTheme(localStorage.getItem(STORAGE_KEYS.localTheme) || "default");
     applyThemeClass(localTheme, false);
 
     try {

@@ -31,15 +31,15 @@
         <img id="qmBrandIcon" class="qm-icon-preview" src="./assets/icons/icon-default.png" alt="أيقونة QuizMe" />
         <div>
           <h1 style="margin:0;font-size:1.25rem;">QuizMe</h1>
-          <p id="qmStatus" style="margin:3px 0 0;font-size:0.88rem;" class="qm-hint">جاري مزامنة الثيم المركزي...</p>
+          <p id="qmThemeStatus" style="margin:3px 0 0;font-size:0.88rem;" class="qm-hint">جاري مزامنة الثيم المركزي...</p>
         </div>
       </div>
-      <div class="qm-controls" id="qmUserThemeBar" hidden>
-        <button type="button" data-theme-btn="ramadan">رمضان</button>
-        <button type="button" data-theme-btn="christmas">كريسماس</button>
-        <button type="button" data-theme-btn="eid-fitr">عيد الفطر</button>
-        <button type="button" data-theme-btn="eid-adha">عيد الأضحى</button>
-        <button type="button" data-theme-btn="default" class="active">افتراضي</button>
+      <div class="qm-controls" id="qmUserThemeBar" aria-label="اختيار المظهر">
+        <button type="button" data-theme-select="ramadan">رمضان</button>
+        <button type="button" data-theme-select="christmas">كريسماس</button>
+        <button type="button" data-theme-select="eid-fitr">عيد الفطر</button>
+        <button type="button" data-theme-select="eid-adha">عيد الأضحى</button>
+        <button type="button" data-theme-select="default" class="active">افتراضي</button>
       </div>
     </header>
 
