@@ -237,7 +237,8 @@
     .review-item { background: var(--cream-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; line-height: 1.7; text-align: start; }
     .review-item.is-correct { border-inline-start: 6px solid var(--success); }
     .review-item.is-wrong { border-inline-start: 6px solid var(--danger); }
-    .footer-note { text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 32px; }
+    .footer-note { text-align: center; font-size: 0.9rem; color: var(--text-muted); margin: 28px auto 104px; max-width: 1120px; padding: 20px 20px 24px; border-top: 1px solid var(--border); }
+    .footer-signature { margin-top: 8px; font-weight: 800; color: var(--brown-main); letter-spacing: 0.5px; }
 
     .study-rules-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--cream-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; }
     .study-checkbox-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--text); }
@@ -502,13 +503,13 @@
     .site-card {
       background: var(--cream-alt);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 20px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 16px;
       transition: border-color 0.2s, transform 0.2s;
     }
     .site-card:hover {
@@ -518,9 +519,10 @@
     .site-card-main {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex: 1;
-      min-width: 200px;
+      gap: 14px;
+      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .site-icon-box {
       width: 48px;
@@ -538,10 +540,10 @@
       padding: 0;
     }
     .site-icon-box {
-      width: 64px;
-      min-width: 64px;
-      height: 64px;
-      flex: 0 0 64px;
+      width: 84px;
+      min-width: 84px;
+      height: 84px;
+      flex: 0 0 84px;
       aspect-ratio: 1 / 1;
       box-sizing: border-box;
     }
@@ -554,8 +556,26 @@
       object-position: center;
       display: block;
     }
-    .site-card-main {
+    .site-card-main > div:last-child {
+      flex: 1 1 auto;
       min-width: 0;
+      text-align: start;
+    }
+    .site-info-title { line-height: 1.35; overflow-wrap: anywhere; }
+    .site-info-desc { overflow-wrap: anywhere; }
+    .site-open-btn {
+      align-self: flex-start;
+      min-height: 48px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      font-size: 1rem;
+    }
+    @media (max-width: 480px) {
+      .site-card { padding: 16px; gap: 14px; }
+      .site-icon-box { width: 76px; min-width: 76px; height: 76px; flex-basis: 76px; }
+      .site-info-title { font-size: 1rem; }
+      .site-info-desc { font-size: 0.88rem; }
+      .site-open-btn { min-height: 46px; }
     }
     .site-icon-box.nazzamly {
       background: rgba(92, 58, 33, 0.12);
@@ -594,6 +614,16 @@
     .site-open-btn:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
+    }
+    .site-card .site-open-btn {
+      align-self: flex-start;
+      min-height: 48px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      font-size: 1rem;
+    }
+    @media (max-width: 480px) {
+      .site-card .site-open-btn { min-height: 46px; padding: 9px 20px; }
     }
 
     /* QuizMe Unified Interface System — solid colors, soft glass, consistent rhythm */
@@ -1135,7 +1165,6 @@
         </div>
       </div>
     </div>
-    <div class="drawer-footer" dir="ltr">Created by Abu Bakr ElShaar</div>
   </aside>
 
 
@@ -1495,11 +1524,12 @@
       </div>
     </div>
 
-    <div class="footer-note">
-      <div data-i18n="footer">QuizMe — Smart Pharmacy Tutor</div>
-      <div style="margin-top: 8px; font-weight: 700; color: var(--brown-main); letter-spacing: 0.5px;" dir="ltr">Created by Abu Bakr ElShaar</div>
-    </div>
   </div>
+
+  <footer class="footer-note" id="pageFooter">
+    <div data-i18n="footer">QuizMe — Smart Pharmacy Tutor</div>
+    <div class="footer-signature" dir="ltr">Created by Abu Bakr ElShaar</div>
+  </footer>
 
   <div id="printableSummaryArea" aria-hidden="true"></div>
 
