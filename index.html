@@ -283,31 +283,50 @@
     .online-chat-input-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: nowrap; width: 100%; }
     .online-chat-input-row input { flex: 1 1 auto; min-width: 0; }
 
-    /* Expanded chat workspace: use the available page width and a genuinely large reading area. */
-    #onlineAiChatPanel { width: 100%; min-width: 0; }
-    #onlineAiChatBox {
-      width: 100%; box-sizing: border-box;
-      height: clamp(480px, 68dvh, 820px);
-      min-height: 480px; max-height: none;
-      overflow-y: auto; overscroll-behavior: contain;
-      scrollbar-gutter: stable; scroll-behavior: smooth;
+    /* Open, page-flow chat workspace (no nested scrolling box). */
+    #onlineAiChatPanel {
+      width: 100%; min-width: 0; margin-top: 28px; padding-top: 24px;
+      border-top: 1px solid var(--border); overflow: visible;
     }
-    #onlineAiChatBox .online-chat-msg { max-width: 100%; }
-    #onlineAiChatBox .online-chat-msg.user { max-width: min(92%, 900px); }
+    #onlineAiChatBox {
+      width: 100%; box-sizing: border-box; height: auto; min-height: 58vh;
+      max-height: none; overflow: visible; overscroll-behavior: auto;
+      scrollbar-gutter: auto; scroll-behavior: auto;
+      display: flex; flex-direction: column; gap: 18px;
+      padding: 24px 0; margin: 0 0 18px;
+      background: transparent; border: 0; border-radius: 0;
+    }
+    #onlineAiChatBox .online-chat-msg {
+      width: min(100%, 920px); max-width: min(100%, 920px);
+      box-sizing: border-box; margin-inline: auto;
+    }
+    #onlineAiChatBox .online-chat-msg.user {
+      max-width: min(88%, 820px); align-self: flex-end;
+      margin-inline-start: auto; margin-inline-end: max(0px, calc((100% - 920px) / 2));
+    }
+    #onlineAiChatBox .online-chat-msg.assistant,
+    #onlineAiChatBox .online-chat-msg.error { align-self: center; }
+    .online-chat-input-row {
+      position: sticky; bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 20; display: flex; gap: 10px; align-items: stretch;
+      flex-wrap: nowrap; width: min(100%, 960px); margin: 0 auto 12px;
+      padding: 12px; box-sizing: border-box; border: 1px solid var(--border);
+      border-radius: 18px; background: var(--cream-card);
+      box-shadow: 0 8px 28px rgba(0,0,0,.12);
+    }
+    .online-chat-input-row input { flex: 1 1 auto; min-width: 0; }
     @media (max-width: 640px) {
-      #onlineAiChatPanel { margin-top: 18px; padding-top: 18px; }
-      #onlineAiChatBox {
-        height: 58dvh; min-height: 380px;
-        padding: 13px; border-radius: 14px;
-      }
+      #onlineAiChatPanel { margin-top: 20px; padding-top: 18px; }
+      #onlineAiChatBox { min-height: 52vh; padding: 18px 0; gap: 14px; }
+      #onlineAiChatBox .online-chat-msg { width: 100%; max-width: 100%; }
+      #onlineAiChatBox .online-chat-msg.user { max-width: 88%; margin-inline-end: 0; }
       .online-chat-header { align-items: flex-start; }
       .online-chat-header > div { max-width: 100%; }
-      .online-chat-input-row { gap: 7px; }
+      .online-chat-input-row { gap: 7px; padding: 9px; border-radius: 16px; }
       .online-chat-input-row input { min-width: 0; font-size: 16px; }
       .online-chat-input-row .btn-nav { flex: 0 0 auto; padding-inline: 13px; }
     }
     @media (max-width: 380px) {
-      #onlineAiChatBox { height: 56dvh; min-height: 350px; }
       .online-chat-header { gap: 8px; }
       .online-chat-header > div:last-child { gap: 6px !important; }
     }
