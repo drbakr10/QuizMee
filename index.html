@@ -205,6 +205,17 @@
     body.dark-mode .btn-generate { color: #1e1e1e; }
     .btn-generate:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(92, 58, 33, 0.3); }
     .btn-generate:disabled { opacity: 0.7; cursor: wait; }
+    .quiz-open-settings { margin: 8px 0 22px; min-height: 58px; font-size: 1.08rem; }
+    .quiz-settings-modal { display: none; position: fixed; inset: 0; z-index: 9999; padding: 18px; background: rgba(15, 23, 42, .58); backdrop-filter: blur(5px); align-items: center; justify-content: center; overflow-y: auto; }
+    .quiz-settings-modal.open { display: flex; }
+    .quiz-settings-dialog { width: min(680px, 100%); max-height: min(90vh, 820px); overflow-y: auto; background: var(--cream-card); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+    .quiz-settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .quiz-settings-sub { color: var(--text-muted); margin: 7px 0 0; font-size: .9rem; }
+    .quiz-settings-close { flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 11px; background: var(--cream-alt); color: var(--text); cursor: pointer; font-size: 1.2rem; }
+    .quiz-settings-actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+    .quiz-settings-actions .btn-generate { flex: 1; width: auto; }
+    body.modal-open { overflow: hidden; }
+    @media (max-width: 520px) { .quiz-settings-modal { padding: 10px; align-items: flex-end; } .quiz-settings-dialog { padding: 18px 14px; border-radius: 20px 20px 14px 14px; max-height: 92vh; } .quiz-settings-actions { position: sticky; bottom: -18px; background: var(--cream-card); padding: 12px 0 4px; } }
     .quiz-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
     .quiz-progress-wrap { margin-bottom: 20px; }
     .quiz-progress-meta { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
@@ -1235,6 +1246,16 @@
         <div class="field-hint" style="margin-top:6px;font-size:.78rem;color:var(--text-muted);">حد الجزء الواحد 12,000 حرف، وبحد أقصى 10 أجزاء في التوليد؛ العدد الفعلي للأجزاء يتأثر بعدد الأسئلة المختار. لو المحاضرة أطول، سيظهر تنبيه بالتغطية.</div>
       </div>
 
+      <div class="quiz-settings-modal" id="quizSettingsModal" aria-hidden="true" onclick="if(event.target===this)closeQuizSettings()">
+        <section class="quiz-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="quizSettingsTitle">
+          <div class="quiz-settings-head">
+            <div>
+              <div class="section-heading" id="quizSettingsTitle" style="margin:0;"><i class="ti ti-adjustments-horizontal"></i> <span data-i18n="quizSetupTitle">إعدادات الاختبار</span></div>
+              <p class="quiz-settings-sub" data-i18n="quizSetupHint">خصص الاختبار بالطريقة اللي تناسب مذاكرتك.</p>
+            </div>
+            <button type="button" class="quiz-settings-close" onclick="closeQuizSettings()" aria-label="Close settings"><i class="ti ti-x"></i></button>
+          </div>
+
       <div class="form-grid-4">
         <div class="field-group">
           <label data-i18n="qType">نوع الأسئلة</label>
@@ -1285,7 +1306,14 @@
         </select>
       </div>
 
-      <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()"><i class="ti ti-rocket"></i> <span data-i18n="generateBtn">توليد الاختبار والبدء</span></button>
+          <div class="quiz-settings-actions">
+            <button type="button" class="pomo-btn" onclick="closeQuizSettings()" data-i18n="cancel">إلغاء</button>
+            <button class="btn-generate" id="generateStartBtn" onclick="startGeneratedQuiz()"><i class="ti ti-rocket"></i> <span data-i18n="generateBtn">توليد الاختبار والبدء</span></button>
+          </div>
+        </section>
+      </div>
+
+      <button class="btn-generate quiz-open-settings" id="openQuizSettingsBtn" onclick="openQuizSettings()"><i class="ti ti-file-plus"></i> <span data-i18n="openQuizSetup">توليد امتحان</span></button>
 
       <div class="online-chat-panel" id="onlineAiChatPanel">
         <div class="online-chat-header">
@@ -1660,6 +1688,7 @@
         examTimer: 'المؤقت',
         noTimer: 'بدون مؤقت',
         generateBtn: 'توليد الاختبار والبدء',
+        quizSetupTitle: 'إعدادات الاختبار', quizSetupHint: 'خصص الاختبار بالطريقة اللي تناسب مذاكرتك.', openQuizSetup: 'توليد امتحان', cancel: 'إلغاء',
         chatTitle: 'شات AI مع المحاضرة',
         exportSummaryPdf: 'ملخص PDF',
         newChat: 'شات جديد',
@@ -1793,6 +1822,7 @@
         examTimer: 'Timer',
         noTimer: 'No Timer',
         generateBtn: 'Generate Quiz & Start',
+        quizSetupTitle: 'Quiz settings', quizSetupHint: 'Customize the quiz to fit your study needs.', openQuizSetup: 'Generate exam', cancel: 'Cancel',
         chatTitle: 'AI Lecture Chat',
         exportSummaryPdf: 'Summary PDF',
         newChat: 'New Chat',
@@ -1926,6 +1956,7 @@
         examTimer: 'Minuteur',
         noTimer: 'Sans minuteur',
         generateBtn: 'Générer le quiz',
+        quizSetupTitle: 'Paramètres du quiz', quizSetupHint: 'Personnalisez le quiz selon vos besoins.', openQuizSetup: 'Générer un examen', cancel: 'Annuler',
         chatTitle: 'Chat IA du cours',
         exportSummaryPdf: 'Résumé PDF',
         newChat: 'Nouveau chat',
@@ -2689,6 +2720,7 @@
     }
 
     function launchQuizView() {
+      closeQuizSettings();
       clearInterval(currentQuiz.timerInterval);
       currentQuiz.timerInterval = null;
       document.getElementById('viewGenerator').style.display = 'none';
@@ -2712,6 +2744,30 @@
       }
       renderCurrentQuestion();
     }
+
+    function openQuizSettings() {
+      var modal = document.getElementById('quizSettingsModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      var first = modal.querySelector('select, input, button');
+      if (first) setTimeout(function () { first.focus(); }, 0);
+    }
+
+    function closeQuizSettings() {
+      var modal = document.getElementById('quizSettingsModal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      var opener = document.getElementById('openQuizSettingsBtn');
+      if (opener) opener.focus();
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeQuizSettings();
+    });
 
     async function startGeneratedQuiz() {
       var text = document.getElementById('lectureTextInput').value.trim();
