@@ -378,7 +378,14 @@
     .pdf-doc-title { font-size: 1.35rem; font-weight: 800; color: #362214; line-height: 1.35; }
     .pdf-doc-meta { font-size: 0.82rem; color: #6b7280; text-align: left; }
     html[dir="ltr"] .pdf-doc-meta { text-align: right; }
-    .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.8; }
+    .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.85; direction: inherit; unicode-bidi: plaintext; overflow-wrap: anywhere; }
+    .pdf-doc-body p, .pdf-doc-body li, .pdf-doc-body th, .pdf-doc-body td { unicode-bidi: plaintext; }
+    .pdf-doc-body strong, .pdf-doc-body em { unicode-bidi: isolate; }
+    .pdf-doc-body :lang(en), .pdf-doc-body code, .pdf-doc-body pre { direction: ltr; unicode-bidi: isolate; }
+    .pdf-doc-body ul, .pdf-doc-body ol { padding-inline-start: 1.5rem; }
+    .pdf-doc-body img { max-width: 100%; height: auto; }
+    .pdf-doc-body table { table-layout: auto; }
+    .pdf-doc-body th, .pdf-doc-body td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; }
     .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { color: #5c3a21; margin: 14px 0 6px; }
     .pdf-doc-body table { width: 100%; border-collapse: collapse; margin: 12px 0; display: table; }
     .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 0.9rem; }
@@ -402,7 +409,9 @@
       .pdf-doc-body table { display: table !important; width: 100% !important; overflow: visible !important; page-break-inside: auto; }
       .pdf-doc-body thead { display: table-header-group; }
       .pdf-doc-body tr, .pdf-doc-body blockquote, .pdf-doc-body pre, .pdf-doc-q-block { page-break-inside: avoid; break-inside: avoid; }
-      .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1 !important; word-break: break-word; }
+      .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1 !important; overflow-wrap: anywhere; word-break: normal; }
+      .pdf-doc-body, .pdf-doc-body p, .pdf-doc-body li { unicode-bidi: plaintext !important; }
+      .pdf-doc-body code, .pdf-doc-body pre { direction: ltr !important; unicode-bidi: isolate !important; }
       .pdf-doc-footer { page-break-inside: avoid; break-inside: avoid; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -3334,14 +3343,15 @@
         var summaryQualityRules = actionType === 'summarize'
           ? '\nSUMMARY COMPLETENESS AND SOURCE-FAITHFULNESS RULES:\n' +
             '- Create a comprehensive study summary, not a short overview. Preserve every examinable concept in this source segment.\n' +
-            '- Do not silently omit definitions, classifications, steps, comparisons, examples, warnings, contraindications, exceptions, names, dates, numbers, ranges, units, formulas, or cause-and-effect relationships.\n' +
-            '- Preserve the exact meaning and direction of all relationships (including positive/negative pressure, increase/decrease, inside/outside, before/after, arrows, and process sequences). Never infer or reverse a direction.\n' +
-            '- Reproduce important tables as tables. Convert diagrams/flowcharts into ordered text only when their labels and relationships are readable in the supplied text; if a visual detail is not represented in the text, state that it needs visual verification instead of guessing.\n' +
-            '- Keep every number with its unit and condition. Do not round, normalize, or replace source values. If the source appears internally inconsistent or ambiguous, flag it explicitly and quote the conflicting details; do not resolve it using outside knowledge.\n' +
+            '- Perform a source-coverage pass before writing: identify each heading/topic and preserve its definitions, classifications, steps, comparisons, examples, warnings, contraindications, exceptions, names, dates, numbers, ranges, units, formulas, and cause-and-effect relationships. Do not skip a topic because it appears briefly or seems secondary.\n' +
+            '- Preserve the exact meaning and direction of all relationships (including positive/negative pressure, increase/decrease, inside/outside, before/after, arrows, input/output, and process sequences). Keep separate concepts separate: pressure level, pressure differential, airflow direction, and door-opening direction are not interchangeable. Never infer or reverse a direction.\n' +
+            '- Reproduce important tables as readable Markdown tables, retaining every row, column, label, unit, and condition. Convert diagrams/flowcharts into ordered text only when their labels and relationships are explicitly readable in the supplied source text. Extracted text is not visual evidence: never claim a diagram, graph, layout, or image was fully covered unless its visual contents were actually supplied and legible; otherwise name it under items requiring visual verification.\n' +
+            '- Keep every number with its unit, reference point, sign, and condition. Do not round, normalize, silently repair, or replace source values. If the source appears internally inconsistent or ambiguous, flag it explicitly and quote the conflicting details; do not resolve it using outside knowledge.\n' +
             '- Preserve every important scientific, medical, technical, and academic term exactly in its original language and spelling as it appears in the lecture. Never translate, replace, or paraphrase an important term with a synonym. When explaining in another language, keep the original term beside its explanation. Preserve abbreviations, scientific names, named classifications, and important repeated terms throughout headings, prose, tables, and examples.\n' +
             '- Keep the surrounding explanation in the requested output language while retaining the original-language terminology. Do not add external facts.\n' +
             '- Organize the content by the lecture topic order. Avoid repeated filler and avoid compressing distinct points into vague statements.\n' +
-            '- At the end of this segment, add a brief "Coverage check" listing the types of source details preserved and any unreadable/ambiguous material. Do not claim full-lecture coverage when processing a single segment.\n'
+            '- Before finalizing, compare the draft against the source topic-by-topic and check definitions, named terms, examples, table entries, values/units, directions, exceptions, and sequences. Restore omissions rather than merely reporting them.\n' +
+            '- End with a concise "Coverage check" that distinguishes: (a) topics/details covered from extracted text, (b) tables reproduced, and (c) diagrams/images/visual relationships that require checking against the original pages. Never mark an item covered when it was not present in the supplied text. Do not claim full-lecture coverage when processing a single segment.\n'
           : '';
         return 'You are an expert Pharmacy Professor operating in STRICT LECTURE-ONLY MODE.\n' +
           'MANDATORY RULES:\n' +
@@ -3370,10 +3380,11 @@
       var langRule = buildLanguageRule(langMode, false);
       var reviewSystem = 'You are a strict academic source-to-summary auditor. The supplied lecture source is the sole authority.\n' +
         'Compare the draft against the source carefully. Return a corrected, polished version of the draft, not an evaluation report.\n' +
-        'MANDATORY AUDIT: restore any omitted examinable facts; correct any statement that reverses or distorts a source relationship; verify every number, unit, range, pressure value, direction, sequence, classification, exception, and example against the source.\n' +
-        'Do not add outside knowledge, do not guess missing visual information, and do not silently resolve contradictions. If the source is ambiguous or internally inconsistent, preserve the facts and clearly flag the ambiguity.\n' +
+        'MANDATORY AUDIT: compare the draft with the source topic-by-topic, not just sentence-by-sentence. Restore omitted examinable facts, table rows, definitions, examples, classifications, warnings, exceptions, and relationships. Verify every number, sign, unit, range, reference point, pressure value, direction, sequence, and cause/effect claim against the source.\n' +
+        'Explicitly distinguish pressure magnitude/reference, pressure cascade, airflow direction, and door swing/opening direction; do not treat these as equivalent. Check every arrow and every inside/outside, increase/decrease, before/after, input/output relation.\n' +
+        'Do not add outside knowledge, do not guess missing visual information, and do not silently resolve contradictions. Extracted lecture text alone cannot verify a diagram, graph, floor plan, or image: mark such material as requiring original-page visual review unless the visual itself is supplied and legible. If the source is ambiguous or internally inconsistent, preserve the source statements and clearly flag the ambiguity rather than choosing one.\n' +
         'Keep the lecture order, useful headings, and tables. Audit terminology as carefully as facts: restore any important scientific, medical, technical, or academic term omitted from the draft, and preserve its exact original-language wording and spelling from the source. Never translate or replace such terms with synonyms; keep the original term beside any explanation in the requested language. Preserve abbreviations, scientific names, named classifications, and repeated key terms in headings, prose, tables, and examples. Do not shorten the draft by removing source details.\n' +
-        'At the end add a concise "Source audit" note stating whether you found omissions, corrections, or unresolved ambiguities.\n' +
+        'At the end add a concise "Source audit" note stating (1) omissions restored, (2) factual/directional corrections made, (3) table coverage, and (4) diagrams or ambiguous source passages that still need visual/manual verification. Do not claim a check was performed if the needed source content was unavailable.\n' +
         langRule;
       var reviewUser = 'LECTURE SOURCE (authoritative):\n' + String(sourceText || '') +
         '\n\nDRAFT SUMMARY TO AUDIT: \n' + String(draftSummary || '');
