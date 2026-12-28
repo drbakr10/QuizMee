@@ -397,6 +397,32 @@
       html, body { background: #ffffff !important; color: #111827 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body > *:not(#printableSummaryArea) { display: none !important; }
       #printableSummaryArea { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
+      /* PDF text must remain readable even when source Markdown contains dark-theme inline colors. */
+      #printableSummaryArea .pdf-doc-body,
+      #printableSummaryArea .pdf-doc-body * {
+        color: #1f2937 !important;
+        -webkit-text-fill-color: #1f2937 !important;
+        text-shadow: none !important;
+      }
+      #printableSummaryArea .pdf-doc-body h1,
+      #printableSummaryArea .pdf-doc-body h2,
+      #printableSummaryArea .pdf-doc-body h3,
+      #printableSummaryArea .pdf-doc-body h4,
+      #printableSummaryArea .pdf-doc-body strong,
+      #printableSummaryArea .pdf-doc-body b {
+        color: #362214 !important;
+        -webkit-text-fill-color: #362214 !important;
+      }
+      #printableSummaryArea .pdf-doc-body blockquote,
+      #printableSummaryArea .pdf-doc-body blockquote * {
+        color: #0c4a6e !important;
+        -webkit-text-fill-color: #0c4a6e !important;
+      }
+      #printableSummaryArea .pdf-doc-brand,
+      #printableSummaryArea .pdf-doc-brand * {
+        color: #faf6ef !important;
+        -webkit-text-fill-color: #faf6ef !important;
+      }
       .pdf-doc-header { border-bottom: 3px solid #7dd3fc !important; page-break-after: avoid; break-after: avoid; }
       .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { page-break-after: avoid; break-after: avoid; }
       .pdf-doc-body table { display: table !important; width: 100% !important; overflow: visible !important; page-break-inside: auto; }
