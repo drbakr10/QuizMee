@@ -2497,43 +2497,66 @@
         throw rlErr;
       }
 
-      var lastErr = null;
+      // A POST may already have reached the AI provider even if the browser
+      // times out or the connection drops. Never replay it automatically on
+      // another proxy: that can consume a second generation.
+      var entry = WORKER_PROXY_URLS[0];
+      var controller = new AbortController();
+      var timedOut = false;
       var ms = timeoutMs || 25000;
-      for (var i = 0; i < WORKER_PROXY_URLS.length; i++) {
-        var entry = WORKER_PROXY_URLS[i];
-        var controller = new AbortController();
-        var timer = setTimeout(function () { controller.abort(); }, ms);
-        try {
-          var res = await fetch(entry.url, {
+      var timer = setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, ms);
+      try {
+        var res = await fetch(entry.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timer);
+
+        // Fail over only when the proxy explicitly says this endpoint does
+        // not exist / is gone. A timeout, network error, or 5xx is ambiguous.
+        if ((res.status === 404 || res.status === 410) && WORKER_PROXY_URLS[1]) {
+          entry = WORKER_PROXY_URLS[1];
+          res = await fetch(entry.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
             body: JSON.stringify(payload)
           });
-          clearTimeout(timer);
-          if (res.status === 429) {
-            var retryAfterHdr = parseInt(res.headers.get('Retry-After') || '0', 10);
-            var body429 = await res.clone().json().catch(function () { return {}; });
-            var waitSec = body429.retryAfter || retryAfterHdr || 20;
-            var wErr = new Error('RATE_LIMITED');
-            wErr.retryAfter = waitSec;
-            startRateLimitCountdown(waitSec);
-            throw wErr;
-          }
-          if (res.ok) {
-            lastUsedProviderLabel = entry.label;
-            var pill = document.getElementById('onlineChatStatusPill');
-            if (pill) pill.textContent = '' + entry.label;
-            return res;
-          }
-          lastErr = new Error('HTTP ' + res.status);
-        } catch (err) {
-          clearTimeout(timer);
-          if (err && err.message === 'RATE_LIMITED') throw err;
-          lastErr = err;
         }
+        if (res.status === 429) {
+          var retryAfterHdr = parseInt(res.headers.get('Retry-After') || '0', 10);
+          var body429 = await res.clone().json().catch(function () { return {}; });
+          var waitSec = body429.retryAfter || retryAfterHdr || 20;
+          var wErr = new Error('RATE_LIMITED');
+          wErr.retryAfter = waitSec;
+          startRateLimitCountdown(waitSec);
+          throw wErr;
+        }
+        if (!res.ok) {
+          var httpErr = new Error('HTTP ' + res.status);
+          httpErr.requestMayHaveReachedProvider = res.status >= 500;
+          throw httpErr;
+        }
+        lastUsedProviderLabel = entry.label;
+        var pill = document.getElementById('onlineChatStatusPill');
+        if (pill) pill.textContent = '' + entry.label;
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.message === 'RATE_LIMITED') throw err;
+        if (timedOut || (err && err.name === 'AbortError')) {
+          var timeoutErr = new Error('REQUEST_OUTCOME_UNKNOWN');
+          timeoutErr.requestMayHaveReachedProvider = true;
+          throw timeoutErr;
+        }
+        // Network/server failures are ambiguous: do not send the same POST
+        // to another proxy because the first may already have forwarded it.
+        throw err;
       }
-      throw lastErr || new Error('Fail');
     }
 
     function readFileAsDataUrl(file) {
@@ -2709,7 +2732,7 @@
     }
 
     var CHUNK_SIZE = 12000;
-    var MAX_CHUNKS = 10; // Up to 120,000 lecture characters per generation run
+    var MAX_CHUNKS = 20; // Up to 20 sequential sections; each section is contiguous.
     var coverageWarning = '';
 
     async function requestQuestions(prompt, chunk) {
@@ -2748,50 +2771,51 @@
     }
 
     async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
-      var total = parseInt(count, 10);
-      var parts = Math.max(1, Math.min(Math.ceil(rawText.length / CHUNK_SIZE), total, MAX_CHUNKS));
+      var total = Math.max(1, parseInt(count, 10) || 1);
+      // Split the entire lecture into balanced, non-overlapping sections.
+      // The old code calculated a larger stride, then capped each slice at
+      // 12k, silently skipping the text between sections.
+      var desiredParts = Math.max(1, Math.ceil(rawText.length / CHUNK_SIZE));
+      var parts = Math.max(1, Math.min(desiredParts, total, MAX_CHUNKS));
       var size = Math.ceil(rawText.length / parts);
       var all = [];
       var failed = 0;
       var covered = 0;
       coverageWarning = '';
+
       for (var i = 0; i < parts; i++) {
         var n = Math.floor(total / parts) + (i < total % parts ? 1 : 0);
-        var chunk = rawText.slice(i * size, (i + 1) * size).slice(0, CHUNK_SIZE);
+        var start = i * size;
+        var end = Math.min(rawText.length, (i + 1) * size);
+        var chunk = rawText.slice(start, end).trim();
+        if (!chunk) continue;
         if (i > 0) await wait(2100);
+
         var qs = null;
-        var lastError = null;
-        for (var attempt = 0; attempt < 2 && !qs; attempt++) {
-          try {
-            qs = await requestQuestions(getQuestionPrompt(mode, n, difficulty), chunk);
-          } catch (e) {
-            lastError = e;
-            if (attempt === 0) {
-              var limited = !!(e && e.message === 'RATE_LIMITED');
-              var pause = limited ? Math.min((e && e.retryAfter) || 20, 60) + 1 : 3;
-              if (limited) showToast('انتظار ' + pause + ' ثانية ثم نكمل التوليد...', 'info');
-              await wait(pause * 1000);
-            }
-          }
-        }
-        if (qs) {
-          if (qs.length < n) { failed++; if (!all.length) throw new Error('Incomplete questions'); continue; }
-          var expectedMode = mode;
-          if (expectedMode !== 'mixed' && qs.slice(0, n).some(function (q) { return q.type !== expectedMode; })) throw new Error('Question type mismatch');
-          all = all.concat(qs.slice(0, n));
-          covered += chunk.length;
-        } else {
+        try {
+          // Exactly one attempt per section; ambiguous failures are not replayed.
+          qs = await requestQuestions(getQuestionPrompt(mode, n, difficulty), chunk);
+        } catch (e) {
           failed++;
-          if (!all.length && ((lastError && lastError.message === 'RATE_LIMITED') || i === parts - 1)) {
-            throw lastError || new Error('Empty questions');
+          if (!all.length && e && e.message === 'RATE_LIMITED') throw e;
+          if (!all.length && i === parts - 1) throw e;
+        }
+
+        if (qs && qs.length) {
+          if (mode !== 'mixed' && qs.some(function (q) { return q.type !== mode; })) {
+            throw new Error('Question type mismatch');
           }
+          all = all.concat(qs.slice(0, n));
+          covered += (end - start);
         }
       }
+
       if (!all.length) throw new Error('Empty questions');
-      if (covered < rawText.length) {
-        var pct = Math.floor(covered / rawText.length * 100);
-        coverageWarning = 'الأسئلة غطت ' + pct + '% من المحاضرة: ' +
-          (failed ? 'تعذر توليد بعض الأجزاء، حاول مرة أخرى' : 'تم الوصول إلى حد المعالجة الحالي (120,000 حرف)، قسّم المحاضرة إلى أجزاء أصغر');
+      var pct = Math.floor(covered / rawText.length * 100);
+      if (failed || covered < rawText.length) {
+        coverageWarning = 'تمت تغطية ' + pct + '% من نص المحاضرة في الاختبار. ' +
+          (failed ? 'تعذر إنشاء أسئلة من جزء أو أكثر؛ لم نكرر الطلب تلقائيًا لتجنب استهلاك الليميت مرتين.' :
+            'تم تقسيم المحاضرة إلى ' + parts + ' أجزاء متتابعة.');
       }
       return all;
     }
