@@ -2469,13 +2469,16 @@
       showToast(t('rateLimitMsg', { s: waitSec }), 'error');
     }
 
-    async function fetchProxyWithFallback(payload, timeoutMs) {
-      var rl = checkClientRateLimit();
+    async function fetchProxyWithFallback(payload, timeoutMs, skipClientRateLimit) {
+      // Internal second-pass summary audit is part of the same user action; do not charge it as another user request.
+      if (!skipClientRateLimit) {
+        var rl = checkClientRateLimit();
       if (!rl.ok) {
         var rlErr = new Error('RATE_LIMITED');
         rlErr.retryAfter = rl.retryAfter;
         startRateLimitCountdown(rl.retryAfter);
-        throw rlErr;
+          throw rlErr;
+        }
       }
 
       var lastErr = null;
@@ -3380,7 +3383,7 @@
           { role: 'system', content: reviewSystem },
           { role: 'user', content: reviewUser }
         ]
-      }, 50000);
+      }, 50000, true);
       var data = await res.json();
       var audited = data.reply || data.content || '';
       return typeof audited === 'string' && audited.trim() ? audited.trim() : draftSummary;
