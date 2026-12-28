@@ -3338,7 +3338,8 @@
             '- Preserve the exact meaning and direction of all relationships (including positive/negative pressure, increase/decrease, inside/outside, before/after, arrows, and process sequences). Never infer or reverse a direction.\n' +
             '- Reproduce important tables as tables. Convert diagrams/flowcharts into ordered text only when their labels and relationships are readable in the supplied text; if a visual detail is not represented in the text, state that it needs visual verification instead of guessing.\n' +
             '- Keep every number with its unit and condition. Do not round, normalize, or replace source values. If the source appears internally inconsistent or ambiguous, flag it explicitly and quote the conflicting details; do not resolve it using outside knowledge.\n' +
-            '- Keep technical terms in their original language and explain them in the requested output language. Do not add external facts.\n' +
+            '- Preserve every important scientific, medical, technical, and academic term exactly in its original language and spelling as it appears in the lecture. Never translate, replace, or paraphrase an important term with a synonym. When explaining in another language, keep the original term beside its explanation. Preserve abbreviations, scientific names, named classifications, and important repeated terms throughout headings, prose, tables, and examples.\n' +
+            '- Keep the surrounding explanation in the requested output language while retaining the original-language terminology. Do not add external facts.\n' +
             '- Organize the content by the lecture topic order. Avoid repeated filler and avoid compressing distinct points into vague statements.\n' +
             '- At the end of this segment, add a brief "Coverage check" listing the types of source details preserved and any unreadable/ambiguous material. Do not claim full-lecture coverage when processing a single segment.\n'
           : '';
@@ -3371,7 +3372,7 @@
         'Compare the draft against the source carefully. Return a corrected, polished version of the draft, not an evaluation report.\n' +
         'MANDATORY AUDIT: restore any omitted examinable facts; correct any statement that reverses or distorts a source relationship; verify every number, unit, range, pressure value, direction, sequence, classification, exception, and example against the source.\n' +
         'Do not add outside knowledge, do not guess missing visual information, and do not silently resolve contradictions. If the source is ambiguous or internally inconsistent, preserve the facts and clearly flag the ambiguity.\n' +
-        'Keep the lecture order, useful headings, tables, and technical terminology. Do not shorten the draft by removing source details.\n' +
+        'Keep the lecture order, useful headings, and tables. Audit terminology as carefully as facts: restore any important scientific, medical, technical, or academic term omitted from the draft, and preserve its exact original-language wording and spelling from the source. Never translate or replace such terms with synonyms; keep the original term beside any explanation in the requested language. Preserve abbreviations, scientific names, named classifications, and repeated key terms in headings, prose, tables, and examples. Do not shorten the draft by removing source details.\n' +
         'At the end add a concise "Source audit" note stating whether you found omissions, corrections, or unresolved ambiguities.\n' +
         langRule;
       var reviewUser = 'LECTURE SOURCE (authoritative):\n' + String(sourceText || '') +
@@ -3434,7 +3435,19 @@
 
       var activeChat = getActiveChatObj();
       if (!isOpenMode && !currentChat.id) currentChat.id = 'chat_' + Date.now();
-      activeChat.messages.push({ role: 'user', content: txt, action: actionType || 'chat' });
+      // Keep internal action prompts hidden from the conversation UI.
+      var visibleUserMessage = txt;
+      if (typeof overridePrompt === 'string' && actionType) {
+        var actionLabels = {
+          summarize: 'تلخيص المحاضرة',
+          explain: 'شرح المحاضرة',
+          keypoints: 'استخراج أهم النقاط',
+          traps: 'استخراج تريكات الامتحان',
+          flashcards: 'إنشاء بطاقات المراجعة'
+        };
+        visibleUserMessage = actionLabels[actionType] || 'تنفيذ الطلب';
+      }
+      activeChat.messages.push({ role: 'user', content: visibleUserMessage, action: actionType || 'chat' });
       if (isOpenMode) saveOpenChat();
       renderChatBox();
 
@@ -3524,7 +3537,7 @@
     function runOnlineChatAction(act, autoOpenPdf) {
       if (chatMode === 'open') setChatMode('lecture');
       var prompts = {
-        summarize: 'أنشئ ملخصًا دراسيًا شاملًا للمحاضرة اعتمادًا على نصها فقط. حافظ على جميع المعلومات القابلة للسؤال: التعريفات والتصنيفات والخطوات والأمثلة والتحذيرات والاستثناءات والأرقام والوحدات والنسب والضغوط والاتجاهات والعلاقات والرسومات والجداول. لا تختصر معلومة تغيّر معناها، ولا تحذف التفاصيل لمجرد أنها تبدو ثانوية. أعد كتابة الجداول بوضوح، وحوّل الرسومات المقروءة إلى وصف مرتب، واذكر صراحة أي عنصر بصري غير متاح أو غير واضح بدل تخمينه. راجع كل رقم واتجاه وعلاقة قبل إخراج النتيجة، وعلّم أي تعارض أو غموض في المصدر بدل حله من خارج المحاضرة. رتّب الملخص حسب تسلسل المحاضرة واجعله مناسبًا للمذاكرة والطباعة.',
+        summarize: 'أنشئ ملخصًا دراسيًا شاملًا للمحاضرة اعتمادًا على نصها فقط. حافظ على جميع المعلومات القابلة للسؤال: التعريفات والتصنيفات والخطوات والأمثلة والتحذيرات والاستثناءات والأرقام والوحدات والنسب والضغوط والاتجاهات والعلاقات والرسومات والجداول. حافظ على المصطلحات العلمية والطبية والتقنية والأكاديمية المهمة بنفس لغتها الأصلية وكتابتها كما وردت في المحاضرة، دون ترجمتها أو استبدالها بمرادفات. عند شرحها بلغة الملخص، اذكر المصطلح الأصلي بجوار شرحه. حافظ على الاختصارات والأسماء العلمية والتصنيفات، ولا تحذف أي مصطلح مهم حتى لو تكرر. طبّق ذلك داخل العناوين والشرح والجداول والأمثلة. لا تختصر معلومة تغيّر معناها، ولا تحذف التفاصيل لمجرد أنها تبدو ثانوية. أعد كتابة الجداول بوضوح، وحوّل الرسومات المقروءة إلى وصف مرتب، واذكر صراحة أي عنصر بصري غير متاح أو غير واضح بدل تخمينه. راجع كل رقم واتجاه وعلاقة قبل إخراج النتيجة، وعلّم أي تعارض أو غموض في المصدر بدل حله من خارج المحاضرة. رتّب الملخص حسب تسلسل المحاضرة واجعله مناسبًا للمذاكرة والطباعة.',
         explain: 'اشرح الميكانيزمات والمفاهيم الصعبة في المحاضرة بأسلوب مبسط مع الفصل الواضح بين «من المحاضرة:» و«إضافة خارجية:».',
         keypoints: isActiveIngredientsOnly('')
           ? 'استخرج أهم المصطلحات والمواد الفعالة والآثار الجانبية المذكورة فقط في المحاضرة في جدول واضح (بدون أسماء تجارية أو جرعات حسابية)، واكتب «غير مذكور في المحاضرة» لأي خانة غير موجودة.'
