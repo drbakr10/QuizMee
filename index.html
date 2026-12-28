@@ -378,14 +378,7 @@
     .pdf-doc-title { font-size: 1.35rem; font-weight: 800; color: #362214; line-height: 1.35; }
     .pdf-doc-meta { font-size: 0.82rem; color: #6b7280; text-align: left; }
     html[dir="ltr"] .pdf-doc-meta { text-align: right; }
-    .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.85; direction: inherit; unicode-bidi: plaintext; overflow-wrap: anywhere; }
-    .pdf-doc-body p, .pdf-doc-body li, .pdf-doc-body th, .pdf-doc-body td { unicode-bidi: plaintext; }
-    .pdf-doc-body strong, .pdf-doc-body em { unicode-bidi: isolate; }
-    .pdf-doc-body :lang(en), .pdf-doc-body code, .pdf-doc-body pre { direction: ltr; unicode-bidi: isolate; }
-    .pdf-doc-body ul, .pdf-doc-body ol { padding-inline-start: 1.5rem; }
-    .pdf-doc-body img { max-width: 100%; height: auto; }
-    .pdf-doc-body table { table-layout: auto; }
-    .pdf-doc-body th, .pdf-doc-body td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; }
+    .pdf-doc-body { color: #1f2937; font-size: 0.96rem; line-height: 1.8; }
     .pdf-doc-body h1, .pdf-doc-body h2, .pdf-doc-body h3, .pdf-doc-body h4 { color: #5c3a21; margin: 14px 0 6px; }
     .pdf-doc-body table { width: 100%; border-collapse: collapse; margin: 12px 0; display: table; }
     .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 0.9rem; }
@@ -409,9 +402,7 @@
       .pdf-doc-body table { display: table !important; width: 100% !important; overflow: visible !important; page-break-inside: auto; }
       .pdf-doc-body thead { display: table-header-group; }
       .pdf-doc-body tr, .pdf-doc-body blockquote, .pdf-doc-body pre, .pdf-doc-q-block { page-break-inside: avoid; break-inside: avoid; }
-      .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1 !important; overflow-wrap: anywhere; word-break: normal; }
-      .pdf-doc-body, .pdf-doc-body p, .pdf-doc-body li { unicode-bidi: plaintext !important; }
-      .pdf-doc-body code, .pdf-doc-body pre { direction: ltr !important; unicode-bidi: isolate !important; }
+      .pdf-doc-body th, .pdf-doc-body td { border: 1px solid #cbd5e1 !important; word-break: break-word; }
       .pdf-doc-footer { page-break-inside: avoid; break-inside: avoid; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1118,6 +1109,7 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="./ios.css">
+  <link rel="stylesheet" href="./ui-refresh.css" />
 </head>
 <body>
 
@@ -1405,6 +1397,14 @@
         </div>
         <div class="rate-limit-banner" id="rateLimitBanner" role="status" aria-live="polite"><i class="ti ti-hourglass-low"></i> <span id="rateLimitBannerText"></span></div>
         <div class="online-chat-box" id="onlineAiChatBox"></div>
+        <div class="chat-language-row">
+          <label for="chatOutputLangPref" data-i18n="outputLanguageLabel">لغة الشرح</label>
+          <select id="chatOutputLangPref" class="study-lang-select" onchange="saveStudyRulePrefs()" aria-label="Explanation language">
+            <option value="auto" data-i18n="outputLangAuto">اللغة: تلقائي (حسب المحاضرة والطلب)</option>
+            <option value="en_only" data-i18n="outputLangEn">إنجليزي فقط (English Only)</option>
+            <option value="ar_terms" data-i18n="outputLangAr">عربي + مصطلحات إنجليزي</option>
+          </select>
+        </div>
         <div class="online-chat-input-row">
           <input type="text" id="onlineAiChatInput" data-i18n-placeholder="chatInputPh" placeholder="اكتب سؤالك هنا..." data-i18n-aria-label="chatInputPh" aria-label="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendOnlineChatMessage()" />
           <button type="button" class="btn-nav primary" id="sendOnlineChatBtn" onclick="sendOnlineChatMessage()"><span data-i18n="send">إرسال</span> <i class="ti ti-send"></i></button>
@@ -1816,6 +1816,7 @@
         noQuizzesYet: 'لا توجد اختبارات محفوظة بعد.',
         generatingSummaryPdf: 'جاري تلخيص المحاضرة وتجهيز ملف PDF...',
         activeOnlyLabel: 'المواد الفعالة فقط (بدون أسماء تجارية أو جرعات حسابية)',
+        outputLanguageLabel: 'لغة الشرح',
         outputLangAuto: 'اللغة: تلقائي (حسب المحاضرة والطلب)',
         outputLangEn: 'إنجليزي فقط (English Only)',
         outputLangAr: 'عربي + مصطلحات إنجليزي',
@@ -1950,6 +1951,7 @@
         noQuizzesYet: 'No saved quizzes yet.',
         generatingSummaryPdf: 'Summarizing lecture & preparing PDF...',
         activeOnlyLabel: 'Active ingredients only (exclude brand names & dosage calculations)',
+        outputLanguageLabel: 'Explanation language',
         outputLangAuto: 'Language: Auto (lecture & request)',
         outputLangEn: 'English Only',
         outputLangAr: 'Arabic + English terms',
@@ -2084,6 +2086,7 @@
         noQuizzesYet: 'Aucun quiz enregistré.',
         generatingSummaryPdf: 'Résumé du cours et préparation du PDF...',
         activeOnlyLabel: 'Principes actifs uniquement (sans noms commerciaux ni calculs de doses)',
+        outputLanguageLabel: 'Langue de l’explication',
         outputLangAuto: 'Langue : Auto (cours & demande)',
         outputLangEn: 'Anglais uniquement',
         outputLangAr: 'Arabe + termes anglais',
@@ -2182,8 +2185,12 @@
     function saveStudyRulePrefs() {
       var chk = document.getElementById('activeIngredientsOnlyChk');
       var sel = document.getElementById('outputLangPref');
+      var chatSel = document.getElementById('chatOutputLangPref');
+      var selectedLang = (sel && sel.value) || (chatSel && chatSel.value) || prefs.outputLang || 'auto';
       if (chk) prefs.activeIngredientsOnly = !!chk.checked;
-      if (sel) prefs.outputLang = sel.value || 'auto';
+      prefs.outputLang = selectedLang;
+      if (sel && sel.value !== selectedLang) sel.value = selectedLang;
+      if (chatSel && chatSel.value !== selectedLang) chatSel.value = selectedLang;
       savePrefs();
     }
 
@@ -2194,8 +2201,9 @@
 
     function resolveOutputLanguage(userText) {
       if (detectEnglishOnlyOverride(userText)) return 'en_only';
+      var chatSel = document.getElementById('chatOutputLangPref');
       var sel = document.getElementById('outputLangPref');
-      return (sel && sel.value) || prefs.outputLang || 'auto';
+      return (chatSel && chatSel.value) || (sel && sel.value) || prefs.outputLang || 'auto';
     }
 
     function buildLanguageRule(langMode, isQuiz) {
@@ -2225,7 +2233,9 @@
       var activeChk = document.getElementById('activeIngredientsOnlyChk');
       if (activeChk) activeChk.checked = !!prefs.activeIngredientsOnly;
       var langPrefSel = document.getElementById('outputLangPref');
+      var chatLangPrefSel = document.getElementById('chatOutputLangPref');
       if (langPrefSel) langPrefSel.value = prefs.outputLang || 'auto';
+      if (chatLangPrefSel) chatLangPrefSel.value = prefs.outputLang || 'auto';
       applyI18n();
       updateChatModeUI();
       updateContinueLectureBar();
@@ -2478,16 +2488,13 @@
       showToast(t('rateLimitMsg', { s: waitSec }), 'error');
     }
 
-    async function fetchProxyWithFallback(payload, timeoutMs, skipClientRateLimit) {
-      // Internal second-pass summary audit is part of the same user action; do not charge it as another user request.
-      if (!skipClientRateLimit) {
-        var rl = checkClientRateLimit();
+    async function fetchProxyWithFallback(payload, timeoutMs) {
+      var rl = checkClientRateLimit();
       if (!rl.ok) {
         var rlErr = new Error('RATE_LIMITED');
         rlErr.retryAfter = rl.retryAfter;
         startRateLimitCountdown(rl.retryAfter);
-          throw rlErr;
-        }
+        throw rlErr;
       }
 
       var lastErr = null;
@@ -3343,15 +3350,14 @@
         var summaryQualityRules = actionType === 'summarize'
           ? '\nSUMMARY COMPLETENESS AND SOURCE-FAITHFULNESS RULES:\n' +
             '- Create a comprehensive study summary, not a short overview. Preserve every examinable concept in this source segment.\n' +
-            '- Perform a source-coverage pass before writing: identify each heading/topic and preserve its definitions, classifications, steps, comparisons, examples, warnings, contraindications, exceptions, names, dates, numbers, ranges, units, formulas, and cause-and-effect relationships. Do not skip a topic because it appears briefly or seems secondary.\n' +
-            '- Preserve the exact meaning and direction of all relationships (including positive/negative pressure, increase/decrease, inside/outside, before/after, arrows, input/output, and process sequences). Keep separate concepts separate: pressure level, pressure differential, airflow direction, and door-opening direction are not interchangeable. Never infer or reverse a direction.\n' +
-            '- Reproduce important tables as readable Markdown tables, retaining every row, column, label, unit, and condition. Convert diagrams/flowcharts into ordered text only when their labels and relationships are explicitly readable in the supplied source text. Extracted text is not visual evidence: never claim a diagram, graph, layout, or image was fully covered unless its visual contents were actually supplied and legible; otherwise name it under items requiring visual verification.\n' +
-            '- Keep every number with its unit, reference point, sign, and condition. Do not round, normalize, silently repair, or replace source values. If the source appears internally inconsistent or ambiguous, flag it explicitly and quote the conflicting details; do not resolve it using outside knowledge.\n' +
+            '- Do not silently omit definitions, classifications, steps, comparisons, examples, warnings, contraindications, exceptions, names, dates, numbers, ranges, units, formulas, or cause-and-effect relationships.\n' +
+            '- Preserve the exact meaning and direction of all relationships (including positive/negative pressure, increase/decrease, inside/outside, before/after, arrows, and process sequences). Never infer or reverse a direction.\n' +
+            '- Reproduce important tables as tables. Convert diagrams/flowcharts into ordered text only when their labels and relationships are readable in the supplied text; if a visual detail is not represented in the text, state that it needs visual verification instead of guessing.\n' +
+            '- Keep every number with its unit and condition. Do not round, normalize, or replace source values. If the source appears internally inconsistent or ambiguous, flag it explicitly and quote the conflicting details; do not resolve it using outside knowledge.\n' +
             '- Preserve every important scientific, medical, technical, and academic term exactly in its original language and spelling as it appears in the lecture. Never translate, replace, or paraphrase an important term with a synonym. When explaining in another language, keep the original term beside its explanation. Preserve abbreviations, scientific names, named classifications, and important repeated terms throughout headings, prose, tables, and examples.\n' +
             '- Keep the surrounding explanation in the requested output language while retaining the original-language terminology. Do not add external facts.\n' +
             '- Organize the content by the lecture topic order. Avoid repeated filler and avoid compressing distinct points into vague statements.\n' +
-            '- Before finalizing, compare the draft against the source topic-by-topic and check definitions, named terms, examples, table entries, values/units, directions, exceptions, and sequences. Restore omissions rather than merely reporting them.\n' +
-            '- End with a concise "Coverage check" that distinguishes: (a) topics/details covered from extracted text, (b) tables reproduced, and (c) diagrams/images/visual relationships that require checking against the original pages. Never mark an item covered when it was not present in the supplied text. Do not claim full-lecture coverage when processing a single segment.\n'
+            '- At the end of this segment, add a brief "Coverage check" listing the types of source details preserved and any unreadable/ambiguous material. Do not claim full-lecture coverage when processing a single segment.\n'
           : '';
         return 'You are an expert Pharmacy Professor operating in STRICT LECTURE-ONLY MODE.\n' +
           'MANDATORY RULES:\n' +
@@ -3373,32 +3379,6 @@
         chunkNote + activeRule + '\n' +
         '- Use Markdown and LaTeX ($...$) for formulas.\n' +
         '- ' + langRule;
-    }
-
-    async function reviewSummarySegment(sourceText, draftSummary, userText) {
-      var langMode = resolveOutputLanguage(userText || '');
-      var langRule = buildLanguageRule(langMode, false);
-      var reviewSystem = 'You are a strict academic source-to-summary auditor. The supplied lecture source is the sole authority.\n' +
-        'Compare the draft against the source carefully. Return a corrected, polished version of the draft, not an evaluation report.\n' +
-        'MANDATORY AUDIT: compare the draft with the source topic-by-topic, not just sentence-by-sentence. Restore omitted examinable facts, table rows, definitions, examples, classifications, warnings, exceptions, and relationships. Verify every number, sign, unit, range, reference point, pressure value, direction, sequence, and cause/effect claim against the source.\n' +
-        'Explicitly distinguish pressure magnitude/reference, pressure cascade, airflow direction, and door swing/opening direction; do not treat these as equivalent. Check every arrow and every inside/outside, increase/decrease, before/after, input/output relation.\n' +
-        'Do not add outside knowledge, do not guess missing visual information, and do not silently resolve contradictions. Extracted lecture text alone cannot verify a diagram, graph, floor plan, or image: mark such material as requiring original-page visual review unless the visual itself is supplied and legible. If the source is ambiguous or internally inconsistent, preserve the source statements and clearly flag the ambiguity rather than choosing one.\n' +
-        'Keep the lecture order, useful headings, and tables. Audit terminology as carefully as facts: restore any important scientific, medical, technical, or academic term omitted from the draft, and preserve its exact original-language wording and spelling from the source. Never translate or replace such terms with synonyms; keep the original term beside any explanation in the requested language. Preserve abbreviations, scientific names, named classifications, and repeated key terms in headings, prose, tables, and examples. Do not shorten the draft by removing source details.\n' +
-        'At the end add a concise "Source audit" note stating (1) omissions restored, (2) factual/directional corrections made, (3) table coverage, and (4) diagrams or ambiguous source passages that still need visual/manual verification. Do not claim a check was performed if the needed source content was unavailable.\n' +
-        langRule;
-      var reviewUser = 'LECTURE SOURCE (authoritative):\n' + String(sourceText || '') +
-        '\n\nDRAFT SUMMARY TO AUDIT: \n' + String(draftSummary || '');
-      await wait(1600);
-      var res = await fetchProxyWithFallback({
-        action: 'chat',
-        messages: [
-          { role: 'system', content: reviewSystem },
-          { role: 'user', content: reviewUser }
-        ]
-      }, 50000, true);
-      var data = await res.json();
-      var audited = data.reply || data.content || '';
-      return typeof audited === 'string' && audited.trim() ? audited.trim() : draftSummary;
     }
 
     async function sendOnlineChatMessage(overridePrompt, actionType, autoOpenPdf, chunkMeta) {
@@ -3488,19 +3468,7 @@
         }, 35000);
         var data = await res.json();
         var reply = data.reply || data.content || 'لم يصل رد.';
-        if (!isOpenMode && actionType === 'summarize' && lecturePayload) {
-          try {
-            reply = await reviewSummarySegment(lecturePayload, reply, txt);
-          } catch (reviewError) {
-            console.warn('Summary audit unavailable; keeping the original draft.', reviewError);
-            var auditUnavailableNote = resolveOutputLanguage(txt) === 'en_only'
-              ? '\n\n> **Review note:** The second-pass audit was unavailable; this is a preliminary draft and should be checked against the source.'
-              : (resolveOutputLanguage(txt) === 'fr'
-                ? '\n\n> **Note de vérification :** La seconde vérification automatique a échoué ; ce brouillon doit être comparé à la source.'
-                : '\n\n> **ملاحظة مراجعة:** تعذرت المراجعة الآلية الثانية؛ هذه مسودة أولية ويُنصح بمراجعتها مع المصدر.');
-            reply += auditUnavailableNote;
-          }
-        }
+        // Summary is returned directly from the primary AI request; no automatic second-pass audit.
         activeChat.messages.push({ role: 'assistant', content: reply, action: actionType || 'chat' });
 
         if (!isOpenMode) {

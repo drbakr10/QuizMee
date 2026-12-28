@@ -1,0 +1,139 @@
+/* QuizMe visual refresh — solid surfaces, restrained glass, no gradients. */
+:root {
+  --ui-accent: var(--baby-blue-deep);
+  --ui-accent-soft: var(--baby-blue-soft);
+  --ui-glass: rgba(255,255,255,.82);
+  --ui-glass-border: rgba(42,58,72,.10);
+  --ui-elevation: 0 12px 34px rgba(25,38,50,.065);
+  --ui-elevation-hover: 0 16px 38px rgba(25,38,50,.10);
+  --ui-radius-sm: 13px;
+  --ui-radius-md: 18px;
+  --ui-radius-lg: 24px;
+  --ui-focus: 0 0 0 3px rgba(84,117,139,.17);
+}
+body { background: var(--cream-bg); font-size: 15px; line-height: 1.7; }
+body.dark-mode { --ui-glass:rgba(27,38,48,.88); --ui-glass-border:rgba(220,235,245,.10); --ui-elevation:0 14px 38px rgba(0,0,0,.22); --ui-elevation-hover:0 18px 42px rgba(0,0,0,.28); }
+
+/* Type hierarchy */
+body, p, li, label { font-family:var(--font-secondary,'Cairo',sans-serif); }
+h1,h2,h3,h4,.brand-title,.section-heading,.splash-title { font-family:var(--font-primary,'Alexandria',sans-serif); }
+.brand-title { font-size:clamp(1.45rem,3vw,2rem)!important; line-height:1.25; }
+.section-heading { font-size:clamp(1.02rem,2vw,1.2rem); font-weight:800; }
+.header-sub,.text-muted,.hint-text { line-height:1.75; }
+
+/* App frame and header */
+.header { background:#202a33; border:0; border-bottom:1px solid rgba(255,255,255,.13); box-shadow:0 10px 30px rgba(18,29,38,.12); }
+.sticky-top-toolbar { background:rgba(32,42,51,.94); border-bottom:1px solid rgba(255,255,255,.12); box-shadow:0 8px 24px rgba(15,23,42,.10); }
+.header-toolbar { max-width:1160px; }
+.card-panel,.widget-card,.stats-card,.tool-card,.modal-content,.drawer-content,.guide-modal-card { border:1px solid var(--ui-glass-border)!important; border-radius:var(--ui-radius-lg)!important; box-shadow:var(--ui-elevation)!important; }
+.card-panel,.widget-card,.stats-card,.tool-card { background:var(--ui-glass)!important; -webkit-backdrop-filter:blur(16px) saturate(125%); backdrop-filter:blur(16px) saturate(125%); }
+.card-panel { padding:clamp(17px,2.6vw,28px); }
+
+/* Buttons and controls */
+button,.tool-btn,.util-btn,.pomo-btn,.btn-nav,.qm-btn,.online-quick-btn,.site-open-btn { border-radius:var(--ui-radius-sm)!important; font-weight:700; transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease,filter .18s ease; }
+button:not(:disabled):active { transform:scale(.975); }
+button:disabled { cursor:not-allowed; opacity:.58; }
+input:not([type=checkbox]):not([type=radio]),select,textarea { border-radius:var(--ui-radius-sm)!important; border:1px solid var(--border)!important; background:var(--cream-card)!important; color:var(--text)!important; box-shadow:none; }
+input:focus,select:focus,textarea:focus { border-color:var(--baby-blue-deep)!important; box-shadow:var(--ui-focus)!important; outline:0; }
+.tool-btn,.util-btn,.pomo-btn,.btn-nav { min-height:40px; }
+.online-quick-btn { background:var(--cream-card); border-color:var(--border); padding:9px 13px; }
+.online-quick-btn:hover,.tool-btn:hover,.util-btn:hover,.pomo-btn:hover,.btn-nav:hover { box-shadow:0 5px 14px rgba(20,35,48,.10); }
+
+/* Chat workspace */
+#onlineAiChatPanel { border-top:1px solid var(--border); }
+#onlineAiChatBox { min-height:clamp(360px,55vh,680px); gap:16px; }
+#onlineAiChatBox .online-chat-msg { border-radius:18px; padding:15px 18px; line-height:1.8; box-shadow:0 3px 12px rgba(20,35,48,.035); }
+#onlineAiChatBox .online-chat-msg.user { background:var(--ui-accent-soft); color:var(--text); border:1px solid var(--ui-glass-border); }
+#onlineAiChatBox .online-chat-msg.assistant { background:var(--cream-card); border:1px solid var(--border); }
+.online-chat-input-row { background:var(--ui-glass)!important; border:1px solid var(--ui-glass-border)!important; border-radius:20px!important; box-shadow:0 10px 30px rgba(15,25,35,.12)!important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+.online-chat-input-row input { min-height:46px; }
+.continue-bar { width:min(100%,960px); margin:10px auto 0; padding:12px 15px; border-radius:16px; background:var(--ui-accent-soft); border:1px solid var(--ui-glass-border); color:var(--text); }
+.continue-bar #continueLectureBtn { min-height:44px; }
+
+/* Readable AI output: headings, lists, scientific terms, tables, code and formulas */
+.md-body { overflow-wrap:anywhere; line-height:1.82; }
+.md-body h1,.md-body h2,.md-body h3,.md-body h4 { margin:1.25em 0 .55em; line-height:1.45; color:var(--brown-main); }
+.md-body h1 { font-size:1.35rem; }.md-body h2 { font-size:1.2rem; }.md-body h3 { font-size:1.06rem; }
+.md-body p { margin:.65em 0; }
+.md-body strong { color:var(--brown-dark); font-weight:800; }
+.md-body ul,.md-body ol { padding-inline-start:1.5rem; margin:.65em 0; }
+.md-body li { padding-inline-start:.15rem; margin:.25em 0; }
+.md-body blockquote { border-inline-start:4px solid var(--baby-blue-deep); border-inline-end:0; background:var(--baby-blue-soft); color:var(--text); border-radius:0 12px 12px 0; padding:12px 15px; margin:14px 0; }
+html[dir="rtl"] .md-body blockquote { border-radius:0 12px 12px 0; }
+html[dir="ltr"] .md-body blockquote { border-radius:12px 0 0 12px; }
+.md-body table { display:block; width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; border-collapse:separate; border-spacing:0; margin:16px 0; border:1px solid var(--border); border-radius:14px; background:var(--cream-card); font-size:.9rem; }
+.md-body thead { background:var(--ui-accent-soft); }
+.md-body th,.md-body td { min-width:105px; padding:11px 13px; border:0; border-bottom:1px solid var(--border); border-inline-end:1px solid var(--border); text-align:start; vertical-align:top; }
+.md-body th { color:var(--brown-main); font-weight:800; white-space:normal; }
+.md-body tr:last-child td { border-bottom:0; }
+.md-body th:last-child,.md-body td:last-child { border-inline-end:0; }
+.md-body code { border-radius:7px; padding:2px 6px; background:var(--cream-alt); color:var(--brown-dark); }
+.md-body pre { border-radius:14px; border:1px solid rgba(255,255,255,.08); }
+.md-body img,.md-body svg { max-width:100%; height:auto; }
+.katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; padding:8px 0; }
+
+/* Study, quiz and result surfaces */
+.question-text,.result-hero,.quiz-top-bar,.quiz-nav-footer { border-radius:16px; }
+.options-list { gap:10px; }
+.option-btn { border:1px solid var(--border); border-radius:14px!important; padding:13px 15px; background:var(--cream-card); }
+.option-btn:hover { border-color:var(--baby-blue-deep); background:var(--baby-blue-soft); }
+.feedback-box,.review-item,.guide-section-box { border-radius:14px; }
+.progress-bar-bg { border-radius:999px; overflow:hidden; }
+.progress-bar-fill { border-radius:999px; }
+
+/* Other sites: complete logos, no crop, balanced mobile layout */
+.sites-grid { gap:13px; }
+.site-card { background:var(--cream-card); border:1px solid var(--border); border-radius:18px; padding:15px; gap:14px; box-shadow:0 4px 16px rgba(20,35,48,.035); }
+.site-card-main { gap:14px; }
+.site-icon-box { width:72px; height:72px; min-width:72px; min-height:72px; padding:7px; border-radius:17px; background:var(--cream-alt); border:1px solid var(--border); }
+.site-icon-box img { width:100%; height:100%; object-fit:contain!important; object-position:center; }
+.site-info-title { font-size:1rem; line-height:1.45; }
+.site-info-desc { line-height:1.7; }
+.site-open-btn { padding:10px 14px; }
+
+/* Footer stays as the final page element */
+.footer-note { margin:36px auto 0; padding:22px 12px max(24px,env(safe-area-inset-bottom)); border-top:1px solid var(--border); text-align:center; line-height:1.8; }
+.footer-note [dir="ltr"] { display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:2px 10px; border-radius:999px; background:var(--cream-alt); color:var(--text-muted)!important; font-size:.78rem; letter-spacing:.02em; }
+
+/* Existing splash is already a skeleton; make it calm and lightweight. */
+#splashScreen { background:var(--cream-bg)!important; color:var(--text)!important; gap:13px; padding:24px; }
+#splashScreen .sk { width:min(86vw,520px); border:1px solid var(--border); border-radius:16px; background:var(--cream-alt); animation:qm-skeleton-pulse 1.25s ease-in-out infinite alternate; }
+#splashScreen .sk:nth-child(1) { width:68%; }
+#splashScreen .sk:nth-child(2) { width:46%; }
+#splashScreen .sk:nth-child(3) { height:min(38vh,300px)!important; }
+#splashScreen .sk:nth-child(4) { width:72%; }
+#splashScreen .sk:nth-child(5) { height:110px!important; }
+@keyframes qm-skeleton-pulse { from { opacity:.58; } to { opacity:1; } }
+
+/* Responsive rhythm and motion preferences */
+@media (max-width:640px) {
+  body { font-size:14px; }
+  .card-panel { padding:16px!important; border-radius:18px!important; }
+  .online-chat-header { gap:10px; }
+  .online-quick-actions { gap:7px; }
+  .online-quick-btn { flex:1 1 calc(50% - 7px); justify-content:center; min-height:42px; }
+  #onlineAiChatBox { min-height:48vh; }
+  #onlineAiChatBox .online-chat-msg { padding:13px 14px; border-radius:16px; }
+  .site-card { align-items:stretch; flex-wrap:wrap; }
+  .site-card-main { align-items:center; }
+  .site-icon-box { width:62px; height:62px; min-width:62px; min-height:62px; }
+  .site-open-btn { width:100%; justify-content:center; }
+  .footer-note { margin-top:26px; }
+  .continue-bar { flex-direction:column; align-items:stretch; }
+  .continue-bar #continueLectureBtn { width:100%; }
+}
+@media (max-width:380px) {
+  .brand-title { font-size:1.35rem!important; }
+  .online-chat-input-row { gap:6px; padding:8px; }
+  .online-chat-input-row .btn-nav { padding-inline:10px; }
+  .site-card { padding:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
+
+/* Explanation language control: visible beside the chat composer */
+.chat-language-row { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin:12px 0 8px; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:var(--cream-alt); }
+.chat-language-row label { color:var(--text-muted); font-size:.86rem; font-weight:750; }
+.chat-language-row .study-lang-select { min-width:min(260px, 100%); }
+@media (max-width:520px) { .chat-language-row { align-items:stretch; flex-direction:column; gap:7px; } .chat-language-row .study-lang-select { width:100%; min-width:0; } }
