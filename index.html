@@ -206,16 +206,16 @@
     .btn-generate:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(92, 58, 33, 0.3); }
     .btn-generate:disabled { opacity: 0.7; cursor: wait; }
     .quiz-open-settings { margin: 8px 0 22px; min-height: 58px; font-size: 1.08rem; }
-    .quiz-settings-modal { display: none; position: fixed; inset: 0; z-index: 9999; padding: 18px; background: rgba(15, 23, 42, .58); backdrop-filter: blur(5px); align-items: center; justify-content: center; overflow-y: auto; }
+    .quiz-settings-modal { display: none; position: fixed; inset: 0; z-index: 1000000; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(15, 23, 42, .68); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center; overflow-y: auto; overscroll-behavior: contain; }
     .quiz-settings-modal.open { display: flex; }
-    .quiz-settings-dialog { width: min(680px, 100%); max-height: min(90vh, 820px); overflow-y: auto; background: var(--cream-card); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+    .quiz-settings-dialog { box-sizing: border-box; width: min(680px, 100%); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--cream-card); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
     .quiz-settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
     .quiz-settings-sub { color: var(--text-muted); margin: 7px 0 0; font-size: .9rem; }
     .quiz-settings-close { flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 11px; background: var(--cream-alt); color: var(--text); cursor: pointer; font-size: 1.2rem; }
-    .quiz-settings-actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+    .quiz-settings-actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding-top: 12px; position: sticky; bottom: -1px; background: var(--cream-card); z-index: 2; }
     .quiz-settings-actions .btn-generate { flex: 1; width: auto; }
     body.modal-open { overflow: hidden; }
-    @media (max-width: 520px) { .quiz-settings-modal { padding: 10px; align-items: flex-end; } .quiz-settings-dialog { padding: 18px 14px; border-radius: 20px 20px 14px 14px; max-height: 92vh; } .quiz-settings-actions { position: sticky; bottom: -18px; background: var(--cream-card); padding: 12px 0 4px; } }
+    @media (max-width: 520px) { .quiz-settings-modal { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); align-items: center; } .quiz-settings-dialog { padding: 18px 14px; border-radius: 20px; max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100vh - 20px); } .quiz-settings-actions { padding: 12px 0 4px; } }
     .quiz-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
     .quiz-progress-wrap { margin-bottom: 20px; }
     .quiz-progress-meta { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
@@ -280,8 +280,37 @@
     .msg-action-btn { background: var(--cream-alt); border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s; }
     .msg-action-btn:hover { border-color: var(--baby-blue-deep); color: var(--baby-blue-deep); }
     .msg-action-btn.pdf:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
-    .online-chat-input-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-    .online-chat-input-row input { flex: 1; min-width: 240px; }
+    .online-chat-input-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: nowrap; width: 100%; }
+    .online-chat-input-row input { flex: 1 1 auto; min-width: 0; }
+
+    /* Expanded chat workspace: use the available page width and a genuinely large reading area. */
+    #onlineAiChatPanel { width: 100%; min-width: 0; }
+    #onlineAiChatBox {
+      width: 100%; box-sizing: border-box;
+      height: clamp(480px, 68dvh, 820px);
+      min-height: 480px; max-height: none;
+      overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-gutter: stable; scroll-behavior: smooth;
+    }
+    #onlineAiChatBox .online-chat-msg { max-width: 100%; }
+    #onlineAiChatBox .online-chat-msg.user { max-width: min(92%, 900px); }
+    @media (max-width: 640px) {
+      #onlineAiChatPanel { margin-top: 18px; padding-top: 18px; }
+      #onlineAiChatBox {
+        height: 58dvh; min-height: 380px;
+        padding: 13px; border-radius: 14px;
+      }
+      .online-chat-header { align-items: flex-start; }
+      .online-chat-header > div { max-width: 100%; }
+      .online-chat-input-row { gap: 7px; }
+      .online-chat-input-row input { min-width: 0; font-size: 16px; }
+      .online-chat-input-row .btn-nav { flex: 0 0 auto; padding-inline: 13px; }
+    }
+    @media (max-width: 380px) {
+      #onlineAiChatBox { height: 56dvh; min-height: 350px; }
+      .online-chat-header { gap: 8px; }
+      .online-chat-header > div:last-child { gap: 6px !important; }
+    }
 
     .guide-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 20px; }
     .guide-modal-backdrop.open { display: flex; }
@@ -2748,6 +2777,9 @@
     function openQuizSettings() {
       var modal = document.getElementById('quizSettingsModal');
       if (!modal) return;
+      // Keep the modal outside page-level stacking contexts so the mobile dock
+      // and other fixed UI cannot cover its controls.
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('modal-open');
