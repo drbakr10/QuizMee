@@ -1298,7 +1298,7 @@
           </div>
         </div>
         <textarea id="lectureTextInput" data-i18n-placeholder="lectureTextPh" placeholder="الصق هنا نص المحاضرة..."></textarea>
-        <div class="field-hint" style="margin-top:6px;font-size:.78rem;color:var(--text-muted);">حد الجزء الواحد 12,000 حرف، وبحد أقصى 10 أجزاء في التوليد؛ العدد الفعلي للأجزاء يتأثر بعدد الأسئلة المختار. لو المحاضرة أطول، سيظهر تنبيه بالتغطية.</div>
+        <div class="field-hint" style="margin-top:6px;font-size:.78rem;color:var(--text-muted);">يتم تقسيم المحاضرة إلى أجزاء لا يتجاوز كل منها 12,000 حرف، بحد أقصى 20 جزءًا (240,000 حرف). اختر عدد أسئلة لا يقل عن عدد الأجزاء لضمان تغطية كل جزء.</div>
       </div>
 
       <div class="quiz-settings-modal" id="quizSettingsModal" aria-hidden="true" onclick="if(event.target===this)closeQuizSettings()">
@@ -2772,15 +2772,22 @@
 
     async function generateQuestionsViaProxy(rawText, mode, count, difficulty) {
       var total = Math.max(1, parseInt(count, 10) || 1);
-      // Split the entire lecture into balanced, non-overlapping sections.
-      // The old code calculated a larger stride, then capped each slice at
-      // 12k, silently skipping the text between sections.
+      // Each AI request receives at most CHUNK_SIZE characters.
       var desiredParts = Math.max(1, Math.ceil(rawText.length / CHUNK_SIZE));
-      var parts = Math.max(1, Math.min(desiredParts, total, MAX_CHUNKS));
-      var size = Math.ceil(rawText.length / parts);
+      if (desiredParts > MAX_CHUNKS) {
+        var tooLong = new Error('LECTURE_TOO_LONG');
+        throw tooLong;
+      }
+      if (desiredParts > total) {
+        var tooFew = new Error('MORE_QUESTIONS_REQUIRED');
+        throw tooFew;
+      }
+      var parts = desiredParts;
+      var size = CHUNK_SIZE;
       var all = [];
       var failed = 0;
       var covered = 0;
+      var incomplete = 0;
       coverageWarning = '';
 
       for (var i = 0; i < parts; i++) {
@@ -2806,16 +2813,21 @@
             throw new Error('Question type mismatch');
           }
           all = all.concat(qs.slice(0, n));
-          covered += (end - start);
+          // Count a section as covered only if it returned the full requested
+          // number of questions, not merely one or more questions.
+          if (qs.length >= n) covered += (end - start);
+          else incomplete++;
+        } else {
+          incomplete++;
         }
       }
 
       if (!all.length) throw new Error('Empty questions');
       var pct = Math.floor(covered / rawText.length * 100);
-      if (failed || covered < rawText.length) {
-        coverageWarning = 'تمت تغطية ' + pct + '% من نص المحاضرة في الاختبار. ' +
-          (failed ? 'تعذر إنشاء أسئلة من جزء أو أكثر؛ لم نكرر الطلب تلقائيًا لتجنب استهلاك الليميت مرتين.' :
-            'تم تقسيم المحاضرة إلى ' + parts + ' أجزاء متتابعة.');
+      if (failed || incomplete || covered < rawText.length) {
+        coverageWarning = 'تم إنشاء أسئلة تغطي نحو ' + pct + '% من نص المحاضرة وفقًا لعدد الأسئلة المطلوبة لكل جزء. ' +
+          (failed ? 'تعذر إنشاء أسئلة من جزء أو أكثر؛ لم نكرر الطلب تلقائيًا لتجنب استهلاك الليميت مرتين. ' : '') +
+          (incomplete ? 'بعض الأجزاء لم تُرجع العدد المطلوب من الأسئلة، لذلك لم تُحسب كتغطية كاملة.' : '');
       }
       return all;
     }
@@ -2902,6 +2914,14 @@
         if (coverageWarning) showToast(coverageWarning, 'info');
       } catch (e) {
         if (e && e.message === 'RATE_LIMITED') return;
+        if (e && e.message === 'LECTURE_TOO_LONG') {
+          showToast('المحاضرة أطول من الحد الحالي: 240,000 حرف. قسّم المحاضرة إلى ملفات أو أجزاء أصغر ثم أعد المحاولة.', 'error');
+          return;
+        }
+        if (e && e.message === 'MORE_QUESTIONS_REQUIRED') {
+          showToast('عدد الأجزاء أكبر من عدد الأسئلة المختار. زوّد عدد الأسئلة إلى عدد لا يقل عن عدد الأجزاء لضمان تغطية المحاضرة.', 'error');
+          return;
+        }
         showToast('تعذر الاتصال بالـ AI، سيتم استخدام المحرك المحلي (أسئلة أكمل الفراغ فقط)', 'error');
         var localQs = generateSmartQuestions(text, document.getElementById('qTypeSelect').value, parseInt(document.getElementById('qCountSelect').value, 10));
         if (localQs.length) {
