@@ -3954,12 +3954,13 @@
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
       showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
 
-      // html2canvas can capture a zero-opacity staging node as a completely white page,
-      // particularly in iOS Safari. Build a dedicated, fully laid-out export clone instead.
+      // Keep the export clone at a real document coordinate. Off-screen staging can
+      // produce incorrect capture bounds in iOS Safari; the clone is nearly invisible
+      // to the user, then made fully opaque in html2canvas's cloned document.
       var exportStage = document.createElement('div');
       exportStage.id = 'quizmePdfExportStage';
       exportStage.setAttribute('dir', document.documentElement.dir || 'rtl');
-      exportStage.style.cssText = 'position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;z-index:2147483647!important;background:#fff!important;color:#1f2937!important;overflow:visible!important;';
+      exportStage.style.cssText = 'position:absolute!important;left:0!important;top:0!important;width:794px!important;max-width:none!important;display:block!important;visibility:visible!important;opacity:0.001!important;pointer-events:none!important;z-index:-1!important;background:#fff!important;color:#1f2937!important;overflow:visible!important;';
       exportStage.innerHTML = printable.innerHTML;
       document.body.appendChild(exportStage);
 
