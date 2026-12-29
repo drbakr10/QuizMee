@@ -3936,6 +3936,7 @@
 
     async function executeSavePdf() {
       var printable = document.getElementById('printableSummaryArea');
+      var preview = document.getElementById('pdfPreviewBox');
       var hasContent = buildPdfDocumentHtml(printable);
       if (!hasContent) { showToast(t('noContentToExport'), 'error'); return; }
       if (typeof window.html2pdf !== 'function') {
@@ -3947,49 +3948,79 @@
       var fileName = (title.toLowerCase().endsWith('.pdf') ? title : title + '.pdf');
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var previewWindow = null;
-      // Open a tab synchronously while the click still has user activation; iOS may block later popups.
-      if (isIOS) {
-        try { previewWindow = window.open('about:blank', '_blank'); } catch (e) {}
-      }
+      if (isIOS) { try { previewWindow = window.open('about:blank', '_blank'); } catch (e) {} }
 
       var button = document.querySelector('#pdfExportModal button[onclick="executeSavePdf()"]');
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
       showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
 
+      // html2canvas can capture a zero-opacity staging node as a completely white page,
+      // particularly in iOS Safari. Build a dedicated, fully laid-out export clone instead.
+      var exportStage = document.createElement('div');
+      exportStage.id = 'quizmePdfExportStage';
+      exportStage.setAttribute('dir', document.documentElement.dir || 'rtl');
+      exportStage.style.cssText = 'position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;z-index:2147483647!important;background:#fff!important;color:#1f2937!important;overflow:visible!important;';
+      exportStage.innerHTML = printable.innerHTML;
+      document.body.appendChild(exportStage);
+
       try {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(function(resolve) { requestAnimationFrame(function() { requestAnimationFrame(resolve); }); });
         var worker = window.html2pdf().set({
           margin: [12, 12, 14, 12],
           filename: fileName,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: {
-            scale: Math.min(2, Math.max(1.5, window.devicePixelRatio || 1.5)),
+            scale: 2,
             useCORS: true,
+            allowTaint: false,
             backgroundColor: '#ffffff',
             logging: false,
             scrollX: 0,
             scrollY: 0,
             windowWidth: 900,
             onclone: function (clonedDoc) {
-              var root = clonedDoc.getElementById('printableSummaryArea');
-              if (!root) return;
-              root.style.cssText += ';display:block!important;position:static!important;width:100%!important;max-width:100%!important;opacity:1!important;background:#ffffff!important;color:#1f2937!important;font-family:Cairo,Arial,sans-serif!important;direction:' + (document.documentElement.dir || 'rtl') + '!important;';
+              var root = clonedDoc.getElementById('quizmePdfExportStage');
+              if (!root) throw new Error('PDF export stage missing in canvas clone');
+              root.style.setProperty('display', 'block', 'important');
+              root.style.setProperty('visibility', 'visible', 'important');
+              root.style.setProperty('opacity', '1', 'important');
+              root.style.setProperty('position', 'static', 'important');
+              root.style.setProperty('left', '0', 'important');
+              root.style.setProperty('top', '0', 'important');
+              root.style.setProperty('width', '794px', 'important');
+              root.style.setProperty('max-width', 'none', 'important');
+              root.style.setProperty('height', 'auto', 'important');
+              root.style.setProperty('overflow', 'visible', 'important');
+              root.style.setProperty('background', '#ffffff', 'important');
+              root.style.setProperty('color', '#1f2937', 'important');
               var force = clonedDoc.createElement('style');
-              force.textContent = '#printableSummaryArea,#printableSummaryArea *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important;text-shadow:none!important;opacity:1!important;background-image:none!important}#printableSummaryArea .pdf-doc-title,#printableSummaryArea h1,#printableSummaryArea h2,#printableSummaryArea h3,#printableSummaryArea h4,#printableSummaryArea strong,#printableSummaryArea b{color:#362214!important;-webkit-text-fill-color:#362214!important}#printableSummaryArea .pdf-doc-brand,#printableSummaryArea .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}#printableSummaryArea .pdf-doc-meta,#printableSummaryArea .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}#printableSummaryArea .pdf-doc-body blockquote,#printableSummaryArea .pdf-doc-body blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}#printableSummaryArea .pdf-doc-body th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}#printableSummaryArea .pdf-doc-body td{background:#fff!important}';
+              force.textContent = '#quizmePdfExportStage,#quizmePdfExportStage *{box-sizing:border-box!important;opacity:1!important;text-shadow:none!important;background-image:none!important;color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}#quizmePdfExportStage .pdf-doc-title,#quizmePdfExportStage h1,#quizmePdfExportStage h2,#quizmePdfExportStage h3,#quizmePdfExportStage h4,#quizmePdfExportStage strong,#quizmePdfExportStage b{color:#362214!important;-webkit-text-fill-color:#362214!important}#quizmePdfExportStage .pdf-doc-brand,#quizmePdfExportStage .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}#quizmePdfExportStage .pdf-doc-meta,#quizmePdfExportStage .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}#quizmePdfExportStage blockquote,#quizmePdfExportStage blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}#quizmePdfExportStage th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}#quizmePdfExportStage td{background:#fff!important}';
               clonedDoc.head.appendChild(force);
-              root.querySelectorAll('*').forEach(function (el) {
-                el.style.textShadow = 'none';
-                el.style.opacity = '1';
-                // Strip theme-dependent inline text colors; the PDF palette above supplies print-safe colors.
-                el.style.removeProperty('color');
-                el.style.removeProperty('-webkit-text-fill-color');
-              });
             }
           },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
           pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'blockquote', 'pre', '.pdf-doc-q-block'] }
         });
-        var blob = await worker.from(printable).outputPdf('blob');
+
+        // Render to canvas first, and reject blank output instead of silently saving white pages.
+        var canvas = await worker.from(exportStage).toCanvas().get('canvas');
+        if (!canvas || canvas.width < 100 || canvas.height < 100) throw new Error('PDF canvas has invalid dimensions');
+        var ctx = canvas.getContext('2d');
+        var sample = ctx.getImageData(0, 0, Math.min(canvas.width, 120), Math.min(canvas.height, 120)).data;
+        var hasInk = false;
+        for (var px = 0; px < sample.length; px += 4) {
+          if (sample[px] < 245 || sample[px + 1] < 245 || sample[px + 2] < 245) { hasInk = true; break; }
+        }
+        if (!hasInk) {
+          // Sample the full canvas if the top-left corner happens to be empty.
+          var fullSample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (var q = 0; q < fullSample.length; q += 64) {
+            if (fullSample[q] < 245 || fullSample[q + 1] < 245 || fullSample[q + 2] < 245) { hasInk = true; break; }
+          }
+        }
+        if (!hasInk) throw new Error('PDF canvas rendered blank; refusing to save an empty document');
+        var blob = await worker.toPdf().outputPdf('blob');
         if (!blob || blob.size < 1000) throw new Error('Generated PDF is empty');
         var blobUrl = URL.createObjectURL(blob);
 
@@ -3998,13 +4029,8 @@
           var shared = false;
           if (navigator.share && navigator.canShare) {
             try {
-              if (navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: title });
-                shared = true;
-              }
-            } catch (shareError) {
-              if (shareError && shareError.name === 'AbortError') shared = false;
-            }
+              if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: title }); shared = true; }
+            } catch (shareError) { if (shareError && shareError.name === 'AbortError') shared = false; }
           }
           if (!shared) {
             if (previewWindow && !previewWindow.closed) previewWindow.location.href = blobUrl;
@@ -4012,9 +4038,9 @@
             showToast(prefs.lang === 'ar' ? 'تم إنشاء PDF. اضغط مشاركة في Safari ثم حفظ في الملفات.' : 'PDF created. Use Share in Safari, then Save to Files.', 'success');
           } else {
             if (previewWindow && !previewWindow.closed) previewWindow.close();
-            showToast(prefs.lang === 'ar' ? 'تم تجهيز ملف PDF للمشاركة أو الحفظ في الملفات.' : 'PDF is ready to save or share.', 'success');
+            showToast(prefs.lang === 'ar' ? 'تم تجهيز PDF للمشاركة أو الحفظ في الملفات.' : 'PDF is ready to save or share.', 'success');
           }
-          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+          setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 60000);
         } else {
           var link = document.createElement('a');
           link.href = blobUrl;
@@ -4024,13 +4050,14 @@
           link.click();
           link.remove();
           showToast(prefs.lang === 'ar' ? 'تم تنزيل ملف PDF.' : (prefs.lang === 'fr' ? 'PDF téléchargé.' : 'PDF downloaded.'), 'success');
-          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+          setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 60000);
         }
       } catch (err) {
         if (previewWindow && !previewWindow.closed) previewWindow.close();
         console.error('PDF generation failed:', err);
-        showToast(prefs.lang === 'ar' ? 'تعذر إنشاء PDF. جرّب مرة أخرى بعد اكتمال تحميل الصفحة.' : (prefs.lang === 'fr' ? 'Impossible de créer le PDF. Réessayez.' : 'Could not generate the PDF. Please try again.'), 'error');
+        showToast(prefs.lang === 'ar' ? 'لم يتم حفظ PDF لأن معاينة المحتوى لم تُرسم بشكل صحيح. أعد المحاولة أو حدّث الصفحة.' : (prefs.lang === 'fr' ? 'Le PDF n’a pas été enregistré car le rendu a échoué.' : 'PDF was not saved because the content could not be rendered. Please retry.'), 'error');
       } finally {
+        if (exportStage.parentNode) exportStage.parentNode.removeChild(exportStage);
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       }
     }
