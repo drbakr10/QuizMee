@@ -4002,8 +4002,9 @@
           throw new Error('PDF library could not be loaded. Check internet connection.');
         }
 
-        // Render the actual export node. It must be visible to the canvas renderer:
-        // opacity:0 / off-screen staging is unreliable on mobile Safari and Chrome.
+        // Render the actual export node in the topmost visible stacking layer.
+        // A negative z-index can place it behind the page's opaque body background,
+        // producing a valid but completely white PDF on mobile browsers.
         printable.style.setProperty('display', 'block', 'important');
         printable.style.setProperty('visibility', 'visible', 'important');
         printable.style.setProperty('position', 'fixed', 'important');
@@ -4014,17 +4015,12 @@
         printable.style.setProperty('height', 'auto', 'important');
         printable.style.setProperty('overflow', 'visible', 'important');
         printable.style.setProperty('opacity', '1', 'important');
-        printable.style.setProperty('z-index', '-1', 'important');
+        printable.style.setProperty('z-index', '2147483647', 'important');
+        printable.style.setProperty('isolation', 'isolate', 'important');
+        printable.style.setProperty('min-height', '100vh', 'important');
         printable.style.setProperty('pointer-events', 'none', 'important');
         printable.style.setProperty('background', '#ffffff', 'important');
         printable.style.setProperty('color', '#1f2937', 'important');
-
-        if (document.fonts && document.fonts.ready) {
-          try { await Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 5000); })]); } catch (e) {}
-        }
-        await new Promise(function(resolve) {
-          requestAnimationFrame(function() { requestAnimationFrame(resolve); });
-        });
 
         var forceStyle = document.createElement('style');
         forceStyle.id = 'quizmePdfForceStyle';
@@ -4038,6 +4034,19 @@
           '#printableSummaryArea th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
           '#printableSummaryArea td{background:#fff!important}';
         document.head.appendChild(forceStyle);
+
+        if (document.fonts && document.fonts.ready) {
+          try { await Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 5000); })]); } catch (e) {}
+        }
+        await new Promise(function(resolve) {
+          requestAnimationFrame(function() { requestAnimationFrame(resolve); });
+        });
+
+        // Guard against exporting an empty render container.
+        var renderedText = (printable.innerText || printable.textContent || '').replace(/\s+/g, ' ').trim();
+        if (renderedText.length < 20 || printable.getBoundingClientRect().height < 40) {
+          throw new Error('PDF content area is empty or not visible');
+        }
 
         // Use the documented direct outputPdf path; avoid manually advancing a
         // partially-resolved html2pdf Worker between toCanvas() and toPdf().
