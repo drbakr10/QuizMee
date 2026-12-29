@@ -391,7 +391,7 @@
     .pdf-doc-q-block { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; font-weight: 700; color: #0c4a6e; margin: 14px 0 8px; }
     .pdf-doc-footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7280; flex-wrap: wrap; gap: 8px; }
 
-    #printableSummaryArea { display: block; position: fixed; top: 0; left: 0; width: 794px; max-width: 100vw; z-index: 99999; opacity: 0; pointer-events: none; background: #ffffff; color: #1f2937; }
+    #printableSummaryArea { display: none; background: #ffffff; color: #1f2937; }
     #pdfExportModal button[aria-busy="true"] { opacity: .65; cursor: wait; }
 
 
@@ -399,7 +399,7 @@
       @page { size: A4; margin: 14mm 12mm 16mm 12mm; }
       html, body { background: #ffffff !important; color: #111827 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body > *:not(#printableSummaryArea) { display: none !important; }
-      #printableSummaryArea { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
+      #printableSummaryArea { display: block !important; position: static !important; opacity: 1 !important; visibility: visible !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
       /* PDF text must remain readable even when source Markdown contains dark-theme inline colors. */
       #printableSummaryArea .pdf-doc-body,
       #printableSummaryArea .pdf-doc-body * {
@@ -3994,45 +3994,40 @@
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
       showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
 
-      var oldStyle = printable.getAttribute('style');
       var blobUrl = null;
+      var exportRoot = null;
       try {
         var loaded = await ensureHtml2PdfLoaded();
         if (!loaded || typeof window.html2pdf !== 'function') {
           throw new Error('PDF library could not be loaded. Check internet connection.');
         }
 
-        // Render the actual export node in the topmost visible stacking layer.
-        // A negative z-index can place it behind the page's opaque body background,
-        // producing a valid but completely white PDF on mobile browsers.
-        printable.style.setProperty('display', 'block', 'important');
-        printable.style.setProperty('visibility', 'visible', 'important');
-        printable.style.setProperty('position', 'fixed', 'important');
-        printable.style.setProperty('left', '0', 'important');
-        printable.style.setProperty('top', '0', 'important');
-        printable.style.setProperty('width', '794px', 'important');
-        printable.style.setProperty('max-width', 'none', 'important');
-        printable.style.setProperty('height', 'auto', 'important');
-        printable.style.setProperty('overflow', 'visible', 'important');
-        printable.style.setProperty('opacity', '1', 'important');
-        printable.style.setProperty('z-index', '2147483647', 'important');
-        printable.style.setProperty('isolation', 'isolate', 'important');
-        printable.style.setProperty('min-height', '100vh', 'important');
-        printable.style.setProperty('pointer-events', 'none', 'important');
-        printable.style.setProperty('background', '#ffffff', 'important');
-        printable.style.setProperty('color', '#1f2937', 'important');
+        // Build a clean, static, in-flow clone without position:fixed or opacity:0.
+        // Passing a position:fixed element to html2pdf.js causes its internal
+        // capture container to collapse or clip, resulting in blank white PDF pages.
+        exportRoot = document.createElement('div');
+        exportRoot.className = 'quizme-pdf-export-root';
+        exportRoot.setAttribute('dir', document.documentElement.dir || (prefs.lang === 'ar' ? 'rtl' : 'ltr'));
+        exportRoot.style.cssText =
+          'display:block!important;position:static!important;visibility:visible!important;' +
+          'opacity:1!important;width:100%!important;max-width:710px!important;height:auto!important;' +
+          'margin:0 auto!important;padding:16px 20px!important;background:#ffffff!important;' +
+          'color:#1f2937!important;overflow:visible!important;box-sizing:border-box!important;' +
+          'font-family:"Cairo","Alexandria",sans-serif!important;font-size:14px!important;line-height:1.8!important;';
+        exportRoot.innerHTML = printable.innerHTML;
 
         var forceStyle = document.createElement('style');
         forceStyle.id = 'quizmePdfForceStyle';
         forceStyle.textContent =
-          '#printableSummaryArea,#printableSummaryArea *{box-sizing:border-box!important;text-shadow:none!important}' +
-          '#printableSummaryArea .pdf-doc-body,#printableSummaryArea .pdf-doc-body *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}' +
-          '#printableSummaryArea .pdf-doc-title,#printableSummaryArea h1,#printableSummaryArea h2,#printableSummaryArea h3,#printableSummaryArea h4,#printableSummaryArea strong,#printableSummaryArea b{color:#362214!important;-webkit-text-fill-color:#362214!important}' +
-          '#printableSummaryArea .pdf-doc-brand,#printableSummaryArea .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}' +
-          '#printableSummaryArea .pdf-doc-meta,#printableSummaryArea .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}' +
-          '#printableSummaryArea blockquote,#printableSummaryArea blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
-          '#printableSummaryArea th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
-          '#printableSummaryArea td{background:#fff!important}';
+          '.quizme-pdf-export-root,.quizme-pdf-export-root *{box-sizing:border-box!important;text-shadow:none!important}' +
+          '.quizme-pdf-export-root .pdf-doc-body,.quizme-pdf-export-root .pdf-doc-body *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}' +
+          '.quizme-pdf-export-root .pdf-doc-title,.quizme-pdf-export-root h1,.quizme-pdf-export-root h2,.quizme-pdf-export-root h3,.quizme-pdf-export-root h4,.quizme-pdf-export-root strong,.quizme-pdf-export-root b{color:#362214!important;-webkit-text-fill-color:#362214!important}' +
+          '.quizme-pdf-export-root .pdf-doc-brand,.quizme-pdf-export-root .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}' +
+          '.quizme-pdf-export-root .pdf-doc-meta,.quizme-pdf-export-root .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}' +
+          '.quizme-pdf-export-root blockquote,.quizme-pdf-export-root blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
+          '.quizme-pdf-export-root th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
+          '.quizme-pdf-export-root td{background:#fff!important}' +
+          '.quizme-pdf-export-root table{display:table!important;width:100%!important;border-collapse:collapse!important;overflow:visible!important}';
         document.head.appendChild(forceStyle);
 
         if (document.fonts && document.fonts.ready) {
@@ -4043,15 +4038,14 @@
         });
 
         // Guard against exporting an empty render container.
-        var renderedText = (printable.innerText || printable.textContent || '').replace(/\s+/g, ' ').trim();
-        if (renderedText.length < 20 || printable.getBoundingClientRect().height < 40) {
+        var renderedText = (exportRoot.textContent || '').replace(/\s+/g, ' ').trim();
+        if (renderedText.length < 5) {
           throw new Error('PDF content area is empty or not visible');
         }
 
-        // Use the documented direct outputPdf path; avoid manually advancing a
-        // partially-resolved html2pdf Worker between toCanvas() and toPdf().
+        // Use the documented direct outputPdf path with an in-flow root element.
         var worker = window.html2pdf().set({
-          margin: [12, 12, 14, 12],
+          margin: [10, 10, 12, 10],
           filename: fileName,
           image: { type: 'jpeg', quality: 0.96 },
           html2canvas: {
@@ -4062,12 +4056,24 @@
             logging: false,
             scrollX: 0,
             scrollY: 0,
-            windowWidth: 900,
-            removeContainer: true
+            removeContainer: true,
+            onclone: function(clonedDoc) {
+              var clonedRoot = clonedDoc.querySelector('.quizme-pdf-export-root');
+              if (clonedRoot) {
+                clonedRoot.style.setProperty('display', 'block', 'important');
+                clonedRoot.style.setProperty('position', 'static', 'important');
+                clonedRoot.style.setProperty('opacity', '1', 'important');
+                clonedRoot.style.setProperty('visibility', 'visible', 'important');
+                clonedRoot.style.setProperty('background', '#ffffff', 'important');
+              }
+              if (clonedDoc.body) {
+                clonedDoc.body.style.setProperty('background', '#ffffff', 'important');
+              }
+            }
           },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
           pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'blockquote', 'pre', '.pdf-doc-q-block'] }
-        }).from(printable);
+        }).from(exportRoot);
 
         var blob = await worker.outputPdf('blob');
         if (!(blob instanceof Blob) || blob.size < 1000) {
@@ -4133,8 +4139,7 @@
       } finally {
         var injected = document.getElementById('quizmePdfForceStyle');
         if (injected) injected.remove();
-        if (oldStyle === null) printable.removeAttribute('style');
-        else printable.setAttribute('style', oldStyle);
+        exportRoot = null;
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       }
     }
