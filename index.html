@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <style>
@@ -390,7 +391,9 @@
     .pdf-doc-q-block { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; font-weight: 700; color: #0c4a6e; margin: 14px 0 8px; }
     .pdf-doc-footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7280; flex-wrap: wrap; gap: 8px; }
 
-    #printableSummaryArea { display: none; }
+    #printableSummaryArea { display: block; position: fixed; top: 0; left: 0; width: 794px; max-width: 100vw; z-index: 99999; opacity: 0; pointer-events: none; background: #ffffff; color: #1f2937; }
+    #pdfExportModal button[aria-busy="true"] { opacity: .65; cursor: wait; }
+
 
     @media print {
       @page { size: A4; margin: 14mm 12mm 16mm 12mm; }
@@ -1558,11 +1561,11 @@
         </div>
         <div id="pdfPreviewBox" class="pdf-preview-frame"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
-          <span style="font-size:0.82rem; color:var(--text-muted);" data-i18n="pdfPrintTip">في نافذة الطباعة اختر "Save as PDF" لحفظ الملف بجودة عالية.</span>
+          <span style="font-size:0.82rem; color:var(--text-muted);" data-i18n="pdfPrintTip">سيتم إنشاء ملف PDF مباشرة. على iPhone يمكنك حفظه في تطبيق "الملفات" من قائمة المشاركة.</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="pomo-btn" onclick="copyPdfMarkdown()"><i class="ti ti-copy"></i> <span data-i18n="copy">نسخ النص</span></button>
             <button type="button" class="pomo-btn" onclick="closePdfExportModal()" data-i18n="close">إغلاق</button>
-            <button type="button" class="btn-nav primary" onclick="executePrintPdf()"><i class="ti ti-printer"></i> <span data-i18n="saveAsPdf">حفظ / طباعة PDF</span></button>
+            <button type="button" class="btn-nav primary" onclick="executeSavePdf()"><i class="ti ti-file-download"></i> <span data-i18n="saveAsPdf">حفظ PDF</span></button>
           </div>
         </div>
       </div>
@@ -1871,10 +1874,10 @@
         pdfSrcSummary: 'ملخص المحاضرة',
         pdfSrcChat: 'المحادثة كاملة',
         pdfSrcSingle: 'هذه الرسالة فقط',
-        pdfPrintTip: 'في نافذة الطباعة اختر "Save as PDF" لحفظ الملف بجودة عالية.',
+        pdfPrintTip: 'سيتم إنشاء ملف PDF مباشرة. على iPhone يمكنك حفظه في تطبيق "الملفات" من قائمة المشاركة.',
         copy: 'نسخ النص',
         close: 'إغلاق',
-        saveAsPdf: 'حفظ / طباعة PDF',
+        saveAsPdf: 'حفظ PDF',
         guideTitle: 'دليل الاستخدام',
         guideHowTitle: 'كيف تستخدم QuizMe؟',
         guideStep1: '1. ارفع ملف المحاضرة (PDF أو صور أو TXT) أو الصق النص مباشرة.',
@@ -2006,10 +2009,10 @@
         pdfSrcSummary: 'Lecture Summary',
         pdfSrcChat: 'Full Chat',
         pdfSrcSingle: 'This Message Only',
-        pdfPrintTip: 'In the print dialog, choose "Save as PDF" for crisp vector output.',
+        pdfPrintTip: 'A PDF file will be generated directly. On iPhone, save it to Files from the Share menu.',
         copy: 'Copy',
         close: 'Close',
-        saveAsPdf: 'Save / Print PDF',
+        saveAsPdf: 'Save PDF',
         guideTitle: 'User Guide',
         guideHowTitle: 'How to use QuizMe?',
         guideStep1: '1. Upload a lecture file (PDF, images, or TXT) or paste the text directly.',
@@ -2144,7 +2147,7 @@
         pdfPrintTip: 'Dans la fenêtre d’impression, choisissez "Enregistrer au format PDF".',
         copy: 'Copier',
         close: 'Fermer',
-        saveAsPdf: 'Enregistrer / Imprimer PDF',
+        saveAsPdf: 'Enregistrer en PDF',
         guideTitle: 'Guide',
         guideHowTitle: 'Comment utiliser QuizMe ?',
         guideStep1: '1. Importez un cours (PDF, images ou TXT) ou collez le texte.',
@@ -3931,31 +3934,105 @@
       showToast(ok ? t('copiedOk') : 'تعذر النسخ', ok ? 'success' : 'error');
     }
 
-    function executePrintPdf() {
+    async function executeSavePdf() {
       var printable = document.getElementById('printableSummaryArea');
       var hasContent = buildPdfDocumentHtml(printable);
       if (!hasContent) { showToast(t('noContentToExport'), 'error'); return; }
-
-      // iOS Safari can drop user activation after await/setTimeout; print synchronously.
-      var originalTitle = document.title;
-      var pdfTitle = sanitizeFilename(document.getElementById('pdfExportTitleInput').value.trim() || 'QuizMe-Summary');
-      document.title = pdfTitle;
-      var restored = false;
-      var restoreTitle = function () {
-        if (restored) return;
-        restored = true;
-        document.title = originalTitle;
-        window.removeEventListener('afterprint', restoreTitle);
-      };
-      window.addEventListener('afterprint', restoreTitle);
-      try {
-        window.print();
-      } catch (err) {
-        restoreTitle();
-        showToast('تعذر فتح نافذة الطباعة. افتح الموقع في Safari ثم استخدم مشاركة > طباعة.', 'error');
+      if (typeof window.html2pdf !== 'function') {
+        showToast(prefs.lang === 'ar' ? 'مكتبة إنشاء PDF لم تُحمّل. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.' : (prefs.lang === 'fr' ? 'La bibliothèque PDF n’a pas été chargée. Vérifiez votre connexion.' : 'The PDF generator did not load. Check your connection and try again.'), 'error');
         return;
       }
-      setTimeout(restoreTitle, 3000);
+
+      var title = sanitizeFilename(document.getElementById('pdfExportTitleInput').value.trim() || 'QuizMe-Summary');
+      var fileName = (title.toLowerCase().endsWith('.pdf') ? title : title + '.pdf');
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var previewWindow = null;
+      // Open a tab synchronously while the click still has user activation; iOS may block later popups.
+      if (isIOS) {
+        try { previewWindow = window.open('about:blank', '_blank'); } catch (e) {}
+      }
+
+      var button = document.querySelector('#pdfExportModal button[onclick="executeSavePdf()"]');
+      if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+      showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
+
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        var worker = window.html2pdf().set({
+          margin: [12, 12, 14, 12],
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: Math.min(2, Math.max(1.5, window.devicePixelRatio || 1.5)),
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 900,
+            onclone: function (clonedDoc) {
+              var root = clonedDoc.getElementById('printableSummaryArea');
+              if (!root) return;
+              root.style.cssText += ';display:block!important;position:static!important;width:100%!important;max-width:100%!important;opacity:1!important;background:#ffffff!important;color:#1f2937!important;font-family:Cairo,Arial,sans-serif!important;direction:' + (document.documentElement.dir || 'rtl') + '!important;';
+              var force = clonedDoc.createElement('style');
+              force.textContent = '#printableSummaryArea,#printableSummaryArea *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important;text-shadow:none!important;opacity:1!important;background-image:none!important}#printableSummaryArea .pdf-doc-title,#printableSummaryArea h1,#printableSummaryArea h2,#printableSummaryArea h3,#printableSummaryArea h4,#printableSummaryArea strong,#printableSummaryArea b{color:#362214!important;-webkit-text-fill-color:#362214!important}#printableSummaryArea .pdf-doc-brand,#printableSummaryArea .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}#printableSummaryArea .pdf-doc-meta,#printableSummaryArea .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}#printableSummaryArea .pdf-doc-body blockquote,#printableSummaryArea .pdf-doc-body blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}#printableSummaryArea .pdf-doc-body th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}#printableSummaryArea .pdf-doc-body td{background:#fff!important}';
+              clonedDoc.head.appendChild(force);
+              root.querySelectorAll('*').forEach(function (el) {
+                el.style.textShadow = 'none';
+                el.style.opacity = '1';
+                // Strip theme-dependent inline text colors; the PDF palette above supplies print-safe colors.
+                el.style.removeProperty('color');
+                el.style.removeProperty('-webkit-text-fill-color');
+              });
+            }
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'blockquote', 'pre', '.pdf-doc-q-block'] }
+        });
+        var blob = await worker.from(printable).outputPdf('blob');
+        if (!blob || blob.size < 1000) throw new Error('Generated PDF is empty');
+        var blobUrl = URL.createObjectURL(blob);
+
+        if (isIOS) {
+          var file = new File([blob], fileName, { type: 'application/pdf' });
+          var shared = false;
+          if (navigator.share && navigator.canShare) {
+            try {
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: title });
+                shared = true;
+              }
+            } catch (shareError) {
+              if (shareError && shareError.name === 'AbortError') shared = false;
+            }
+          }
+          if (!shared) {
+            if (previewWindow && !previewWindow.closed) previewWindow.location.href = blobUrl;
+            else window.location.href = blobUrl;
+            showToast(prefs.lang === 'ar' ? 'تم إنشاء PDF. اضغط مشاركة في Safari ثم حفظ في الملفات.' : 'PDF created. Use Share in Safari, then Save to Files.', 'success');
+          } else {
+            if (previewWindow && !previewWindow.closed) previewWindow.close();
+            showToast(prefs.lang === 'ar' ? 'تم تجهيز ملف PDF للمشاركة أو الحفظ في الملفات.' : 'PDF is ready to save or share.', 'success');
+          }
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+        } else {
+          var link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = fileName;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showToast(prefs.lang === 'ar' ? 'تم تنزيل ملف PDF.' : (prefs.lang === 'fr' ? 'PDF téléchargé.' : 'PDF downloaded.'), 'success');
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+        }
+      } catch (err) {
+        if (previewWindow && !previewWindow.closed) previewWindow.close();
+        console.error('PDF generation failed:', err);
+        showToast(prefs.lang === 'ar' ? 'تعذر إنشاء PDF. جرّب مرة أخرى بعد اكتمال تحميل الصفحة.' : (prefs.lang === 'fr' ? 'Impossible de créer le PDF. Réessayez.' : 'Could not generate the PDF. Please try again.'), 'error');
+      } finally {
+        if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+      }
     }
 
     /* History Modal */
