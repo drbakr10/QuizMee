@@ -4036,7 +4036,7 @@
         try {
           var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
           if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            await navigator.share({ files: [pdfFile], title: title });
+            await navigator.share({ files: [pdfFile] });
             return;
           }
         } catch (err) {
