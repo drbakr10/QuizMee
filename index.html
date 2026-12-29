@@ -102,14 +102,15 @@
       background: var(--brand-toast-bg);
       color: #fff;
       padding: 10px 20px;
-      border-radius: 999px;
+      border-radius: 16px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
       max-width: calc(100vw - 24px);
       width: max-content;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
       border: 1.5px solid var(--brand-toast-border);
       opacity: 0;
@@ -3934,46 +3935,111 @@
       showToast(ok ? t('copiedOk') : 'تعذر النسخ', ok ? 'success' : 'error');
     }
 
-    async function ensureHtml2PdfLoaded() {
-      if (typeof window.html2pdf === 'function') return true;
-      var sources = [
-        'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js',
-        'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js'
-      ];
-      for (var i = 0; i < sources.length; i++) {
-        try {
-          await new Promise(function(resolve, reject) {
-            var script = document.createElement('script');
-            var settled = false;
-            var timer = setTimeout(function() {
-              if (settled) return;
-              settled = true;
-              script.remove();
-              reject(new Error('PDF library load timeout'));
-            }, 15000);
-            script.src = sources[i];
-            script.async = true;
-            script.onload = function() {
-              if (settled) return;
-              settled = true;
-              clearTimeout(timer);
-              if (typeof window.html2pdf === 'function') resolve();
-              else reject(new Error('PDF library loaded without html2pdf'));
-            };
-            script.onerror = function() {
-              if (settled) return;
-              settled = true;
-              clearTimeout(timer);
-              reject(new Error('PDF library network error'));
-            };
-            document.head.appendChild(script);
-          });
-          if (typeof window.html2pdf === 'function') return true;
-        } catch (e) {
-          console.warn('QuizMe PDF library source failed:', sources[i], e);
+    async function loadExternalScriptOnce(src, checkFn) {
+      if (checkFn()) return true;
+      return new Promise(function(resolve, reject) {
+        var script = document.createElement('script');
+        var settled = false;
+        var timer = setTimeout(function() {
+          if (settled) return;
+          settled = true;
+          script.remove();
+          reject(new Error('Script load timeout: ' + src));
+        }, 15000);
+        script.src = src;
+        script.async = true;
+        script.onload = function() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (checkFn()) resolve(true);
+          else reject(new Error('Loaded without expected global: ' + src));
+        };
+        script.onerror = function() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error('Network error: ' + src));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function ensurePdfLibsLoaded() {
+      var hasCanvas = function() { return typeof window.html2canvas === 'function'; };
+      var getJsPdfCtor = function() {
+        return (window.jspdf && window.jspdf.jsPDF) || (typeof window.jsPDF === 'function' ? window.jsPDF : null);
+      };
+      var hasPdf = function() { return typeof getJsPdfCtor() === 'function'; };
+
+      if (!hasCanvas()) {
+        var cSources = [
+          'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+          'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+        ];
+        for (var i = 0; i < cSources.length; i++) {
+          try { await loadExternalScriptOnce(cSources[i], hasCanvas); break; } catch (e) { console.warn(e); }
         }
       }
-      return false;
+      if (!hasPdf()) {
+        var pSources = [
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+        ];
+        for (var j = 0; j < pSources.length; j++) {
+          try { await loadExternalScriptOnce(pSources[j], hasPdf); break; } catch (e) { console.warn(e); }
+        }
+      }
+      return { ok: hasCanvas() && hasPdf(), jsPDF: getJsPdfCtor() };
+    }
+
+    function showReadyPdfShareBar(blob, fileName, title) {
+      var oldBar = document.getElementById('quizmePdfReadyBar');
+      if (oldBar) oldBar.remove();
+
+      var modalCard = document.querySelector('#pdfExportModal .guide-modal-card');
+      if (!modalCard) return;
+
+      var bar = document.createElement('div');
+      bar.id = 'quizmePdfReadyBar';
+      bar.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:12px;background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.88rem;font-weight:700;';
+
+      var msg = document.createElement('span');
+      msg.textContent = prefs.lang === 'ar' ? 'تم تجهيز ملف PDF بنجاح! اضغط حفظ/مشاركة:' : 'PDF is ready! Tap Save/Share:';
+
+      var actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn-nav primary';
+      shareBtn.style.cssText = 'background:#059669;border-color:#059669;color:#fff;padding:8px 14px;';
+      shareBtn.innerHTML = '<i class="ti ti-share"></i> ' + (prefs.lang === 'ar' ? 'حفظ / مشاركة PDF' : 'Save / Share PDF');
+      shareBtn.onclick = async function() {
+        try {
+          var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({ files: [pdfFile], title: title });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+      };
+
+      actions.appendChild(shareBtn);
+      bar.appendChild(msg);
+      bar.appendChild(actions);
+      modalCard.appendChild(bar);
     }
 
     async function executeSavePdf() {
@@ -3987,177 +4053,200 @@
       var button = document.querySelector('#pdfExportModal button[onclick="executeSavePdf()"]');
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var previewWindow = null;
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-      // On iPhone/iPad (iOS WebKit), html2canvas hits strict canvas memory limits on
-      // multi-page Arabic summaries and frequently outputs a blank white PDF, while
-      // window.open('about:blank') leaves users on an empty tab. Native window.print()
-      // produces a crisp, searchable vector PDF with zero canvas limits.
-      if (isIOS) {
-        var prevTitle = document.title;
-        try {
-          document.title = title;
-          showToast(prefs.lang === 'ar'
-            ? 'من شاشة المعاينة اضغط مشاركة ثم «حفظ في الملفات» لحفظ PDF.'
-            : (prefs.lang === 'fr'
-              ? 'Dans l’aperçu, touchez Partager puis Enregistrer dans Fichiers.'
-              : 'From the preview, tap Share then Save to Files.'), 'info');
-          window.print();
-        } finally {
-          setTimeout(function() { document.title = prevTitle; }, 1000);
-        }
-        return;
-      }
+      var oldBar = document.getElementById('quizmePdfReadyBar');
+      if (oldBar) oldBar.remove();
 
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
-      showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
+      showToast(prefs.lang === 'ar' ? 'جارٍ تجهيز ملف PDF...' : 'Preparing PDF...', 'info');
 
+      var stage = null;
+      var forceStyle = null;
       var blobUrl = null;
-      var exportRoot = null;
+      var savedScrollX = window.scrollX || 0;
+      var savedScrollY = window.scrollY || 0;
+
       try {
-        var loaded = await ensureHtml2PdfLoaded();
-        if (!loaded || typeof window.html2pdf !== 'function') {
-          throw new Error('PDF library could not be loaded. Check internet connection.');
+        var libs = await ensurePdfLibsLoaded();
+        if (!libs.ok || !libs.jsPDF) {
+          throw new Error('تعذر تحميل مكتبات PDF. تأكد من الإنترنت.');
         }
 
-        // Build a clean, static, in-flow clone without position:fixed or opacity:0.
-        // Passing a position:fixed element to html2pdf.js causes its internal
-        // capture container to collapse or clip, resulting in blank white PDF pages.
-        exportRoot = document.createElement('div');
-        exportRoot.className = 'quizme-pdf-export-root';
-        exportRoot.setAttribute('dir', document.documentElement.dir || (prefs.lang === 'ar' ? 'rtl' : 'ltr'));
-        exportRoot.style.cssText =
-          'display:block!important;position:static!important;visibility:visible!important;' +
-          'opacity:1!important;width:100%!important;max-width:710px!important;height:auto!important;' +
-          'margin:0 auto!important;padding:16px 20px!important;background:#ffffff!important;' +
-          'color:#1f2937!important;overflow:visible!important;box-sizing:border-box!important;' +
-          'font-family:"Cairo","Alexandria",sans-serif!important;font-size:14px!important;line-height:1.8!important;';
-        exportRoot.innerHTML = printable.innerHTML;
-
-        var forceStyle = document.createElement('style');
+        // Force crisp light-mode colors for all PDF pages
+        forceStyle = document.createElement('style');
         forceStyle.id = 'quizmePdfForceStyle';
         forceStyle.textContent =
-          '.quizme-pdf-export-root,.quizme-pdf-export-root *{box-sizing:border-box!important;text-shadow:none!important}' +
-          '.quizme-pdf-export-root .pdf-doc-body,.quizme-pdf-export-root .pdf-doc-body *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}' +
-          '.quizme-pdf-export-root .pdf-doc-title,.quizme-pdf-export-root h1,.quizme-pdf-export-root h2,.quizme-pdf-export-root h3,.quizme-pdf-export-root h4,.quizme-pdf-export-root strong,.quizme-pdf-export-root b{color:#362214!important;-webkit-text-fill-color:#362214!important}' +
-          '.quizme-pdf-export-root .pdf-doc-brand,.quizme-pdf-export-root .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}' +
-          '.quizme-pdf-export-root .pdf-doc-meta,.quizme-pdf-export-root .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}' +
-          '.quizme-pdf-export-root blockquote,.quizme-pdf-export-root blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
-          '.quizme-pdf-export-root th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
-          '.quizme-pdf-export-root td{background:#fff!important}' +
-          '.quizme-pdf-export-root table{display:table!important;width:100%!important;border-collapse:collapse!important;overflow:visible!important}';
+          '.quizme-pdf-page,.quizme-pdf-page *{box-sizing:border-box!important;text-shadow:none!important}' +
+          '.quizme-pdf-page .pdf-doc-body,.quizme-pdf-page .pdf-doc-body *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}' +
+          '.quizme-pdf-page .pdf-doc-title,.quizme-pdf-page h1,.quizme-pdf-page h2,.quizme-pdf-page h3,.quizme-pdf-page h4,.quizme-pdf-page strong,.quizme-pdf-page b{color:#362214!important;-webkit-text-fill-color:#362214!important}' +
+          '.quizme-pdf-page .pdf-doc-brand,.quizme-pdf-page .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}' +
+          '.quizme-pdf-page .pdf-doc-meta,.quizme-pdf-page .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}' +
+          '.quizme-pdf-page blockquote,.quizme-pdf-page blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
+          '.quizme-pdf-page th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
+          '.quizme-pdf-page td{background:#fff!important}' +
+          '.quizme-pdf-page table{display:table!important;width:100%!important;border-collapse:collapse!important;overflow:visible!important}';
         document.head.appendChild(forceStyle);
 
         if (document.fonts && document.fonts.ready) {
-          try { await Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 5000); })]); } catch (e) {}
+          try { await Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 4000); })]); } catch (e) {}
         }
-        await new Promise(function(resolve) {
-          requestAnimationFrame(function() { requestAnimationFrame(resolve); });
+
+        // Page-by-page rendering avoids iOS Safari/PWA's single giant canvas memory limit
+        // AND works inside iOS Home Screen standalone mode where window.print() is ignored.
+        var PAGE_W = 710;
+        var PAGE_PAD = 24;
+        var MAX_CONTENT_H = 955; // Safe A4 portrait height minus margins
+        var dir = document.documentElement.dir || (prefs.lang === 'ar' ? 'rtl' : 'ltr');
+
+        stage = document.createElement('div');
+        stage.style.cssText =
+          'position:fixed;top:0;left:0;width:' + PAGE_W + 'px;background:#ffffff;' +
+          'z-index:2147483640;opacity:1;visibility:visible;pointer-events:none;overflow:visible;';
+        document.body.appendChild(stage);
+
+        var makePage = function() {
+          var p = document.createElement('div');
+          p.className = 'quizme-pdf-page';
+          p.setAttribute('dir', dir);
+          p.style.cssText =
+            'width:' + PAGE_W + 'px;padding:' + PAGE_PAD + 'px;background:#ffffff;color:#1f2937;' +
+            'font-family:"Cairo","Alexandria",sans-serif;font-size:14px;line-height:1.78;overflow:visible;';
+          return p;
+        };
+
+        // Flatten header + body blocks + footer into sequential printable blocks
+        var blocks = [];
+        Array.from(printable.children).forEach(function(child) {
+          if (child.classList && child.classList.contains('pdf-doc-body')) {
+            Array.from(child.children).forEach(function(sub) {
+              var wrap = document.createElement('div');
+              wrap.className = 'pdf-doc-body md-body';
+              wrap.appendChild(sub.cloneNode(true));
+              blocks.push(wrap);
+            });
+          } else {
+            blocks.push(child.cloneNode(true));
+          }
         });
 
-        // Guard against exporting an empty render container.
-        var renderedText = (exportRoot.textContent || '').replace(/\s+/g, ' ').trim();
-        if (renderedText.length < 5) {
-          throw new Error('PDF content area is empty or not visible');
-        }
+        var measurePage = makePage();
+        stage.appendChild(measurePage);
+        var pagesHtml = [];
 
-        // Use the documented direct outputPdf path with an in-flow root element.
-        var worker = window.html2pdf().set({
-          margin: [10, 10, 12, 10],
-          filename: fileName,
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: {
-            scale: Math.max(1.0, Math.min(1.5, Math.min((window.devicePixelRatio || 1) * 0.75, 14000 / Math.max(1000, printable.scrollHeight || 1000)))),
+        for (var b = 0; b < blocks.length; b++) {
+          var blk = blocks[b];
+          measurePage.appendChild(blk);
+          var currentH = measurePage.scrollHeight;
+          if (currentH > MAX_CONTENT_H && measurePage.children.length > 1) {
+            measurePage.removeChild(blk);
+            pagesHtml.push(measurePage.innerHTML);
+            measurePage.innerHTML = '';
+            measurePage.appendChild(blk);
+          }
+        }
+        if (measurePage.children.length > 0) {
+          pagesHtml.push(measurePage.innerHTML);
+        }
+        if (!pagesHtml.length) throw new Error('لا يوجد محتوى لتصديره.');
+
+        // Scroll to top momentarily so html2canvas coordinate origin is always (0, 0)
+        window.scrollTo(0, 0);
+        await new Promise(function(r) { requestAnimationFrame(function() { requestAnimationFrame(r); }); });
+
+        var pdf = new libs.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        var pdfW = pdf.internal.pageSize.getWidth();
+        var pdfH = pdf.internal.pageSize.getHeight();
+        var renderScale = isIOS ? 1.35 : 1.6;
+
+        for (var pi = 0; pi < pagesHtml.length; pi++) {
+          showToast(
+            prefs.lang === 'ar'
+              ? 'جارٍ إنشاء صفحة ' + (pi + 1) + ' من ' + pagesHtml.length + '...'
+              : 'Rendering page ' + (pi + 1) + ' of ' + pagesHtml.length + '...',
+            'info'
+          );
+          stage.innerHTML = '';
+          var pageEl = makePage();
+          pageEl.innerHTML = pagesHtml[pi];
+          stage.appendChild(pageEl);
+          await new Promise(function(r) { requestAnimationFrame(function() { requestAnimationFrame(r); }); });
+
+          var canvas = await window.html2canvas(pageEl, {
+            scale: renderScale,
             useCORS: true,
             allowTaint: false,
             backgroundColor: '#ffffff',
             logging: false,
             scrollX: 0,
             scrollY: 0,
-            removeContainer: true,
-            onclone: function(clonedDoc) {
-              var clonedRoot = clonedDoc.querySelector('.quizme-pdf-export-root');
-              if (clonedRoot) {
-                clonedRoot.style.setProperty('display', 'block', 'important');
-                clonedRoot.style.setProperty('position', 'static', 'important');
-                clonedRoot.style.setProperty('opacity', '1', 'important');
-                clonedRoot.style.setProperty('visibility', 'visible', 'important');
-                clonedRoot.style.setProperty('background', '#ffffff', 'important');
-              }
-              if (clonedDoc.body) {
-                clonedDoc.body.style.setProperty('background', '#ffffff', 'important');
-              }
-            }
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'blockquote', 'pre', '.pdf-doc-q-block'] }
-        }).from(exportRoot);
+            width: PAGE_W,
+            height: pageEl.scrollHeight,
+            windowWidth: PAGE_W,
+            windowHeight: Math.max(pageEl.scrollHeight, 800)
+          });
 
-        var blob = await worker.outputPdf('blob');
-        if (!(blob instanceof Blob) || blob.size < 1000) {
-          throw new Error('PDF output is empty or invalid');
-        }
-        var header = '';
-        try { header = await blob.slice(0, 5).text(); } catch (e) {}
-        if (header && header !== '%PDF-') throw new Error('Generated file is not a valid PDF');
-
-        blobUrl = URL.createObjectURL(blob);
-        var shared = false;
-
-        // File sharing is the most reliable save route on mobile browsers.
-        if (navigator.share && navigator.canShare) {
-          try {
-            var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
-            if (navigator.canShare({ files: [pdfFile] })) {
-              await navigator.share({ files: [pdfFile], title: title });
-              shared = true;
-            }
-          } catch (shareError) {
-            if (shareError && shareError.name === 'AbortError') {
-              throw new Error('Save/share was cancelled by the user');
-            }
-            console.warn('Native PDF share unavailable; falling back to download:', shareError);
-          }
-        }
-
-        if (!shared) {
-          if (isIOS) {
-            if (previewWindow && !previewWindow.closed) {
-              previewWindow.location.href = blobUrl;
-            } else {
-              window.location.href = blobUrl;
-            }
-            showToast(prefs.lang === 'ar'
-              ? 'تم إنشاء PDF. من شاشة الملف اضغط مشاركة ثم حفظ في الملفات.'
-              : 'PDF created. Use Share, then Save to Files.', 'success');
+          var imgData = canvas.toDataURL('image/jpeg', 0.90);
+          var imgH = (canvas.height * pdfW) / canvas.width;
+          if (pi > 0) pdf.addPage();
+          if (imgH <= pdfH) {
+            pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, imgH);
           } else {
-            var link = document.createElement('a');
-            link.href = blobUrl;
-            link.download = fileName;
-            link.rel = 'noopener';
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            if (previewWindow && !previewWindow.closed) previewWindow.close();
-            showToast(prefs.lang === 'ar' ? 'تم إنشاء ملف PDF وبدء تنزيله.' : 'PDF created; download started.', 'success');
+            var fitW = (pdfW * pdfH) / imgH;
+            var offsetX = (pdfW - fitW) / 2;
+            pdf.addImage(imgData, 'JPEG', offsetX, 0, fitW, pdfH);
           }
-        } else {
-          if (previewWindow && !previewWindow.closed) previewWindow.close();
-          showToast(prefs.lang === 'ar' ? 'تم تجهيز ملف PDF للمشاركة أو الحفظ.' : 'PDF is ready to save or share.', 'success');
+
+          // Immediately free iOS canvas memory before rendering next page
+          canvas.width = 0;
+          canvas.height = 0;
         }
-        setTimeout(function() { if (blobUrl) URL.revokeObjectURL(blobUrl); }, 120000);
+
+        // Remove temporary stage before saving/sharing
+        if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+        stage = null;
+        window.scrollTo(savedScrollX, savedScrollY);
+
+        var blob = pdf.output('blob');
+        if (!(blob instanceof Blob) || blob.size < 1000) {
+          throw new Error('ملف PDF الناتج فارغ.');
+        }
+
+        // On iOS (especially Home Screen PWA), async calls invalidate navigator.share user gesture.
+        // Show an immediate in-modal button so the user's tap triggers Share/Save to Files reliably.
+        if (isIOS || isStandalone) {
+          showReadyPdfShareBar(blob, fileName, title);
+          showToast(
+            prefs.lang === 'ar'
+              ? 'PDF جاهز! اضغط زر «حفظ / مشاركة PDF» بالأسفل.'
+              : 'PDF ready! Tap "Save / Share PDF" below.',
+            'success'
+          );
+        } else {
+          blobUrl = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = fileName;
+          link.rel = 'noopener';
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showToast(prefs.lang === 'ar' ? 'تم إنشاء ملف PDF وبدء تنزيله.' : 'PDF created; download started.', 'success');
+          setTimeout(function() { if (blobUrl) URL.revokeObjectURL(blobUrl); }, 120000);
+        }
       } catch (err) {
-        if (previewWindow && !previewWindow.closed) previewWindow.close();
         console.error('QuizMe PDF export error:', err);
-        var msg = prefs.lang === 'ar'
-          ? 'فشل إنشاء PDF: ' + (err && err.message ? err.message : 'خطأ غير معروف') + '. تأكد من الإنترنت وأعد المحاولة.'
-          : (prefs.lang === 'fr' ? 'Échec de création du PDF. Vérifiez la connexion puis réessayez.' : 'PDF creation failed. Check your connection and try again.');
-        showToast(msg, 'error');
+        showToast(
+          prefs.lang === 'ar'
+            ? 'فشل إنشاء PDF: ' + (err && err.message ? err.message : 'خطأ غير معروف')
+            : 'PDF creation failed: ' + (err && err.message ? err.message : 'Unknown error'),
+          'error'
+        );
       } finally {
-        var injected = document.getElementById('quizmePdfForceStyle');
-        if (injected) injected.remove();
-        exportRoot = null;
+        if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+        if (forceStyle && forceStyle.parentNode) forceStyle.parentNode.removeChild(forceStyle);
+        window.scrollTo(savedScrollX, savedScrollY);
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       }
     }
