@@ -375,6 +375,20 @@
     .md-body pre code { background: transparent; border: none; color: inherit; padding: 0; }
 
     .pdf-preview-frame { background: #ffffff; color: #1f2937; border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; max-height: 440px; overflow-y: auto; margin: 14px 0; }
+    body.dark-mode .pdf-preview-frame .pdf-doc-body,
+    body.dark-mode .pdf-preview-frame .pdf-doc-body * { color: #1f2937 !important; -webkit-text-fill-color: #1f2937 !important; }
+    body.dark-mode .pdf-preview-frame .pdf-doc-title,
+    body.dark-mode .pdf-preview-frame h1, body.dark-mode .pdf-preview-frame h2,
+    body.dark-mode .pdf-preview-frame h3, body.dark-mode .pdf-preview-frame h4,
+    body.dark-mode .pdf-preview-frame strong, body.dark-mode .pdf-preview-frame b { color: #362214 !important; -webkit-text-fill-color: #362214 !important; }
+    body.dark-mode .pdf-preview-frame .pdf-doc-brand,
+    body.dark-mode .pdf-preview-frame .pdf-doc-brand * { background: #5c3a21 !important; color: #faf6ef !important; -webkit-text-fill-color: #faf6ef !important; }
+    body.dark-mode .pdf-preview-frame blockquote,
+    body.dark-mode .pdf-preview-frame blockquote * { background: #f0f9ff !important; color: #0c4a6e !important; -webkit-text-fill-color: #0c4a6e !important; }
+    body.dark-mode .pdf-preview-frame th { background: #f5efe6 !important; color: #362214 !important; -webkit-text-fill-color: #362214 !important; }
+    body.dark-mode .pdf-preview-frame td { background: #ffffff !important; color: #1f2937 !important; -webkit-text-fill-color: #1f2937 !important; }
+    body.dark-mode .pdf-preview-frame code { background: #f3f4f6 !important; color: #362214 !important; -webkit-text-fill-color: #362214 !important; }
+    body.dark-mode .pdf-preview-frame pre, body.dark-mode .pdf-preview-frame pre * { background: #f8fafc !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
     .pdf-doc-header { border-bottom: 3px solid #7dd3fc; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .pdf-doc-brand { display: inline-block; background: #5c3a21; color: #faf6ef; padding: 3px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
     .pdf-doc-title { font-size: 1.35rem; font-weight: 800; color: #362214; line-height: 1.35; }
@@ -402,6 +416,7 @@
       body > *:not(#printableSummaryArea) { display: none !important; }
       #printableSummaryArea { display: block !important; position: static !important; opacity: 1 !important; visibility: visible !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
       /* PDF text must remain readable even when source Markdown contains dark-theme inline colors. */
+      #printableSummaryArea, #printableSummaryArea * { letter-spacing: normal !important; word-spacing: normal !important; }
       #printableSummaryArea .pdf-doc-body,
       #printableSummaryArea .pdf-doc-body * {
         color: #1f2937 !important;
@@ -3993,7 +4008,7 @@
       return { ok: hasCanvas() && hasPdf(), jsPDF: getJsPdfCtor() };
     }
 
-    function showReadyPdfShareBar(blob, fileName, title) {
+    function showReadyPdfShareBar(blob, fileName, title, pageCount) {
       var oldBar = document.getElementById('quizmePdfReadyBar');
       if (oldBar) oldBar.remove();
 
@@ -4005,7 +4020,9 @@
       bar.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:12px;background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.88rem;font-weight:700;';
 
       var msg = document.createElement('span');
-      msg.textContent = prefs.lang === 'ar' ? 'تم تجهيز ملف PDF بنجاح! اضغط حفظ/مشاركة:' : 'PDF is ready! Tap Save/Share:';
+      var kb = Math.max(1, Math.round((blob && blob.size ? blob.size : 0) / 1024));
+      var pInfo = pageCount ? (' (' + pageCount + ' صفحة • ' + kb + ' KB)') : (' (' + kb + ' KB)');
+      msg.textContent = prefs.lang === 'ar' ? ('تم تجهيز ملف PDF بنجاح' + pInfo + '! اضغط حفظ/مشاركة:') : ('PDF ready' + pInfo + '! Tap Save/Share:');
 
       var actions = document.createElement('div');
       actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
@@ -4077,14 +4094,25 @@
         forceStyle = document.createElement('style');
         forceStyle.id = 'quizmePdfForceStyle';
         forceStyle.textContent =
-          '.quizme-pdf-page,.quizme-pdf-page *{box-sizing:border-box!important;text-shadow:none!important}' +
+          '.quizme-pdf-page,.quizme-pdf-page *{box-sizing:border-box!important;text-shadow:none!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant-ligatures:normal!important;font-feature-settings:normal!important;font-kerning:normal!important}' +
+          '.quizme-pdf-page{background:#ffffff!important;color:#1f2937!important}' +
           '.quizme-pdf-page .pdf-doc-body,.quizme-pdf-page .pdf-doc-body *{color:#1f2937!important;-webkit-text-fill-color:#1f2937!important}' +
-          '.quizme-pdf-page .pdf-doc-title,.quizme-pdf-page h1,.quizme-pdf-page h2,.quizme-pdf-page h3,.quizme-pdf-page h4,.quizme-pdf-page strong,.quizme-pdf-page b{color:#362214!important;-webkit-text-fill-color:#362214!important}' +
-          '.quizme-pdf-page .pdf-doc-brand,.quizme-pdf-page .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important}' +
+          '.quizme-pdf-page .pdf-doc-title,.quizme-pdf-page h1,.quizme-pdf-page h2,.quizme-pdf-page h3,.quizme-pdf-page h4,.quizme-pdf-page strong,.quizme-pdf-page b{color:#362214!important;-webkit-text-fill-color:#362214!important;letter-spacing:normal!important}' +
+          '.quizme-pdf-page .pdf-doc-brand,.quizme-pdf-page .pdf-doc-brand *{color:#faf6ef!important;-webkit-text-fill-color:#faf6ef!important;background:#5c3a21!important}' +
           '.quizme-pdf-page .pdf-doc-meta,.quizme-pdf-page .pdf-doc-footer{color:#4b5563!important;-webkit-text-fill-color:#4b5563!important}' +
-          '.quizme-pdf-page blockquote,.quizme-pdf-page blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
-          '.quizme-pdf-page th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important}' +
-          '.quizme-pdf-page td{background:#fff!important}' +
+          '.quizme-pdf-page blockquote{background:#f0f9ff!important;border:none!important;border-right:4px solid #0284c7!important;padding:10px 14px!important;border-radius:8px!important;margin:10px 0!important;color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
+          '.quizme-pdf-page[dir="ltr"] blockquote{border-right:none!important;border-left:4px solid #0284c7!important}' +
+          '.quizme-pdf-page blockquote *{color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important;background:transparent!important}' +
+          '.quizme-pdf-page .pdf-doc-q-block{background:#f0f9ff!important;border:1px solid #bae6fd!important;color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}' +
+          '.quizme-pdf-page code{background:#f3f4f6!important;border:1px solid #e5e7eb!important;color:#362214!important;-webkit-text-fill-color:#362214!important}' +
+          '.quizme-pdf-page pre{background:#f8fafc!important;border:1px solid #cbd5e1!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important}' +
+          '.quizme-pdf-page pre code{background:transparent!important;border:none!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important}' +
+          '.quizme-pdf-page hr{border:none!important;border-top:1px solid #e2e8f0!important;margin:12px 0!important}' +
+          '.quizme-pdf-page ul,.quizme-pdf-page ol{list-style-position:inside!important;padding-right:12px!important;padding-left:0!important;margin:8px 0!important;text-align:right!important;direction:rtl!important}' +
+          '.quizme-pdf-page[dir="ltr"] ul,.quizme-pdf-page[dir="ltr"] ol{padding-left:12px!important;padding-right:0!important;text-align:left!important;direction:ltr!important}' +
+          '.quizme-pdf-page li{margin:4px 0!important;line-height:1.8!important}' +
+          '.quizme-pdf-page th{color:#362214!important;-webkit-text-fill-color:#362214!important;background:#f5efe6!important;border:1px solid #cbd5e1!important}' +
+          '.quizme-pdf-page td{background:#ffffff!important;color:#1f2937!important;border:1px solid #cbd5e1!important}' +
           '.quizme-pdf-page table{display:table!important;width:100%!important;border-collapse:collapse!important;overflow:visible!important}';
         document.head.appendChild(forceStyle);
 
@@ -4100,9 +4128,11 @@
         var dir = document.documentElement.dir || (prefs.lang === 'ar' ? 'rtl' : 'ltr');
 
         stage = document.createElement('div');
+        stage.id = 'quizmePdfStage';
         stage.style.cssText =
-          'position:fixed;top:0;left:0;width:' + PAGE_W + 'px;background:#ffffff;' +
-          'z-index:2147483640;opacity:1;visibility:visible;pointer-events:none;overflow:visible;';
+          'position:absolute;top:0;left:0;width:' + PAGE_W + 'px;background:#ffffff;' +
+          'z-index:2147483640;opacity:1;visibility:visible;pointer-events:none;overflow:visible;' +
+          'margin:0;padding:0;transform:none;direction:' + dir + ';';
         document.body.appendChild(stage);
 
         var makePage = function() {
@@ -4110,9 +4140,79 @@
           p.className = 'quizme-pdf-page';
           p.setAttribute('dir', dir);
           p.style.cssText =
-            'width:' + PAGE_W + 'px;padding:' + PAGE_PAD + 'px;background:#ffffff;color:#1f2937;' +
-            'font-family:"Cairo","Alexandria",sans-serif;font-size:14px;line-height:1.78;overflow:visible;';
+            'display:block;position:static;width:' + PAGE_W + 'px;padding:' + PAGE_PAD + 'px;' +
+            'background:#ffffff;color:#1f2937;opacity:1;visibility:visible;transform:none;' +
+            'font-family:"Cairo","Alexandria",sans-serif;font-size:14px;line-height:1.8;' +
+            'letter-spacing:normal;word-spacing:normal;overflow:visible;';
           return p;
+        };
+
+        var canvasHasInk = function(cnv) {
+          try {
+            var ctx = cnv.getContext('2d');
+            if (!ctx || cnv.width < 10 || cnv.height < 10) return false;
+            var w = cnv.width, h = cnv.height;
+            var data = ctx.getImageData(0, 0, w, h).data;
+            var nonWhite = 0;
+            var step = Math.max(4, Math.floor((w * h) / 2500)) * 4;
+            for (var idx = 0; idx < data.length; idx += step) {
+              if (data[idx + 3] > 20 && (data[idx] < 245 || data[idx + 1] < 245 || data[idx + 2] < 245)) {
+                nonWhite++;
+                if (nonWhite >= 10) return true;
+              }
+            }
+            return false;
+          } catch (e) {
+            return true;
+          }
+        };
+
+        var capturePageCanvas = async function(pageEl, scaleVal) {
+          return window.html2canvas(pageEl, {
+            scale: scaleVal,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: '#ffffff',
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            width: PAGE_W,
+            height: Math.max(pageEl.scrollHeight, 100),
+            windowWidth: PAGE_W,
+            windowHeight: Math.max(pageEl.scrollHeight, 900),
+            onclone: function(clonedDoc) {
+              var clStage = clonedDoc.getElementById('quizmePdfStage');
+              var clPage = clonedDoc.querySelector('.quizme-pdf-page');
+              // Hide every other element in the cloned snapshot so modals,
+              // backdrop-filter, sticky bars, and RTL viewport offsets never clip or blank iOS renders.
+              Array.from(clonedDoc.body.children).forEach(function(el) {
+                if (el !== clStage) el.style.setProperty('display', 'none', 'important');
+              });
+              clonedDoc.documentElement.style.cssText =
+                'background:#ffffff!important;margin:0!important;padding:0!important;' +
+                'width:' + PAGE_W + 'px!important;height:auto!important;overflow:visible!important;' +
+                'direction:' + dir + '!important;';
+              clonedDoc.body.className = '';
+              clonedDoc.body.style.cssText =
+                'background:#ffffff!important;margin:0!important;padding:0!important;' +
+                'width:' + PAGE_W + 'px!important;min-height:0!important;height:auto!important;' +
+                'overflow:visible!important;letter-spacing:normal!important;direction:' + dir + '!important;';
+              if (clStage) {
+                clStage.style.cssText =
+                  'display:block!important;position:static!important;width:' + PAGE_W + 'px!important;' +
+                  'margin:0!important;padding:0!important;background:#ffffff!important;' +
+                  'opacity:1!important;visibility:visible!important;transform:none!important;overflow:visible!important;';
+              }
+              if (clPage) {
+                clPage.style.setProperty('display', 'block', 'important');
+                clPage.style.setProperty('position', 'static', 'important');
+                clPage.style.setProperty('opacity', '1', 'important');
+                clPage.style.setProperty('visibility', 'visible', 'important');
+                clPage.style.setProperty('background', '#ffffff', 'important');
+                clPage.style.setProperty('transform', 'none', 'important');
+              }
+            }
+          });
         };
 
         // Flatten header + body blocks + footer into sequential printable blocks
@@ -4172,19 +4272,16 @@
           stage.appendChild(pageEl);
           await new Promise(function(r) { requestAnimationFrame(function() { requestAnimationFrame(r); }); });
 
-          var canvas = await window.html2canvas(pageEl, {
-            scale: renderScale,
-            useCORS: true,
-            allowTaint: false,
-            backgroundColor: '#ffffff',
-            logging: false,
-            scrollX: 0,
-            scrollY: 0,
-            width: PAGE_W,
-            height: pageEl.scrollHeight,
-            windowWidth: PAGE_W,
-            windowHeight: Math.max(pageEl.scrollHeight, 800)
-          });
+          var canvas = await capturePageCanvas(pageEl, renderScale);
+          if (!canvasHasInk(canvas)) {
+            canvas.width = 0; canvas.height = 0;
+            await new Promise(function(r) { setTimeout(r, 80); });
+            canvas = await capturePageCanvas(pageEl, 1);
+          }
+          if (!canvasHasInk(canvas)) {
+            canvas.width = 0; canvas.height = 0;
+            throw new Error('تعذر رسم صفحة ' + (pi + 1) + ' على هذا المتصفح (الصفحة خرجت بيضاء). جرّب فتح الموقع من Safari مباشرة أو تقليل حجم الملخص.');
+          }
 
           var imgData = canvas.toDataURL('image/jpeg', 0.90);
           var imgH = (canvas.height * pdfW) / canvas.width;
@@ -4215,7 +4312,7 @@
         // On iOS (especially Home Screen PWA), async calls invalidate navigator.share user gesture.
         // Show an immediate in-modal button so the user's tap triggers Share/Save to Files reliably.
         if (isIOS || isStandalone) {
-          showReadyPdfShareBar(blob, fileName, title);
+          showReadyPdfShareBar(blob, fileName, title, pagesHtml.length);
           showToast(
             prefs.lang === 'ar'
               ? 'PDF جاهز! اضغط زر «حفظ / مشاركة PDF» بالأسفل.'
