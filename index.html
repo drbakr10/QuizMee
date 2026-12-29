@@ -399,7 +399,7 @@
       @page { size: A4; margin: 14mm 12mm 16mm 12mm; }
       html, body { background: #ffffff !important; color: #111827 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body > *:not(#printableSummaryArea) { display: none !important; }
-      #printableSummaryArea { display: block !important; position: static !important; opacity: 1 !important; visibility: visible !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
+      #printableSummaryArea { display: block !important; position: static !important; opacity: 1 !important; visibility: visible !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; color: #111827 !important; font-family: 'Cairo', sans-serif !important; font-size: 10.5pt !important; line-height: 1.75 !important; }
       /* PDF text must remain readable even when source Markdown contains dark-theme inline colors. */
       #printableSummaryArea .pdf-doc-body,
       #printableSummaryArea .pdf-doc-body * {
@@ -3988,8 +3988,26 @@
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var previewWindow = null;
-      // Open synchronously only on iOS, where a blob preview is the fallback.
-      if (isIOS) { try { previewWindow = window.open('about:blank', '_blank'); } catch (e) {} }
+
+      // On iPhone/iPad (iOS WebKit), html2canvas hits strict canvas memory limits on
+      // multi-page Arabic summaries and frequently outputs a blank white PDF, while
+      // window.open('about:blank') leaves users on an empty tab. Native window.print()
+      // produces a crisp, searchable vector PDF with zero canvas limits.
+      if (isIOS) {
+        var prevTitle = document.title;
+        try {
+          document.title = title;
+          showToast(prefs.lang === 'ar'
+            ? 'من شاشة المعاينة اضغط مشاركة ثم «حفظ في الملفات» لحفظ PDF.'
+            : (prefs.lang === 'fr'
+              ? 'Dans l’aperçu, touchez Partager puis Enregistrer dans Fichiers.'
+              : 'From the preview, tap Share then Save to Files.'), 'info');
+          window.print();
+        } finally {
+          setTimeout(function() { document.title = prevTitle; }, 1000);
+        }
+        return;
+      }
 
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
       showToast(prefs.lang === 'ar' ? 'جارٍ إنشاء ملف PDF…' : (prefs.lang === 'fr' ? 'Création du PDF…' : 'Generating PDF…'), 'info');
@@ -4049,7 +4067,7 @@
           filename: fileName,
           image: { type: 'jpeg', quality: 0.96 },
           html2canvas: {
-            scale: Math.max(1.2, Math.min(1.6, (window.devicePixelRatio || 1) * 0.8)),
+            scale: Math.max(1.0, Math.min(1.5, Math.min((window.devicePixelRatio || 1) * 0.75, 14000 / Math.max(1000, printable.scrollHeight || 1000)))),
             useCORS: true,
             allowTaint: false,
             backgroundColor: '#ffffff',
