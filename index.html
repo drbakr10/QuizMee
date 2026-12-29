@@ -81,7 +81,7 @@
     #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #5c3a21; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0f9ff; transition: opacity 0.45s ease, visibility 0.45s ease; }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-emblem { width: 112px; height: 112px; border-radius: 28px; background: #5c3a21; border: 2px solid rgba(125,211,252,0.55); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; box-shadow: 0 12px 32px rgba(0,0,0,0.28); animation: splashPulse 1.4s ease-in-out infinite; }
-    .splash-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .splash-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .splash-title { font-size: 2.1rem; font-weight: 700; margin-top: 14px; letter-spacing: 0.5px; }
     .splash-sub { font-size: 0.95rem; color: #bae6fd; margin-top: 4px; }
     .splash-loader { width: 170px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 18px; }
@@ -1136,6 +1136,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="./ios.css">
   <link rel="stylesheet" href="./ui-refresh.css" />
+<style id="quizme-exam-splash-restore">
+  #splashScreen { background:#5c3a21 !important; color:#f4f6f8 !important; }
+  #splashScreen .splash-emblem {
+    width:190px; height:190px; flex:0 0 190px;
+    border:0; border-radius:0; padding:0; overflow:visible;
+    background:transparent; box-shadow:none; animation:none;
+  }
+  #splashScreen .splash-emblem img {
+    display:block; width:100%; height:100%; object-fit:contain;
+  }
+  #splashScreen .splash-title { color:#fff; margin-top:14px; }
+  #splashScreen .splash-sub { color:#f0d9c6; }
+  #splashScreen .splash-loader { background:rgba(255,255,255,.22); }
+  #splashScreen .splash-loader-fill { background:#7dd3fc; }
+</style>
 </head>
 <body>
 
@@ -1225,7 +1240,14 @@
   </aside>
 
 
-  <div id="splashScreen" aria-busy="true" aria-label="Loading"><div class="sk" style="height:56px"></div><div class="sk" style="height:44px"></div><div class="sk" style="height:300px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:130px"></div></div>
+  <div id="splashScreen" aria-busy="true" aria-label="Loading">
+    <div class="splash-emblem">
+      <img src="./splash-exam.png" alt="QuizMe exam" width="190" height="190" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="splash-title">QuizMe</div>
+    <div class="splash-sub" data-i18n="splashSub">ذكاء اصطناعي أونلاين مباشرة</div>
+    <div class="splash-loader" aria-hidden="true"><div class="splash-loader-fill"></div></div>
+  </div>
 
   <canvas id="celebrationCanvas"></canvas>
   <div id="celebrationToast" class="celebration-toast"><i class="ti ti-info-circle" id="celebrationToastIcon"></i> <span id="celebrationToastText"></span></div>
@@ -1736,10 +1758,19 @@
 
     function hideSplash() {
       var splash = document.getElementById('splashScreen');
-      if (splash) splash.classList.add('hide');
+      if (splash && !splash.classList.contains('hide')) {
+        splash.classList.add('hide');
+        splash.setAttribute('aria-busy', 'false');
+      }
     }
-    document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
-    setTimeout(hideSplash, 6000); // Failsafe for slow or unavailable external resources.
+    // Keep the illustrated exam/app splash visible until the page and its assets finish loading.
+    if (document.readyState === 'complete') {
+      requestAnimationFrame(hideSplash);
+    } else {
+      window.addEventListener('load', hideSplash, { once: true });
+    }
+    // Never leave the user stuck on the splash if a remote asset fails to load.
+    setTimeout(hideSplash, 10000);
 
     var I18N = {
       ar: {
@@ -2197,7 +2228,10 @@
     var OPEN_CHAT_KEY = 'quizme_open_chat_v1';
     var RATE_LIMIT_KEY = 'quizme_rl_timestamps_v1';
 
-    var prefs = safeJsonParse(safeStorageGet(PREFS_KEY), { lang: 'ar', dark: false, focusMin: 25, breakMin: 5, aiDifficulty: 'college', aiMode: 'online', activeIngredientsOnly: false, outputLang: 'auto' });
+    var prefs = safeJsonParse(safeStorageGet(PREFS_KEY), { lang: 'ar', dark: false, focusMin: 25, breakMin: 5, aiDifficulty: 'college', aiMode: 'online', activeIngredientsOnly: false, quizOutputLang: 'auto', chatOutputLang: 'auto' });
+    // Migrate the former shared language preference without coupling quiz and chat again.
+    if (!prefs.quizOutputLang) prefs.quizOutputLang = prefs.outputLang || 'auto';
+    if (!prefs.chatOutputLang) prefs.chatOutputLang = prefs.outputLang || 'auto';
     var appData = safeJsonParse(safeStorageGet(STORAGE_KEY), { history: [] });
     if (!Array.isArray(appData.history)) appData.history = [];
 
@@ -2219,15 +2253,15 @@
     function saveCurrentChat() { safeStorageSet(CURRENT_CHAT_KEY, JSON.stringify(currentChat)); }
     function saveOpenChat() { safeStorageSet(OPEN_CHAT_KEY, JSON.stringify(openChat)); }
 
-    function saveStudyRulePrefs() {
+    function saveStudyRulePrefs(changedControl) {
       var chk = document.getElementById('activeIngredientsOnlyChk');
-      var sel = document.getElementById('outputLangPref');
+      var quizSel = document.getElementById('outputLangPref');
       var chatSel = document.getElementById('chatOutputLangPref');
-      var selectedLang = (sel && sel.value) || (chatSel && chatSel.value) || prefs.outputLang || 'auto';
       if (chk) prefs.activeIngredientsOnly = !!chk.checked;
-      prefs.outputLang = selectedLang;
-      if (sel && sel.value !== selectedLang) sel.value = selectedLang;
-      if (chatSel && chatSel.value !== selectedLang) chatSel.value = selectedLang;
+      if (quizSel) prefs.quizOutputLang = quizSel.value || 'auto';
+      if (chatSel) prefs.chatOutputLang = chatSel.value || 'auto';
+      // Keep legacy key synchronized only for older builds; never read it when both new keys exist.
+      prefs.outputLang = prefs.chatOutputLang;
       savePrefs();
     }
 
@@ -2236,11 +2270,15 @@
       return /(انجليزي\s*بس|إنجليزي\s*بس|بالانجليزي|بالإنجليزية|اشرح\s*بالانجليزي|اشرح\s*بالإنجليزية|لخص\s*بالانجليزي|لخّص\s*بالانجليزي|لخص\s*بالإنجليزية|كويز\s*بالانجليزي|كويز\s*بالإنجليزية|english\s*only|only\s*english|\bin\s+english\b)/.test(s);
     }
 
-    function resolveOutputLanguage(userText) {
+    function resolveChatOutputLanguage(userText) {
       if (detectEnglishOnlyOverride(userText)) return 'en_only';
       var chatSel = document.getElementById('chatOutputLangPref');
-      var sel = document.getElementById('outputLangPref');
-      return (chatSel && chatSel.value) || (sel && sel.value) || prefs.outputLang || 'auto';
+      return (chatSel && chatSel.value) || prefs.chatOutputLang || 'auto';
+    }
+
+    function resolveQuizOutputLanguage() {
+      var quizSel = document.getElementById('outputLangPref');
+      return (quizSel && quizSel.value) || prefs.quizOutputLang || 'auto';
     }
 
     function buildLanguageRule(langMode, isQuiz) {
@@ -2271,8 +2309,8 @@
       if (activeChk) activeChk.checked = !!prefs.activeIngredientsOnly;
       var langPrefSel = document.getElementById('outputLangPref');
       var chatLangPrefSel = document.getElementById('chatOutputLangPref');
-      if (langPrefSel) langPrefSel.value = prefs.outputLang || 'auto';
-      if (chatLangPrefSel) chatLangPrefSel.value = prefs.outputLang || 'auto';
+      if (langPrefSel) langPrefSel.value = prefs.quizOutputLang || 'auto';
+      if (chatLangPrefSel) chatLangPrefSel.value = prefs.chatOutputLang || 'auto';
       applyI18n();
       updateChatModeUI();
       updateContinueLectureBar();
@@ -2813,7 +2851,7 @@
 
     function getQuestionPrompt(mode, count, difficulty) {
       var titleCtx = document.getElementById('quizTitleInput').value || '';
-      var langMode = resolveOutputLanguage(titleCtx);
+      var langMode = resolveQuizOutputLanguage();
       var activeOnly = isActiveIngredientsOnly(titleCtx);
       var notMentionedPhrase = langMode === 'en_only' ? 'Not mentioned in the lecture' : 'غير مذكور في المحاضرة';
       var diffDesc = {
@@ -2834,7 +2872,11 @@
         '3. STRICT LECTURE-ONLY: NEVER add drugs, doses, mechanisms, rules, or exceptions from outside the lecture text. If a detail is absent from the text, write "' + notMentionedPhrase + '" (do not invent or guess).' +
         activeRule + '\n' +
         '4. ' + buildLanguageRule(langMode, true) + '\n' +
-        '5. NEVER mix external knowledge into quiz questions, options, or explanations.';
+        '5. NEVER mix external knowledge into quiz questions, options, or explanations.\n' +
+        '6. EDUCATIONAL CONTENT FILTER: Ignore page numbers, slide numbers, slide counters, headers, footers, file metadata, dates used only as pagination, and navigation labels. NEVER ask what page/slide a fact appears on or ask the learner to identify a page/slide number.\n' +
+        '7. EXCLUDE NON-TEACHING SLIDES: Do not create questions from Thank You / Thanks / Questions? / Q&A / End / The End / acknowledgements / contact-only / references-only / title-only slides unless they contain actual examinable lecture facts.\n' +
+        '8. Every question must test a meaningful concept, definition, mechanism, classification, comparison, indication, contraindication, or other explicitly taught fact. Avoid trivial wording, isolated numbers without educational meaning, and questions whose answer is merely a slide/page label.\n' +
+        '9. If the supplied text contains fewer meaningful facts than requested, return fewer strong questions rather than padding with page numbers, repeated facts, or irrelevant slide text.';
     }
 
     var CHUNK_SIZE = 12000;
@@ -2873,6 +2915,12 @@
         }
         return item;
       });
+      var artifactPattern = /(\b(?:page|slide|سلايد|صفحة|صفحات)\s*(?:no\.?|number|رقم)?\s*[:#-]?\s*\d+|\b(?:thank\s*you|thanks|questions\s*\??|q\s*&\s*a|the\s*end)\b|شكراً\s*لكم|شكرا\s*لكم|انتهى\s*العرض)/i;
+      cleaned = cleaned.filter(function (q) {
+        var searchable = [q.prompt, q.answer, q.explanation].concat(q.options || []).join(' ');
+        return !artifactPattern.test(searchable);
+      });
+      if (!cleaned.length) throw new Error('NO_EDUCATIONAL_QUESTIONS');
       return cleaned;
     }
 
@@ -2991,8 +3039,20 @@
       if (event.key === 'Escape') closeQuizSettings();
     });
 
+
+    function removeQuizDocumentArtifacts(rawText) {
+      return String(rawText || '').split(/\r?\n/).filter(function (line) {
+        var v = line.trim();
+        if (!v) return true;
+        if (/^(?:page|slide|سلايد|صفحة)\s*(?:no\.?|number|رقم)?\s*[:#-]?\s*\d+\s*$/i.test(v)) return false;
+        if (/^(?:thank\s*you(?:\s*all)?|thanks(?:\s*all)?|questions\s*\??|q\s*&\s*a|the\s*end|شكراً\s*لكم|شكرا\s*لكم|انتهى\s*العرض)[.!؟\s]*$/i.test(v)) return false;
+        if (/^[-–—_\s]*\d{1,3}\s*[-–—_\s]*$/.test(v)) return false;
+        return true;
+      }).join('\n').replace(/(?:\n\s*){3,}/g, '\n\n').trim();
+    }
+
     async function startGeneratedQuiz() {
-      var text = document.getElementById('lectureTextInput').value.trim();
+      var text = removeQuizDocumentArtifacts(document.getElementById('lectureTextInput').value);
       var title = document.getElementById('quizTitleInput').value.trim() || 'اختبار جديد';
       if (text.length < 30) { showToast('النص قصير جداً. ارفع محاضرة أو الصق نصاً أطول.', 'error'); return; }
       var btn = document.getElementById('generateStartBtn');
@@ -3236,19 +3296,23 @@
     }
 
     function generateSmartQuestions(text, mode, count) {
-      var sents = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 30; });
+      var junk = /\b(?:thank\s*you|thanks|questions\s*\??|q\s*&\s*a|the\s*end|page\s*\d+|slide\s*\d+)\b|شكراً\s*لكم|شكرا\s*لكم|انتهى\s*العرض|(?:صفحة|سلايد)\s*رقم?\s*\d+/i;
+      var sents = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); }).filter(function (s) {
+        return s.length > 45 && !junk.test(s) && !/^[-–—_\s\d]+$/.test(s) && (s.match(/[A-Za-zء-ي]/g) || []).length >= 25;
+      });
       if (!sents.length) return [];
       var targetCount = Math.min(count, sents.length);
       return sents.slice(0, targetCount).map(function (s) {
-        var words = s.split(/\s+/).filter(function (w) { return w.length > 3; });
-        var target = words[Math.floor(words.length / 2)] || s.split(/\s+/)[0];
+        var words = s.split(/\s+/).filter(function (w) { return w.length > 4 && !/^(this|that|these|those|which|where|there|their|about|between|through|following|example|figure|table)$/i.test(w); });
+        if (words.length < 5) return null;
+        var target = words[Math.floor(words.length / 2)];
         return {
           type: 'fill',
           prompt: s.replace(target, '_______'),
           answer: target.replace(/[,.;:()]/g, ''),
           explanation: 'Generated locally based on lecture content.'
         };
-      });
+      }).filter(Boolean);
     }
 
     /* Lecture Chunking & Continue Explanation */
@@ -3473,7 +3537,7 @@
     }
 
     function buildChatSystemPrompt(actionType, isOpenMode, userText, chunkMeta) {
-      var langMode = resolveOutputLanguage(userText);
+      var langMode = resolveChatOutputLanguage(userText);
       var langRule = buildLanguageRule(langMode, false);
       var activeOnly = isActiveIngredientsOnly(userText);
       var notMentioned = langMode === 'en_only' ? 'Not mentioned in the lecture' : 'غير مذكور في المحاضرة';
