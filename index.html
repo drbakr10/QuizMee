@@ -1156,19 +1156,134 @@
 <link rel="stylesheet" href="./ios.css">
   <link rel="stylesheet" href="./ui-refresh.css" />
 <style id="quizme-exam-splash-restore">
-  #splashScreen { background:#5c3a21 !important; color:#f4f6f8 !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:24px 16px; box-sizing:border-box; }
+  #splashScreen {
+    background: radial-gradient(circle at 50% 38%, #734a2b 0%, #5c3a21 48%, #362011 100%) !important;
+    color: #f4f6f8 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.55s ease,
+                visibility 0.65s ease !important;
+    will-change: opacity, transform;
+  }
+  #splashScreen::before {
+    content: '';
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    top: calc(50% - 210px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(125, 211, 252, 0.20) 0%, rgba(125, 211, 252, 0.05) 45%, transparent 72%);
+    pointer-events: none;
+    animation: qmHaloPulse 2.8s ease-in-out infinite;
+  }
+  #splashScreen.hide {
+    opacity: 0 !important;
+    transform: scale(1.045) !important;
+    filter: blur(5px);
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
   #splashScreen .splash-emblem {
-    width:190px; height:190px; flex:0 0 190px;
-    border:0; border-radius:0; padding:0; overflow:visible;
-    background:transparent; box-shadow:none; animation:none;
+    position: relative;
+    z-index: 1;
+    width: 196px;
+    height: 196px;
+    flex: 0 0 196px;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    animation: qmEmblemIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both,
+               qmEmblemFloat 3s ease-in-out 0.85s infinite;
   }
   #splashScreen .splash-emblem img {
-    display:block; width:100%; height:100%; object-fit:contain;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.38));
+    user-select: none;
+    -webkit-user-drag: none;
   }
-  #splashScreen .splash-title { color:#fff; margin-top:14px; }
-  #splashScreen .splash-sub { color:#f0d9c6; }
-  #splashScreen .splash-loader { background:rgba(255,255,255,.22); }
-  #splashScreen .splash-loader-fill { background:#7dd3fc; }
+  #splashScreen .splash-title {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin-top: 12px;
+    letter-spacing: -0.03em;
+    text-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    animation: qmFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  }
+  #splashScreen .splash-sub {
+    position: relative;
+    z-index: 1;
+    color: #f3dec9;
+    font-size: 0.96rem;
+    font-weight: 500;
+    margin-top: 6px;
+    opacity: 0.92;
+    animation: qmFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+  }
+  #splashScreen .splash-loader {
+    position: relative;
+    z-index: 1;
+    width: 164px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    margin-top: 22px;
+    animation: qmFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+  }
+  #splashScreen .splash-loader-fill {
+    width: 48%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(125, 211, 252, 0.35), #7dd3fc, #e0f2fe, #7dd3fc);
+    animation: qmBarSlide 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes qmEmblemIn {
+    0% { opacity: 0; transform: translateY(22px) scale(0.86); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes qmEmblemFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.02); }
+  }
+  @keyframes qmFadeUp {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes qmHaloPulse {
+    0%, 100% { transform: translateX(-50%) scale(0.92); opacity: 0.75; }
+    50% { transform: translateX(-50%) scale(1.08); opacity: 1; }
+  }
+  @keyframes qmBarSlide {
+    0% { transform: translateX(-115%); }
+    100% { transform: translateX(225%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #splashScreen::before,
+    #splashScreen .splash-emblem,
+    #splashScreen .splash-title,
+    #splashScreen .splash-sub,
+    #splashScreen .splash-loader,
+    #splashScreen .splash-loader-fill { animation: none !important; }
+    #splashScreen.hide { transform: none !important; filter: none !important; }
+  }
 </style>
 </head>
 <body>
