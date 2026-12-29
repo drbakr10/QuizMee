@@ -1137,7 +1137,7 @@
 <link rel="stylesheet" href="./ios.css">
   <link rel="stylesheet" href="./ui-refresh.css" />
 <style id="quizme-exam-splash-restore">
-  #splashScreen { background:#5c3a21 !important; color:#f4f6f8 !important; }
+  #splashScreen { background:#5c3a21 !important; color:#f4f6f8 !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:24px 16px; box-sizing:border-box; }
   #splashScreen .splash-emblem {
     width:190px; height:190px; flex:0 0 190px;
     border:0; border-radius:0; padding:0; overflow:visible;
@@ -1756,21 +1756,36 @@
       return ok;
     }
 
-    function hideSplash() {
-      var splash = document.getElementById('splashScreen');
-      if (splash && !splash.classList.contains('hide')) {
-        splash.classList.add('hide');
-        splash.setAttribute('aria-busy', 'false');
-      }
+    var splashStartedAt = Date.now();
+    var splashPageReady = document.readyState === 'complete';
+    var splashMinDuration = 1500;
+    var splashHidden = false;
+    function tryHideSplash() {
+      if (splashHidden || !splashPageReady) return;
+      var remaining = Math.max(0, splashMinDuration - (Date.now() - splashStartedAt));
+      setTimeout(function () {
+        if (splashHidden || !splashPageReady) return;
+        var splash = document.getElementById('splashScreen');
+        if (splash && !splash.classList.contains('hide')) {
+          splash.classList.add('hide');
+          splash.setAttribute('aria-busy', 'false');
+        }
+        splashHidden = true;
+      }, remaining);
     }
-    // Keep the illustrated exam/app splash visible until the page and its assets finish loading.
-    if (document.readyState === 'complete') {
-      requestAnimationFrame(hideSplash);
+    if (!splashPageReady) {
+      window.addEventListener('load', function () {
+        splashPageReady = true;
+        tryHideSplash();
+      }, { once: true });
     } else {
-      window.addEventListener('load', hideSplash, { once: true });
+      requestAnimationFrame(tryHideSplash);
     }
-    // Never leave the user stuck on the splash if a remote asset fails to load.
-    setTimeout(hideSplash, 10000);
+    // Failsafe for slow/failed remote assets; never hide before the 1.5s minimum.
+    setTimeout(function () {
+      splashPageReady = true;
+      tryHideSplash();
+    }, 10000);
 
     var I18N = {
       ar: {
@@ -2876,7 +2891,9 @@
         '6. EDUCATIONAL CONTENT FILTER: Ignore page numbers, slide numbers, slide counters, headers, footers, file metadata, dates used only as pagination, and navigation labels. NEVER ask what page/slide a fact appears on or ask the learner to identify a page/slide number.\n' +
         '7. EXCLUDE NON-TEACHING SLIDES: Do not create questions from Thank You / Thanks / Questions? / Q&A / End / The End / acknowledgements / contact-only / references-only / title-only slides unless they contain actual examinable lecture facts.\n' +
         '8. Every question must test a meaningful concept, definition, mechanism, classification, comparison, indication, contraindication, or other explicitly taught fact. Avoid trivial wording, isolated numbers without educational meaning, and questions whose answer is merely a slide/page label.\n' +
-        '9. If the supplied text contains fewer meaningful facts than requested, return fewer strong questions rather than padding with page numbers, repeated facts, or irrelevant slide text.';
+        '9. If the supplied text contains fewer meaningful facts than requested, return fewer strong questions rather than padding with page numbers, repeated facts, or irrelevant slide text.\\n' +
+        '10. Verify that every tested fact is explicitly stated in the supplied lecture text; do not infer missing facts from general knowledge.\\n' +
+        '11. Never ask about slide/page numbers, slide order, page order, presentation layout, or title/Thank You slides. Ignore trailing fragments with no examinable teaching content.';
     }
 
     var CHUNK_SIZE = 12000;
@@ -2915,7 +2932,7 @@
         }
         return item;
       });
-      var artifactPattern = /(\b(?:page|slide|سلايد|صفحة|صفحات)\s*(?:no\.?|number|رقم)?\s*[:#-]?\s*\d+|\b(?:thank\s*you|thanks|questions\s*\??|q\s*&\s*a|the\s*end)\b|شكراً\s*لكم|شكرا\s*لكم|انتهى\s*العرض)/i;
+      var artifactPattern = /(\b(?:page|slide|سلايد|صفحة|صفحات)\b.{0,35}\b\d+|\b\d+\s*(?:st|nd|rd|th)?\s*(?:page|slide)\b|\b(?:what|which|identify|mention|number|no\.?)\b.{0,45}\b(?:page|slide)\b|\b(?:page|slide)\b.{0,45}\b(?:number|no\.?|shown|appears|located)\b|\b(?:thank\s*you|thanks|questions\s*\??|q\s*&\s*a|the\s*end|references|acknowledg?ments)\b|شكراً\s*لكم|شكرا\s*لكم|انتهى\s*العرض|رقم\s*(?:السلايد|الشريحة|الصفحة)|(?:السلايد|الشريحة|الصفحة)\s*رقم)/i;
       cleaned = cleaned.filter(function (q) {
         var searchable = [q.prompt, q.answer, q.explanation].concat(q.options || []).join(' ');
         return !artifactPattern.test(searchable);
@@ -3914,28 +3931,31 @@
       showToast(ok ? t('copiedOk') : 'تعذر النسخ', ok ? 'success' : 'error');
     }
 
-    async function executePrintPdf() {
+    function executePrintPdf() {
       var printable = document.getElementById('printableSummaryArea');
       var hasContent = buildPdfDocumentHtml(printable);
       if (!hasContent) { showToast(t('noContentToExport'), 'error'); return; }
 
+      // iOS Safari can drop user activation after await/setTimeout; print synchronously.
       var originalTitle = document.title;
       var pdfTitle = sanitizeFilename(document.getElementById('pdfExportTitleInput').value.trim() || 'QuizMe-Summary');
       document.title = pdfTitle;
-
+      var restored = false;
       var restoreTitle = function () {
+        if (restored) return;
+        restored = true;
         document.title = originalTitle;
         window.removeEventListener('afterprint', restoreTitle);
       };
       window.addEventListener('afterprint', restoreTitle);
-
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (e) {}
-      }
-      setTimeout(function () {
+      try {
         window.print();
-        setTimeout(restoreTitle, 1500);
-      }, 150);
+      } catch (err) {
+        restoreTitle();
+        showToast('تعذر فتح نافذة الطباعة. افتح الموقع في Safari ثم استخدم مشاركة > طباعة.', 'error');
+        return;
+      }
+      setTimeout(restoreTitle, 3000);
     }
 
     /* History Modal */
