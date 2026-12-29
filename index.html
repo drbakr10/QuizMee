@@ -1202,7 +1202,7 @@
           <button type="button" class="drawer-item" onclick="closeSideDrawer(); openGuideModal();">
             <i class="ti ti-book"></i> <span data-i18n="guide">الدليل</span>
           </button>
-          <button type="button" class="drawer-item" id="installPwaBtn" onclick="closeSideDrawer(); triggerInstallPWA();" style="display:none;">
+          <button type="button" class="drawer-item" id="installPwaBtn" onclick="closeSideDrawer(); triggerInstallPWA();">
             <i class="ti ti-device-mobile"></i> <span data-i18n="installApp">تثبيت التطبيق</span>
           </button>
           <button type="button" class="drawer-item" id="drawerThemeAdminBtn" onclick="closeSideDrawer(); if (window.qmOpenThemeAdmin) window.qmOpenThemeAdmin();">
@@ -1562,6 +1562,17 @@
             <li data-i18n="guideStep4">4. من زر "السجل" يمكنك فتح أو حذف أي محادثة أو اختبار سابق، أو تصدير محادثة كاملة كـ PDF.</li>
           </ul>
         </div>
+      </div>
+    </div>
+
+    <!-- Install App Help Modal -->
+    <div id="installHelpModal" class="guide-modal-backdrop" onclick="if(event.target===this) closeInstallHelpModal()">
+      <div class="guide-modal-card" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" style="max-width:560px;">
+        <div class="guide-modal-header">
+          <strong id="installHelpTitle" style="font-size:1.2rem; color:var(--brown-main); display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-device-mobile"></i> <span id="installHelpHeading">تثبيت QuizMe</span></strong>
+          <button type="button" class="pomo-btn" onclick="closeInstallHelpModal()" aria-label="Close install help"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="guide-section-box" id="installHelpContent" style="line-height:1.9;"></div>
       </div>
     </div>
 
@@ -2274,23 +2285,92 @@
     function saveGeminiDiffPref(val) { prefs.aiDifficulty = val; savePrefs(); }
 
     var deferredInstallPrompt = null;
+    var installHelpCopy = {
+      ar: {
+        title: 'تثبيت QuizMe', intro: 'ثبّت QuizMe على جهازك لفتحه كتطبيق مستقل والوصول إليه بسرعة.',
+        iosTitle: 'على iPhone أو iPad (Safari)', ios: 'اضغط زر المشاركة <b>Share</b> أسفل الشاشة أو أعلاها، ثم اختر <b>Add to Home Screen</b> (إضافة إلى الشاشة الرئيسية)، وبعدها اضغط Add.',
+        androidTitle: 'على Android', android: 'من قائمة المتصفح ⋮ اختر <b>تثبيت التطبيق</b> أو <b>Add to Home screen</b>، ثم أكّد التثبيت.',
+        desktopTitle: 'على الكمبيوتر', desktop: 'في Chrome أو Edge اضغط أيقونة التثبيت بجوار شريط العنوان إن ظهرت، أو افتح قائمة المتصفح واختر <b>Install QuizMe</b> أو <b>تثبيت التطبيق</b>.',
+        otherTitle: 'متصفح آخر', other: 'افتح قائمة المتصفح وابحث عن خيار <b>Add to Home Screen</b> أو <b>Install app</b>. قد تختلف التسمية حسب المتصفح.',
+        installed: 'QuizMe مثبت بالفعل على هذا الجهاز.'
+      },
+      en: {
+        title: 'Install QuizMe', intro: 'Install QuizMe on your device to open it like a standalone app and access it quickly.',
+        iosTitle: 'iPhone or iPad (Safari)', ios: 'Tap the <b>Share</b> button, choose <b>Add to Home Screen</b>, then tap Add.',
+        androidTitle: 'Android', android: 'Open the browser menu ⋮, choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.',
+        desktopTitle: 'Desktop computer', desktop: 'In Chrome or Edge, click the install icon near the address bar if available, or open the browser menu and choose <b>Install QuizMe</b>.',
+        otherTitle: 'Other browser', other: 'Open the browser menu and look for <b>Add to Home Screen</b> or <b>Install app</b>. The wording varies by browser.',
+        installed: 'QuizMe is already installed on this device.'
+      },
+      fr: {
+        title: 'Installer QuizMe', intro: 'Installez QuizMe sur votre appareil pour l’ouvrir comme une application.',
+        iosTitle: 'iPhone ou iPad (Safari)', ios: 'Touchez le bouton <b>Partager</b>, choisissez <b>Sur l’écran d’accueil</b>, puis touchez Ajouter.',
+        androidTitle: 'Android', android: 'Ouvrez le menu ⋮ du navigateur, choisissez <b>Installer</b> ou <b>Ajouter à l’écran d’accueil</b>, puis confirmez.',
+        desktopTitle: 'Ordinateur', desktop: 'Dans Chrome ou Edge, cliquez sur l’icône d’installation près de la barre d’adresse ou choisissez <b>Installer QuizMe</b> dans le menu.',
+        otherTitle: 'Autre navigateur', other: 'Ouvrez le menu du navigateur et recherchez <b>Ajouter à l’écran d’accueil</b> ou <b>Installer</b>.',
+        installed: 'QuizMe est déjà installé sur cet appareil.'
+      }
+    };
+    function isQuizMeInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+    function updateInstallButton() {
+      var btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = isQuizMeInstalled() ? 'none' : 'inline-flex';
+    }
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
-      var btn = document.getElementById('installPwaBtn');
-      if (btn) btn.style.display = 'inline-flex';
+      updateInstallButton();
     });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      updateInstallButton();
+      showToast((installHelpCopy[(prefs && prefs.lang) || 'ar'] || installHelpCopy.ar).installed, 'success');
+    });
+    function closeInstallHelpModal() {
+      var modal = document.getElementById('installHelpModal');
+      if (modal) modal.classList.remove('open');
+    }
+    function showInstallHelp() {
+      var lang = (prefs && prefs.lang) || 'ar';
+      var c = installHelpCopy[lang] || installHelpCopy.ar;
+      var ua = navigator.userAgent || '';
+      var isiOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isDesktop = !isiOS && !isAndroid && !/Mobile/i.test(ua);
+      var html = '<p>' + c.intro + '</p>';
+      if (isiOS) html += '<h4>' + c.iosTitle + '</h4><p>' + c.ios + '</p>';
+      else if (isAndroid) html += '<h4>' + c.androidTitle + '</h4><p>' + c.android + '</p>';
+      else if (isDesktop) html += '<h4>' + c.desktopTitle + '</h4><p>' + c.desktop + '</p>';
+      else html += '<h4>' + c.otherTitle + '</h4><p>' + c.other + '</p>';
+      document.getElementById('installHelpHeading').textContent = c.title;
+      document.getElementById('installHelpContent').innerHTML = html;
+      document.getElementById('installHelpModal').classList.add('open');
+    }
     async function triggerInstallPWA() {
-      if (!deferredInstallPrompt) {
-        showToast('يمكنك التثبيت من قائمة المتصفح (Add to Home Screen)', 'info');
+      if (isQuizMeInstalled()) {
+        showToast((installHelpCopy[(prefs && prefs.lang) || 'ar'] || installHelpCopy.ar).installed, 'info');
+        updateInstallButton();
         return;
       }
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (e) {}
-      deferredInstallPrompt = null;
-      var btn = document.getElementById('installPwaBtn');
-      if (btn) btn.style.display = 'none';
+      if (deferredInstallPrompt) {
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          var choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') updateInstallButton();
+        } catch (e) {
+          showInstallHelp();
+        }
+        return;
+      }
+      showInstallHelp();
     }
+    updateInstallButton();
+    window.addEventListener('pageshow', updateInstallButton);
+
 
     function resetLevelProgress() {
       if (!confirm(t('resetLevelConfirm'))) return;
