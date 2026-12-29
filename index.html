@@ -2522,7 +2522,7 @@
     ];
     var lastUsedProviderLabel = 'Groq Proxy';
 
-    var RL_MAX_PER_MIN = 10;
+    var RL_MAX_PER_MIN = 20; // Increased client-side allowance: 20 proxy requests per rolling minute.
     var RL_MIN_GAP_MS = 1500;
     var rlCountdownTimer = null;
     var rlUntilMs = 0;
